@@ -1,0 +1,164 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>FitnessJS - v4.0.0</title><meta name="description" content="Documentation for FitnessJS"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script><script async src="assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="index.html" class="title">FitnessJS - v4.0.0</a>
+<div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<h1>FitnessJS - v4.0.0</h1></div>
+<div class="tsd-panel tsd-typography"><h1 id="fitnessjs" class="tsd-anchor-link">FitnessJS<a href="#fitnessjs" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p><strong>FitnessJS</strong> is a library of exercise physiology and healthcare equations for transforming basic health data. FitnessJS compiles bodybuilding competition formulas, aerobic performance models, and body composition equations so developers don't have to track them down themselves.</p>
+<p>Written in TypeScript and published with full type definitions, ESM, CommonJS, and UMD builds.</p>
+<h2 id="resources" class="tsd-anchor-link">Resources<a href="#resources" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li><a href="https://dpfens.github.io/FitnessJS">Website</a></li>
+<li><a href="https://github.com/dpfens/FitnessJS/wiki">Home</a></li>
+<li><a href="https://github.com/dpfens/FitnessJS/wiki/Enums">Enums</a></li>
+<li><a href="https://github.com/dpfens/FitnessJS/wiki/Balance">Balance</a></li>
+<li><a href="https://github.com/dpfens/FitnessJS/wiki/Cardio">Cardio</a></li>
+<li><a href="https://github.com/dpfens/FitnessJS/wiki/Composition">Composition</a></li>
+<li><a href="https://github.com/dpfens/FitnessJS/wiki/Convert">Convert</a></li>
+<li><a href="https://github.com/dpfens/FitnessJS/wiki/Mets">METs</a></li>
+<li><a href="https://github.com/dpfens/FitnessJS/wiki/Model">Model</a></li>
+<li><a href="https://github.com/dpfens/FitnessJS/wiki/Sport">Sport</a></li>
+<li><a href="https://github.com/dpfens/FitnessJS/wiki/Strength">Strength</a></li>
+<li><a href="https://github.com/dpfens/FitnessJS/wiki/Test_Protocols">Test Protocols</a></li>
+</ul>
+<h2 id="installing" class="tsd-anchor-link">Installing<a href="#installing" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<blockquote>
+<p><strong>Note:</strong> FitnessJS is not published to the npm registry, unpkg, or jsDelivr. Until then, install it directly from GitHub as shown below.</p>
+</blockquote>
+<h3 id="npm-from-github" class="tsd-anchor-link">npm (from GitHub)<a href="#npm-from-github" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<pre><code class="bash"><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">install</span><span class="hl-1"> </span><span class="hl-2">git+https://github.com/dpfens/fitnessjs.git#v4.0.0</span>
+</code><button type="button">Copy</button></pre>
+
+<p>npm will clone the tag and run the package's <code>prepare</code> script automatically, which builds <code>dist/esm</code>, <code>dist/cjs</code>, <code>dist/types</code>, and <code>dist/bundle</code> for you so no manual build step is needed. Swap <code>#v4.0.0</code> for another tag, branch, or commit as needed.</p>
+<p>Once installed, it's used exactly like a registry package and supports both module systems out of the box:</p>
+<pre><code class="typescript"><span class="hl-3">// ESM</span><br/><span class="hl-4">import</span><span class="hl-1"> { ... } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-3">// CommonJS</span><br/><span class="hl-5">const</span><span class="hl-1"> { ... } = </span><span class="hl-0">require</span><span class="hl-1">(</span><span class="hl-2">&#39;fitnessjs&#39;</span><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+<p>TypeScript type definitions will be included (no <code>@types</code> package needed). Each domain of the library will also be importable individually, keeping your bundle limited to only what you use:</p>
+<pre><code class="typescript"><span class="hl-4">import</span><span class="hl-1"> { ... } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/anthropometry&#39;</span><span class="hl-1">;</span><br/><span class="hl-4">import</span><span class="hl-1"> { ... } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/cardiovascular&#39;</span><span class="hl-1">;</span><br/><span class="hl-4">import</span><span class="hl-1"> { ... } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/composition&#39;</span><span class="hl-1">;</span><br/><span class="hl-4">import</span><span class="hl-1"> { ... } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/conversion&#39;</span><span class="hl-1">;</span><br/><span class="hl-4">import</span><span class="hl-1"> { ... } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/mets&#39;</span><span class="hl-1">;</span><br/><span class="hl-4">import</span><span class="hl-1"> { ... } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/models&#39;</span><span class="hl-1">;</span><br/><span class="hl-4">import</span><span class="hl-1"> { ... } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/sport&#39;</span><span class="hl-1">;</span><br/><span class="hl-4">import</span><span class="hl-1"> { ... } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/strength&#39;</span><span class="hl-1">;</span><br/><span class="hl-4">import</span><span class="hl-1"> { ... } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/utilities&#39;</span><span class="hl-1">;</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="script-tag-direct-download" class="tsd-anchor-link">Script tag (direct download)<a href="#script-tag-direct-download" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>For direct browser use without a bundler or package manager, download the built bundle from the <a href="https://github.com/dpfens/FitnessJS/releases/latest">latest GitHub Release</a> and include it in your markup. The UMD build exposes a global <code>Fit</code> namespace:</p>
+<pre><code class="html"><span class="hl-6">&lt;</span><span class="hl-7">script</span><span class="hl-8"> </span><span class="hl-9">src</span><span class="hl-8">=</span><span class="hl-10">&quot;index.umd.min.js&quot;</span><span class="hl-6">&gt;&lt;/</span><span class="hl-7">script</span><span class="hl-6">&gt;</span><br/><span class="hl-6">&lt;</span><span class="hl-7">script</span><span class="hl-6">&gt;</span><br/><span class="hl-8">  </span><span class="hl-3">// Available as the global `Fit`</span><br/><span class="hl-8">  </span><span class="hl-5">const</span><span class="hl-8"> </span><span class="hl-11">maxHR</span><span class="hl-8"> </span><span class="hl-1">=</span><span class="hl-8"> </span><span class="hl-5">new</span><span class="hl-8"> </span><span class="hl-12">Fit</span><span class="hl-8">.</span><span class="hl-12">cardiovascular</span><span class="hl-8">.</span><span class="hl-12">cardiac</span><span class="hl-8">.</span><span class="hl-0">TMS</span><span class="hl-8">().</span><span class="hl-0">predict</span><span class="hl-8">(</span><span class="hl-13">34</span><span class="hl-8">);</span><br/><span class="hl-6">&lt;/</span><span class="hl-7">script</span><span class="hl-6">&gt;</span>
+</code><button type="button">Copy</button></pre>
+
+<p>Or the unminified version, useful for debugging:</p>
+<pre><code class="html"><span class="hl-6">&lt;</span><span class="hl-7">script</span><span class="hl-8"> </span><span class="hl-9">src</span><span class="hl-8">=</span><span class="hl-10">&quot;index.umd.js&quot;</span><span class="hl-6">&gt;&lt;/</span><span class="hl-7">script</span><span class="hl-6">&gt;</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="from-source-manual-build" class="tsd-anchor-link">From source (manual build)<a href="#from-source-manual-build" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>If you'd rather clone and build the repo yourself instead of installing via npm:</p>
+<pre><code class="bash"><span class="hl-0">git</span><span class="hl-1"> </span><span class="hl-2">clone</span><span class="hl-1"> </span><span class="hl-2">https://github.com/dpfens/FitnessJS.git</span><br/><span class="hl-0">cd</span><span class="hl-1"> </span><span class="hl-2">FitnessJS</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">install</span><br/><span class="hl-0">npm</span><span class="hl-1"> </span><span class="hl-2">run</span><span class="hl-1"> </span><span class="hl-2">build</span>
+</code><button type="button">Copy</button></pre>
+
+<p>This produces the same <code>dist/esm</code>, <code>dist/cjs</code>, <code>dist/types</code>, and <code>dist/bundle</code> output described above, which you can import directly, e.g. <code>import { ... } from './dist/esm/index.js'</code>.</p>
+<p>To generate the API reference from the source comments with <a href="https://typedoc.org">TypeDoc</a>, run <code>npm run docs</code> and open <code>docs/index.html</code>.</p>
+<h2 id="units-and-errors" class="tsd-anchor-link">Units and errors<a href="#units-and-errors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Unless a function's documentation says otherwise:</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Body mass, lifted weight</td>
+<td>kilograms</td>
+</tr>
+<tr>
+<td>Height, circumferences, bone lengths</td>
+<td>meters</td>
+</tr>
+<tr>
+<td>Age</td>
+<td>years</td>
+</tr>
+<tr>
+<td>VO2, VO2max</td>
+<td>mL/kg/min</td>
+</tr>
+<tr>
+<td>Proportions (body fat, intensity)</td>
+<td>decimal, so <code>0.2</code> means 20%</td>
+</tr>
+</tbody>
+</table>
+<p>Field tests keep the time, distance and speed units of their published protocol; see each method's documentation. <code>Segment</code> works in any length unit.</p>
+<p>Invalid input throws: a <code>TypeError</code> for the wrong kind of value and a <code>RangeError</code> for a number out of range. No function returns <code>0</code> or <code>NaN</code> to signal an error.</p>
+<h2 id="usage" class="tsd-anchor-link">Usage<a href="#usage" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>A few quick examples to give you a taste of what's available. See the <a href="https://github.com/dpfens/FitnessJS/wiki">wiki</a> for the full API.</p>
+<h3 id="anthropometry" class="tsd-anchor-link">Anthropometry<a href="#anthropometry" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Estimate body landmarks from height</p>
+<pre><code class="typescript"><span class="hl-4">import</span><span class="hl-1"> { </span><span class="hl-12">Segment</span><span class="hl-1"> } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/anthropometry&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-11">segment</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Segment</span><span class="hl-1">(</span><span class="hl-13">180</span><span class="hl-1">); </span><span class="hl-3">// body height in cm</span><br/><br/><span class="hl-12">segment</span><span class="hl-1">.</span><span class="hl-0">height_shoulders</span><span class="hl-1">(); </span><span class="hl-3">// height of the shoulders off the ground</span><br/><span class="hl-12">segment</span><span class="hl-1">.</span><span class="hl-0">shoulder_width</span><span class="hl-1">();   </span><span class="hl-3">// shoulder width</span><br/><span class="hl-12">segment</span><span class="hl-1">.</span><span class="hl-0">hand_length</span><span class="hl-1">();      </span><span class="hl-3">// wrist-to-fingertip length</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="cardiovascular" class="tsd-anchor-link">Cardiovascular<a href="#cardiovascular" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Max heart rate &amp; training zones</p>
+<pre><code class="typescript"><span class="hl-4">import</span><span class="hl-1"> { </span><span class="hl-12">cardiac</span><span class="hl-1"> } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/cardiovascular&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-11">astrand</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-12">cardiac</span><span class="hl-1">.</span><span class="hl-0">Astrand</span><span class="hl-1">();</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-11">maxHR</span><span class="hl-1"> = </span><span class="hl-12">astrand</span><span class="hl-1">.</span><span class="hl-0">predict</span><span class="hl-1">(</span><span class="hl-13">34</span><span class="hl-1">); </span><span class="hl-3">// estimated max HR for a 34-year-old</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-11">targetHR</span><span class="hl-1"> = </span><span class="hl-12">cardiac</span><span class="hl-1">.</span><span class="hl-0">karvonen</span><span class="hl-1">(</span><span class="hl-13">0.7</span><span class="hl-1">, </span><span class="hl-13">60</span><span class="hl-1">, </span><span class="hl-12">maxHR</span><span class="hl-1">); </span><span class="hl-3">// 70% intensity, resting HR of 60</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="models" class="tsd-anchor-link">Models<a href="#models" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Predict race performance</p>
+<pre><code class="typescript"><span class="hl-4">import</span><span class="hl-1"> { </span><span class="hl-12">aerobic</span><span class="hl-1"> } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/models&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-3">// 10K (10,000m) finished in 40 minutes (2400s)</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-11">riegel</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-12">aerobic</span><span class="hl-1">.</span><span class="hl-0">Riegel</span><span class="hl-1">(</span><span class="hl-13">10000</span><span class="hl-1">, </span><span class="hl-13">2400</span><span class="hl-1">, </span><span class="hl-12">aerobic</span><span class="hl-1">.</span><span class="hl-12">Riegel</span><span class="hl-1">.</span><span class="hl-11">RUNNINGMEN</span><span class="hl-1">);</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-11">halfMarathonTime</span><span class="hl-1"> = </span><span class="hl-12">riegel</span><span class="hl-1">.</span><span class="hl-0">time</span><span class="hl-1">(</span><span class="hl-13">21097.5</span><span class="hl-1">); </span><span class="hl-3">// estimated half-marathon time, in seconds</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="strength" class="tsd-anchor-link">Strength<a href="#strength" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Estimate 1RM &amp; compare lifts across body weights</p>
+<pre><code class="typescript"><span class="hl-4">import</span><span class="hl-1"> { </span><span class="hl-12">Gender</span><span class="hl-1"> } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs&#39;</span><span class="hl-1">;</span><br/><span class="hl-4">import</span><span class="hl-1"> { </span><span class="hl-12">estimate1RM</span><span class="hl-1">, </span><span class="hl-12">Compare</span><span class="hl-1"> } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/strength&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-3">// Estimate a 1-rep max from a set of 8 reps at 100kg</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-11">oneRM</span><span class="hl-1"> = </span><span class="hl-0">estimate1RM</span><span class="hl-1">(</span><span class="hl-2">&#39;Brzycki&#39;</span><span class="hl-1">, </span><span class="hl-12">Gender</span><span class="hl-1">.</span><span class="hl-12">Male</span><span class="hl-1">, </span><span class="hl-13">28</span><span class="hl-1">, </span><span class="hl-13">8</span><span class="hl-1">, </span><span class="hl-13">100</span><span class="hl-1">);</span><br/><br/><span class="hl-3">// Compare the lift across body weights using the Wilks coefficient</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-11">athlete</span><span class="hl-1"> = </span><span class="hl-5">new</span><span class="hl-1"> </span><span class="hl-0">Compare</span><span class="hl-1">(</span><span class="hl-12">Gender</span><span class="hl-1">.</span><span class="hl-12">Male</span><span class="hl-1">, </span><span class="hl-13">83</span><span class="hl-1">); </span><span class="hl-3">// 83kg lifter</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-11">wilksScore</span><span class="hl-1"> = </span><span class="hl-12">athlete</span><span class="hl-1">.</span><span class="hl-0">wilks</span><span class="hl-1">(</span><span class="hl-12">oneRM</span><span class="hl-1">);</span>
+</code><button type="button">Copy</button></pre>
+
+<h3 id="mets" class="tsd-anchor-link">METs<a href="#mets" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Search the Compendium of Physical Activities</p>
+<pre><code class="typescript"><span class="hl-4">import</span><span class="hl-1"> { </span><span class="hl-12">search</span><span class="hl-1">, </span><span class="hl-12">toKCal</span><span class="hl-1"> } </span><span class="hl-4">from</span><span class="hl-1"> </span><span class="hl-2">&#39;fitnessjs/mets&#39;</span><span class="hl-1">;</span><br/><br/><span class="hl-5">const</span><span class="hl-1"> [</span><span class="hl-11">activity</span><span class="hl-1">] = </span><span class="hl-0">search</span><span class="hl-1">(</span><span class="hl-2">&#39;bicycling mountain&#39;</span><span class="hl-1">);</span><br/><span class="hl-5">const</span><span class="hl-1"> </span><span class="hl-11">kcalPerMinute</span><span class="hl-1"> = </span><span class="hl-0">toKCal</span><span class="hl-1">(</span><span class="hl-12">activity</span><span class="hl-1">.</span><span class="hl-12">value</span><span class="hl-1">, </span><span class="hl-13">70</span><span class="hl-1">); </span><span class="hl-3">// 70kg person</span>
+</code><button type="button">Copy</button></pre>
+
+<h2 id="support" class="tsd-anchor-link">Support<a href="#support" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Please raise potential bugs on <a href="https://github.com/dpfens/FitnessJS/issues">Github</a>.</p>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-external" name="external"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>External</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#fitnessjs"><span>Fitness<wbr/>JS</span></a>
+<ul>
+<li><a href="#resources"><span>Resources</span></a></li>
+<li><a href="#installing"><span>Installing</span></a></li>
+<li>
+<ul>
+<li><a href="#npm-from-github"><span>npm (from <wbr/>Git<wbr/>Hub)</span></a></li>
+<li><a href="#script-tag-direct-download"><span>Script tag (direct download)</span></a></li>
+<li><a href="#from-source-manual-build"><span>From source (manual build)</span></a></li></ul></li>
+<li><a href="#units-and-errors"><span>Units and errors</span></a></li>
+<li><a href="#usage"><span>Usage</span></a></li>
+<li>
+<ul>
+<li><a href="#anthropometry"><span>Anthropometry</span></a></li>
+<li><a href="#cardiovascular"><span>Cardiovascular</span></a></li>
+<li><a href="#models"><span>Models</span></a></li>
+<li><a href="#strength"><span>Strength</span></a></li>
+<li><a href="#mets"><span>ME<wbr/>Ts</span></a></li></ul></li>
+<li><a href="#support"><span>Support</span></a></li></ul></div></details></div>
+<div class="site-menu">
+<nav class="tsd-navigation"><a href="modules.html">FitnessJS - v4.0.0</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>
