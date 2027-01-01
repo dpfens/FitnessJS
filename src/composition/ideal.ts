@@ -1,3 +1,8 @@
+/**
+ * Ideal body weight and proportions from height.
+ *
+ * @module
+ */
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
@@ -29,6 +34,9 @@ export interface IdealWeightEstimator {
 
 /**
  * G. Hamwi (1964)
+ *
+ * @remarks
+ * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
  */
 export class HamwiEstimator implements IdealWeightEstimator {
   /**
@@ -48,6 +56,9 @@ export class HamwiEstimator implements IdealWeightEstimator {
 
 /**
  * B. Devine (1974)
+ *
+ * @remarks
+ * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
  */
 export class DevineEstimator implements IdealWeightEstimator {
   /**
@@ -67,6 +78,9 @@ export class DevineEstimator implements IdealWeightEstimator {
 
 /**
  * J. Robinson et al. (1983)
+ *
+ * @remarks
+ * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
  */
 export class RobinsonEstimator implements IdealWeightEstimator {
   /**
@@ -86,6 +100,9 @@ export class RobinsonEstimator implements IdealWeightEstimator {
 
 /**
  * D. Miller (1983)
+ *
+ * @remarks
+ * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
  */
 export class MillerEstimator implements IdealWeightEstimator {
   /**

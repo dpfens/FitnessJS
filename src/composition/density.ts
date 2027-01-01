@@ -1,3 +1,8 @@
+/**
+ * Body density and body fat from skinfolds and underwater weighing.
+ *
+ * @module
+ */
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
@@ -29,7 +34,13 @@ export interface SkinfoldFatEstimator {
   estimateFat(params: SkinfoldDensityParams): number;
 }
 
-/** Skinfold density formula for children */
+/**
+ * Skinfold density formula for children
+ *
+ * @remarks
+ * Black and white boys and girls aged 6 to 17.
+ * @see Slaughter et al. (1988), Human Biology 60:709-723.
+ */
 export class SkinfoldDensityChildEstimator implements SkinfoldFatEstimator {
   /**
    * @param sum - sum2SKF in mm
@@ -45,7 +56,13 @@ export class SkinfoldDensityChildEstimator implements SkinfoldFatEstimator {
   }
 }
 
-/** Skinfold density formula for Black and Hispanic females (and, per the original formula, non-females) */
+/**
+ * Skinfold density formula for Black and Hispanic females (and, per the original formula, non-females)
+ *
+ * @remarks
+ * Skinfolds in mm, age in years.
+ * @see Jackson, Pollock and Ward (1980), Med Sci Sports Exerc 12:175-182.
+ */
 export class SkinfoldDensityBlackHispanicFemaleEstimator
   implements SkinfoldDensityEstimator
 {
@@ -68,7 +85,13 @@ export class SkinfoldDensityBlackHispanicFemaleEstimator
   }
 }
 
-/** Skinfold density formula for white males (per the original formula, gender-independent) */
+/**
+ * Skinfold density formula for white males (per the original formula, gender-independent)
+ *
+ * @remarks
+ * Skinfolds in mm, age in years. White men aged 18 to 61.
+ * @see Jackson and Pollock (1978), Br J Nutr 40:497-504.
+ */
 export class SkinfoldDensityWhiteMaleEstimator
   implements SkinfoldDensityEstimator
 {
@@ -85,7 +108,13 @@ export class SkinfoldDensityWhiteMaleEstimator
   }
 }
 
-/** Skinfold density formula for white females with anorexia */
+/**
+ * Skinfold density formula for white females with anorexia
+ *
+ * @remarks
+ * Skinfolds in mm, age in years.
+ * @see Jackson, Pollock and Ward (1980), Med Sci Sports Exerc 12:175-182.
+ */
 export class SkinfoldDensityWhiteFemaleAnorexicEstimator
   implements SkinfoldDensityEstimator
 {
@@ -100,12 +129,19 @@ export class SkinfoldDensityWhiteFemaleAnorexicEstimator
       1.0994921 -
       0.0009929 * sum +
       0.0000023 * Math.pow(sum, 2) -
-      0.00001392 * age
+      0.0001392 * age
     );
   }
 }
 
-/** Skinfold density formula for athletes */
+/**
+ * Skinfold density formula for athletes
+ *
+ * @remarks
+ * Skinfolds in mm, age in years. Female athletes aged 19 to 29, male athletes aged 18 to 61.
+ * @see Women: Jackson, Pollock and Ward (1980), Med Sci Sports Exerc 12:175-182.
+ * @see Men: Jackson and Pollock (1978), Br J Nutr 40:497-504.
+ */
 export class SkinfoldDensityAthleteEstimator
   implements SkinfoldDensityEstimator
 {
@@ -129,7 +165,13 @@ export class SkinfoldDensityAthleteEstimator
   }
 }
 
-/** Skinfold density formula for Black collegiate athletes, ages 18-34 */
+/**
+ * Skinfold density formula for Black collegiate athletes, ages 18-34
+ *
+ * @remarks
+ * Skinfolds in mm. Ages 18 to 34.
+ * @see Evans et al. (2005), Med Sci Sports Exerc 37:2006-2011.
+ */
 export class SkinfoldDensityCollegiateAthleteBlackEstimator
   implements SkinfoldFatEstimator
 {
@@ -147,7 +189,13 @@ export class SkinfoldDensityCollegiateAthleteBlackEstimator
   }
 }
 
-/** Skinfold density formula for white collegiate athletes, ages 18-34 */
+/**
+ * Skinfold density formula for white collegiate athletes, ages 18-34
+ *
+ * @remarks
+ * Skinfolds in mm. Ages 18 to 34.
+ * @see Evans et al. (2005), Med Sci Sports Exerc 37:2006-2011.
+ */
 export class SkinfoldDensityCollegiateAthleteWhiteEstimator
   implements SkinfoldFatEstimator
 {
@@ -223,6 +271,10 @@ export class Density {
    * at residual volume (RV).
    * @param bd - body density at TLC in g/cc
    * @returns body density at residual volume in g/cc
+   *
+   * @remarks
+   * Standard error of estimate 0.0067 g/cc for men and 0.0061 g/cc for women.
+   * @see Donnelly et al. (1988), Med Sci Sports Exerc 20(1):66-69. {@link https://pubmed.ncbi.nlm.nih.gov/3343920/ | PMID 3343920}
    */
   dbAtRV(bd: number): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');

@@ -1,3 +1,8 @@
+/**
+ * Estimates of the energy the body spends at rest, through the day and on the move.
+ *
+ * @module
+ */
 export type {BMREstimator, BaseBMREstimator} from './bmr.js'
 export * as bmr from './bmr.js'
 export type {GenderRMREstimator, RMRLBMEstimator} from './rmr.js'

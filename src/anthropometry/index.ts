@@ -1,11 +1,12 @@
+/**
+ * Estimates body height from segment lengths, and segment lengths from height, using fixed proportions.
+ * Segment lengths are proportional to body height, so any length unit works; results are in the same unit as the input.
+ *
+ * Source: Winter, David A. (2009). Biomechanics and Motor Control of Human Movement. Wiley.
+ *
+ * @module
+ */
 import * as check from '../validation.js';
-/*
-Anthropometry formulas
-Winter, David A. Biomechanics and Motor Control of Human Movement. New York, N.Y.: Wiley, 2009. Print.
-Segment lengths are proportional to body height, so any length unit works;
-results are in the same unit as the input.
-*/
-
 /**
  * Estimates body height from the height of the eyes from the ground (Winter, 2009).
  *

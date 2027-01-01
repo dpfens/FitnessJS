@@ -1,3 +1,8 @@
+/**
+ * Race time and distance prediction from previous performances.
+ *
+ * @module
+ */
 import * as check from '../validation.js';
 
 /** A model that predicts the distance covered in a given time. */
@@ -55,6 +60,10 @@ abstract class PerformanceModel {
  * Riegel Running Model for estimating performance.
  * @class Riegel
  * @extends PerformanceModel
+ *
+ * @remarks
+ * Any time and distance units, used consistently. Intended for efforts of about 3.5 to 230 minutes.
+ * @see Riegel (1981), "Athletic records and human endurance", American Scientist 69:285-290.
  */
 export class Riegel extends PerformanceModel implements DistanceEstimatable, TimeEstimatable {
   /*
@@ -144,6 +153,10 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
  * Cameron Running Model for estimating performance.
  * @class Cameron
  * @extends PerformanceModel
+ *
+ * @remarks
+ * Distances in miles, times in seconds. Intended for 400 m to 50 miles.
+ * @see {@link http://www.cs.uml.edu/~phoffman/cammod.html | Cameron model}
  */
 export class Cameron extends PerformanceModel implements TimeEstimatable {
 
@@ -170,6 +183,10 @@ export class Cameron extends PerformanceModel implements TimeEstimatable {
 /**
  * Vickers-Vertosick running model, which predicts race time from previous
  * performances and weekly mileage.
+ *
+ * @remarks
+ * Developed for recreational runners at the marathon distance. Distances in meters, times in seconds, weekly mileage in miles.
+ * @see Vickers and Vertosick (2016), "An empirical study of race times in recreational endurance runners", BMC Sports Sci Med Rehabil 8(1). {@link https://pubmed.ncbi.nlm.nih.gov/27570626/ | PMID 27570626}
  */
 export class VV implements TimeEstimatable {
   /** Time of the reference race in seconds. */

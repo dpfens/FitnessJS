@@ -1,3 +1,8 @@
+/**
+ * Residual lung volume: the air left in the lungs after breathing out fully.
+ *
+ * @module
+ */
 import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
 
@@ -68,7 +73,13 @@ export class OverweightResidualVolumeEstimator implements ResidualVolumeEstimato
   }
 }
 
-/** Berglund regression */
+/**
+ * Berglund regression
+ *
+ * @remarks
+ * Age in years, height in meters; result in litres. Weight in kg.
+ * @see Berglund et al. (1963), Acta Medica Scandinavica 173:185-192.
+ */
 export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
    * Estimates residual volume from gender, age, height and weight.
@@ -89,7 +100,13 @@ export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator 
   }
 }
 
-/** Black regression */
+/**
+ * Black regression
+ *
+ * @remarks
+ * Age in years, height in meters; result in litres. Standard error of estimate 0.46 L.
+ * @see Black, Offord and Hyatt (1974), Am Rev Respir Dis 110:282-292.
+ */
 export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
    * Estimates residual volume from age and height.
@@ -105,7 +122,13 @@ export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
   }
 }
 
-/** Boren regression */
+/**
+ * Boren regression
+ *
+ * @remarks
+ * Age in years, height in meters; result in litres. Standard error of estimate 0.53 L.
+ * @see Boren, Kory and Syner (1966), Am J Med 41:96-114.
+ */
 export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
    * Estimates residual volume from age and height.
@@ -121,7 +144,13 @@ export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
   }
 }
 
-/** Goldman regression */
+/**
+ * Goldman regression
+ *
+ * @remarks
+ * Age in years, height in meters; result in litres.
+ * @see Goldman and Becklake (1959), Am Rev Tuberc 79:457-467.
+ */
 export class GoldmanResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
    * Estimates residual volume from gender, age and height.
@@ -141,7 +170,13 @@ export class GoldmanResidualVolumeEstimator implements ResidualVolumeEstimator {
   }
 }
 
-/** O'Brien regression (requires body surface area) */
+/**
+ * O'Brien regression (requires body surface area)
+ *
+ * @remarks
+ * Age in years, height in meters; result in litres. Body surface area in m^2. Standard error of estimate 0.49 L.
+ * @see O'Brien and Drizd (1983), Am Rev Respir Dis 128:949-952.
+ */
 export class OBrienResidualVolumeEstimator
   implements ResidualVolumeEstimator<OBrienResidualVolumeParams>
 {

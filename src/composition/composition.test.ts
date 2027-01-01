@@ -133,3 +133,11 @@ describe('ideal weight takes height in metres', () => {
     expect(ideal.willoughbyWaist(fiveTen)).toBeCloseTo(32.09, 1);
   });
 });
+
+describe('skinfold density', () => {
+  it('matches the Jackson, Pollock and Ward three-site equation for women', () => {
+    const estimator = new density.SkinfoldDensityWhiteFemaleAnorexicEstimator();
+    const result = estimator.estimate({ gender: Gender.Female, age: 30, sum: 30 });
+    expect(result).toBeCloseTo(1.0675991, 7);
+  });
+});

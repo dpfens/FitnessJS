@@ -1,3 +1,8 @@
+/**
+ * Maximum heart rate estimators, training-zone heart rates and mean arterial pressure.
+ *
+ * @module
+ */
 import * as check from '../validation.js';
 /** Formula relating age to maximum heart rate. */
 export interface CardiacEstimator {
@@ -19,6 +24,10 @@ export interface CardiacEstimator {
 /**
  * Astrand's formula for estimating maximum heart rate.
  * Use this when a more conservative estimate is needed for general population.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute. Intended for ages 4 to 34.
+ * @see {@link http://www.dtic.mil/dtic/tr/fulltext/u2/a062385.pdf | Astrand source report (DTIC)}
  */
 export class Astrand implements CardiacEstimator {
   /**
@@ -51,6 +60,10 @@ export class Astrand implements CardiacEstimator {
 /**
  * HF (Heart and Fitness) formula for estimating maximum heart rate.
  * Use this for a simple, widely recognized estimate suitable for general population.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute. Haskell and Fox; recommended for older adults.
+ * @see {@link https://en.wikipedia.org/wiki/Heart_rate#Haskell_and_Fox | Haskell and Fox formula}
  */
 export class HF implements CardiacEstimator {
   /**
@@ -83,6 +96,10 @@ export class HF implements CardiacEstimator {
 /**
  * Gellish formula for estimating maximum heart rate.
  * Use this for a more recent and well-researched estimate suitable for general adult population.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute. Adults in a fitness program, across a broad range of age and fitness.
+ * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
  */
 export class Gellish implements CardiacEstimator {
   /**
@@ -116,6 +133,10 @@ export class Gellish implements CardiacEstimator {
 /**
  * Gulati formula for estimating maximum heart rate in women.
  * Use this specifically for female subjects, as it's based on a large study of women.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute. Derived from asymptomatic middle-aged women referred for stress testing.
+ * @see Gulati et al. (2010), Circulation 122(2):130-137. {@link https://doi.org/10.1161/CIRCULATIONAHA.110.939249 | doi:10.1161/CIRCULATIONAHA.110.939249}
  */
 export class Gulati implements CardiacEstimator {
   /**
@@ -148,6 +169,9 @@ export class Gulati implements CardiacEstimator {
 /**
  * Londeree and Moeschberger (LM) formula for estimating maximum heart rate.
  * Use this for a more precise estimate that accounts for slight variations across different populations.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute.
  */
 export class LM implements CardiacEstimator {
   /**
@@ -180,6 +204,9 @@ export class LM implements CardiacEstimator {
 /**
  * Miller formula for estimating maximum heart rate.
  * Use this as an alternative to the standard 220-age formula, offering a slightly different slope.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute.
  */
 export class Miller implements CardiacEstimator {
   /**
@@ -212,6 +239,10 @@ export class Miller implements CardiacEstimator {
 /**
   * Nes formula for estimating maximum heart rate.
   * Use this for a formula derived from a large, healthy population study.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute. Derived from healthy subjects.
+ * @see Nes et al. (2013), Scand J Med Sci Sports 23(6):697-704.
   */
 export class Nes implements CardiacEstimator {
   /**
@@ -244,6 +275,10 @@ export class Nes implements CardiacEstimator {
 /**
   * Oakland University Linear formula for estimating maximum heart rate.
   * Use this for a formula derived from meta-analysis of multiple studies.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute.
+ * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
   */
 export class OaklandL implements CardiacEstimator {
   /**
@@ -276,6 +311,10 @@ export class OaklandL implements CardiacEstimator {
 /**
   * Oakland University Non-Linear 1 formula for estimating maximum heart rate.
   * Use this for a non-linear approach that may better fit certain populations.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute.
+ * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
   */
 export class OaklandNL1 implements CardiacEstimator {
   /**
@@ -288,7 +327,7 @@ export class OaklandNL1 implements CardiacEstimator {
     */
   predict(age: number): number {
     check.age(age);
-    return 191.5 - (0.002 * Math.pow(age, 2));
+    return 191.5 - (0.007 * Math.pow(age, 2));
   }
 
   /**
@@ -301,13 +340,17 @@ export class OaklandNL1 implements CardiacEstimator {
     */
   age(hr: number): number {
     check.heartRate(hr);
-    return check.age(5 * Math.sqrt(3830 - 20 * hr));
+    return check.age(Math.sqrt((191.5 - hr) / 0.007));
   }
 }
 
 /**
   * Oakland University Non-Linear 2 formula for estimating maximum heart rate.
   * Use this for another non-linear approach that may better fit certain populations.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute.
+ * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
   */
 export class OaklandNL2 implements CardiacEstimator {
   /**
@@ -340,6 +383,10 @@ export class OaklandNL2 implements CardiacEstimator {
 /**
   * Robergs and Landwehr (RL) formula for estimating maximum heart rate.
   * Use this for a formula derived from a comprehensive review of max HR literature.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute.
+ * @see Robergs and Landwehr (2002), Journal of Exercise Physiology 5(2):1-10.
   */
 export class RL implements CardiacEstimator {
   /**
@@ -372,6 +419,10 @@ export class RL implements CardiacEstimator {
 /**
   * Tanaka, Monahan, & Seals (TMS) formula for estimating maximum heart rate.
   * Use this for a well-validated formula applicable across a wide age range and fitness levels.
+ *
+ * @remarks
+ * Age in years; heart rate in beats per minute. Healthy men and women.
+ * @see Tanaka, Monahan and Seals (2001), J Am Coll Cardiol 37(1):153-156. {@link https://doi.org/10.1016/S0735-1097(00)01054-8 | doi:10.1016/S0735-1097(00)01054-8}
   */
 export class TMS implements CardiacEstimator {
   /**
@@ -409,6 +460,9 @@ export class TMS implements CardiacEstimator {
   * @returns The mean arterial pressure.
   * @example
   * const map = mean_arterial_pressure(80, 120); // Returns 93.33
+ *
+ * @remarks
+ * Any pressure unit, typically mmHg; the result is in the same unit.
   */
 export function mean_arterial_pressure(diastolic_bp: number, systolic_bp: number): number {
   check.positive(diastolic_bp, 'diastolic_bp');
@@ -426,6 +480,9 @@ export function mean_arterial_pressure(diastolic_bp: number, systolic_bp: number
   * @returns The target heart rate.
   * @example
   * const targetHR = karvonen(0.7, 60, 180); // Returns the target heart rate at 70% intensity
+ *
+ * @remarks
+ * Heart rates in beats per minute; intensity as a decimal, typically 0.5 to 0.85.
   */
 export function karvonen(intensity: number, rest: number, maximum: number): number {
   check.fraction(intensity, 'intensity');
@@ -442,6 +499,9 @@ export function karvonen(intensity: number, rest: number, maximum: number): numb
   * @returns The target heart rate for the specified zone.
   * @example
   * const targetHR = zoladz(180, 50); // Returns the target heart rate for zone 1
+ *
+ * @remarks
+ * Heart rates in beats per minute. Zones 1 to 5 use adjusters of 50, 40, 30, 20 and 10; zones are accurate to about 5 bpm either way.
   */
 export function zoladz(hrMax: number, adjuster: number): number {
   check.heartRate(hrMax, 'hrMax');

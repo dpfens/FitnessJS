@@ -1,3 +1,8 @@
+/**
+ * Basal metabolic rate (BMR) in kcal/day.
+ *
+ * @module
+ */
 import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
 
@@ -41,6 +46,8 @@ export abstract class BaseBMREstimator implements BMREstimator {
  * Harris-Benedict equation for estimating BMR
  * @class HB
  * @extends BaseBMREstimator
+ *
+ * @see Harris and Benedict (1918), PNAS 4(12):370-373. {@link https://doi.org/10.1073/pnas.4.12.370 | doi:10.1073/pnas.4.12.370}
  */
 export class HB extends BaseBMREstimator {
   /**
@@ -72,6 +79,10 @@ export class HB extends BaseBMREstimator {
  * Revised Harris-Benedict equation for estimating BMR
  * @class RevisedHB
  * @extends BaseBMREstimator
+ *
+ * @remarks
+ * Accurate for normal-weight, overweight and obese people; tends to overestimate in underweight people.
+ * @see Roza and Shizgal (1984), Am J Clin Nutr 40:168-182.
  */
 export class RevisedHB extends BaseBMREstimator {
   /**
@@ -103,6 +114,8 @@ export class RevisedHB extends BaseBMREstimator {
  * Mifflin-St Jeor equation for estimating BMR
  * @class MSJ
  * @extends BaseBMREstimator
+ *
+ * @see Mifflin et al. (1990), Am J Clin Nutr 51(2):241-247. {@link https://pubmed.ncbi.nlm.nih.gov/2305711/ | PMID 2305711}
  */
 export class MSJ extends BaseBMREstimator {
   /**

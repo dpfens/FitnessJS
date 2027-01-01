@@ -1,3 +1,8 @@
+/**
+ * General helpers.
+ *
+ * @module
+ */
 import * as check from '../validation.js';
 /** Unit of a time difference. */
 export type UnitTime = 'years' | 'days' | 'hours' | 'minutes' | 'seconds' | 'milliseconds'

@@ -1,3 +1,8 @@
+/**
+ * Running speed and pace from VO2max and heart rate.
+ *
+ * @module
+ */
 import { percentVO2Max } from "../../conversion/swain.js";
 import * as check from "../../validation.js";
 import { velocityAtVO2 } from "./jackdaniels.js";

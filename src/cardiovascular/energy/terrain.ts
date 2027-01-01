@@ -1,3 +1,8 @@
+/**
+ * Energy cost of walking with a load over different terrain and slopes.
+ *
+ * @module
+ */
 import * as check from '../../validation.js';
 /**
  * Parameters required for energy expenditure calculations.
@@ -33,6 +38,10 @@ export interface TerrainEnergyExpenditureEstimator {
  *
  * When to use: For estimating energy expenditure during load carriage
  * on various terrains and slopes.
+ *
+ * @remarks
+ * Weight and load in kg, speed in m/s, slope as a decimal; result in watts.
+ * @see Pandolf, Givoni and Goldman (1977), J Appl Physiol 43:577-581.
  */
 export class PandolfStrategy implements TerrainEnergyExpenditureEstimator {
   /**
@@ -75,6 +84,10 @@ export class PandolfStrategy implements TerrainEnergyExpenditureEstimator {
  *
  * When to use: For more accurate energy expenditure estimation during
  * downhill walking with loads.
+ *
+ * @remarks
+ * Weight and load in kg, speed in m/s, slope as a decimal; result in watts. Differs from Pandolf only on downhill slopes.
+ * @see Looney et al. (2018), Mil Med 183(9-10).
  */
 export class SanteeStrategy implements TerrainEnergyExpenditureEstimator {
   /**

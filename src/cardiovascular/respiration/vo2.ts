@@ -1,3 +1,8 @@
+/**
+ * VO2max estimates from field and laboratory tests, and the oxygen cost of common exercise.
+ *
+ * @module
+ */
 import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
 
@@ -44,6 +49,10 @@ export class VO2MaxEstimation {
   /**
    * Cooper 12-minute run test.
    * @param distance - distance covered in 12 minutes, in meters
+   *
+   * @remarks
+   * Healthy adults.
+   * @see Cooper (1968), JAMA 203:135-138.
    */
   cooper(distance: number): number {
     check.positive(distance, 'distance');
@@ -53,6 +62,9 @@ export class VO2MaxEstimation {
   /**
    * Balke treadmill protocol.
    * @param time - test duration in minutes
+   *
+   * @see Men: Pollock et al. (1976), Am Heart J 92:39-46.
+   * @see Women: Pollock et al. (1982), Am Heart J 103(3):363-373.
    */
   balke(time: number): number {
     check.positive(time, 'time');
@@ -76,6 +88,10 @@ export class VO2MaxEstimation {
    * @param time - total test time in minutes
    * @param time2 - time^2 term (as used in the original regression)
    * @param time3 - time^3 term (as used in the original regression)
+   *
+   * @remarks
+   * Active and sedentary men on the standard (not modified) Bruce protocol. Standard error of estimate 3.35 mL/kg/min.
+   * @see Foster et al. (1984), Am Heart J 107(6):1229-1234.
    */
   bruceMale(time: number, time2: number, time3: number): number {
     check.positive(time, 'time');
@@ -87,6 +103,10 @@ export class VO2MaxEstimation {
   /**
    * Bruce protocol, female-specific regression.
    * @param time - total test time in minutes
+   *
+   * @remarks
+   * Active and sedentary women on the standard (not modified) Bruce protocol. Standard error of estimate 2.7 mL/kg/min.
+   * @see Pollock et al. (1982), Am Heart J 103(3):363-373.
    */
   bruceFemale(time: number): number {
     check.positive(time, 'time');
@@ -96,6 +116,10 @@ export class VO2MaxEstimation {
   /**
    * Bruce protocol, elderly/cardiac (EC) population regression.
    * @param time - total test time in minutes
+   *
+   * @remarks
+   * Cardiac and elderly patients walking while holding the handrails. Standard error of estimate 4.9 mL/kg/min.
+   * @see McConnell and Clark (1987), Journal of Cardiopulmonary Rehabilitation.
    */
   bruceEC(time: number): number {
     check.positive(time, 'time');
@@ -105,6 +129,10 @@ export class VO2MaxEstimation {
   /**
    * Léger 20m shuttle run (beep test).
    * @param speed - final stage speed in km/h
+   *
+   * @remarks
+   * Ages 8 to 19.
+   * @see Léger et al. (1988), J Sports Sci 6(2):93-101. {@link https://pubmed.ncbi.nlm.nih.gov/3184250/ | PMID 3184250}
    */
   leger(speed: number): number {
     check.positive(speed, 'speed');
@@ -114,6 +142,10 @@ export class VO2MaxEstimation {
   /**
    * Åstrand-Rhyming single-stage step test.
    * @param hr - steady-state heart rate during the step test
+   *
+   * @remarks
+   * Heart rate in beats per minute.
+   * @see Marley and Linnerud (1976), Br J Sports Med 10(2):76-79.
    */
   astrandStep(hr: number): number {
     check.inRange(hr, 70, 260, 'hr');
@@ -126,6 +158,10 @@ export class VO2MaxEstimation {
   /**
    * Queens College (QC) step test.
    * @param hr - recovery heart rate
+   *
+   * @remarks
+   * Heart rate in beats per minute.
+   * @see McArdle et al. (1972), Med Sci Sports 4:182-186.
    */
   qcStep(hr: number): number {
     check.heartRate(hr, 'hr');
@@ -140,6 +176,9 @@ export class VO2MaxEstimation {
    * George et al. (1993), Med Sci Sports Exerc 25(3):401-406.
    * @param speed - speed in mph
    * @param hr - steady-state heart rate
+   *
+   * @remarks
+   * Speed in mph, heart rate in beats per minute.
    */
   georgeTreadmill(speed: number, hr: number): number {
     check.positive(speed, 'speed');
@@ -151,6 +190,10 @@ export class VO2MaxEstimation {
   /**
    * George ratio-weighted (RW) walk test.
    * @param time - walk time in minutes
+   *
+   * @remarks
+   * Walk time in minutes.
+   * @see George et al. (1993), Med Sci Sports Exerc 25(3):401-406.
    */
   georgeRW(time: number): number {
     check.positive(time, 'time');
@@ -162,6 +205,10 @@ export class VO2MaxEstimation {
    * George steady-state jog test.
    * @param time - jog time in minutes
    * @param hr - steady-state heart rate
+   *
+   * @remarks
+   * Jog time in minutes, heart rate in beats per minute.
+   * @see George et al. (1993), Med Sci Sports Exerc 25(3):401-406.
    */
   georgeSteady(time: number, hr: number): number {
     check.positive(time, 'time');
@@ -174,6 +221,10 @@ export class VO2MaxEstimation {
    * Kline (Rockport) walk test.
    * @param time - walk time in minutes
    * @param hrPeak - heart rate at end of walk
+   *
+   * @remarks
+   * Time in minutes, heart rate in beats per minute.
+   * @see Kline et al. (1987), Med Sci Sports Exerc 19(3).
    */
   kline(time: number, hrPeak: number): number {
     check.positive(time, 'time');
@@ -193,6 +244,10 @@ export class VO2MaxEstimation {
    * Larsen walk/jog test.
    * @param time - test time in minutes
    * @param hr - steady-state heart rate
+   *
+   * @remarks
+   * Young adults aged 18 to 29. Standard error of estimate 2.5 mL/kg/min.
+   * @see Larsen et al. (2002), Res Q Exerc Sport 73(1):66-72.
    */
   larsen(time: number, hr: number): number {
     check.positive(time, 'time');
@@ -205,6 +260,10 @@ export class VO2MaxEstimation {
    * Ebbeling single-stage submaximal treadmill test.
    * @param speed - treadmill speed in mph
    * @param hr - steady-state heart rate
+   *
+   * @remarks
+   * Low-risk healthy adults aged 20 to 59.
+   * @see Ebbeling et al. (1991), Med Sci Sports Exerc 23(8). {@link https://pubmed.ncbi.nlm.nih.gov/1956273/ | PMID 1956273}
    */
   ebbelingTreadmill(speed: number, hr: number): number {
     check.positive(speed, 'speed');
@@ -226,6 +285,10 @@ export class VO2MaxEstimation {
    * Note: fixes a duplicated term present in the original implementation
    * (the `108.94 - 8.41 * time` expression was being added twice).
    * @param time - 1-mile run time in minutes
+   *
+   * @remarks
+   * Ages 8 to 17.
+   * @see Cureton et al. (1995), Med Sci Sports Exerc 27:445-451.
    */
   curetonChild(time: number): number {
     check.positive(time, 'time');
@@ -237,6 +300,10 @@ export class VO2MaxEstimation {
   /**
    * Fox single-stage submaximal ergometry test.
    * @param hr5 - heart rate at 5 minutes
+   *
+   * @remarks
+   * Healthy adults.
+   * @see Fox (1973), J Appl Physiol 35:914-916.
    */
   foxErgometry(hr5: number): number {
     check.heartRate(hr5, 'hr5');
@@ -245,9 +312,13 @@ export class VO2MaxEstimation {
   }
 
   /**
-   * US Olympic Committee (USOP) field estimate.
+   * Uth-Sørensen-Overgaard-Pedersen (USOP) estimate from the heart rate ratio.
    * @param hrMax - maximum heart rate
    * @param restingHR - resting heart rate
+   *
+   * @remarks
+   * Well-trained men aged 21 to 51. Most reliable with a measured, not age-predicted, maximum heart rate.
+   * @see Uth et al. (2004), Eur J Appl Physiol 91(1):111-115. {@link https://doi.org/10.1007/s00421-003-0988-y | doi:10.1007/s00421-003-0988-y}
    */
   usop(hrMax: number, restingHR: number): number {
     check.heartRate(hrMax, 'hrMax');
@@ -260,6 +331,8 @@ export class VO2MaxEstimation {
    * @param sm1 - submaximal VO2 measured at stage 1
    * @param hr1 - heart rate at stage 1
    * @param hrmax - maximum (or age-predicted max) heart rate
+   *
+   * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
    */
   treadmillSubmaxSingleStage(sm1: number, hr1: number, hrmax: number): number {
     check.positive(sm1, 'sm1');
@@ -277,6 +350,8 @@ export class VO2MaxEstimation {
    * @param sm2 - submaximal VO2 at stage 2
    * @param hr2 - heart rate at stage 2
    * @param hrMax - maximum (or age-predicted max) heart rate
+   *
+   * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
    */
   treadmillSubmaxVO2Multistage(
     sm1: number,
@@ -301,6 +376,10 @@ export class VO2MaxEstimation {
    * Gilbert & Daniels running economy / VO2 model.
    * @param velocity - running velocity
    * @param time - race/effort duration in minutes
+   *
+   * @remarks
+   * Velocity in meters/minute, time in minutes.
+   * @see Daniels (2005), Daniels' Running Formula, 2nd ed., p. 48.
    */
   gilbertDaniels(velocity: number, time: number): number {
     check.positive(velocity, 'velocity');
@@ -332,6 +411,10 @@ export class EnergyCostEstimation {
    * Gross VO2 cost of walking (ACSM metabolic equation).
    * @param speed - walking speed in m/min
    * @param grade - treadmill grade as a decimal fraction (e.g. 0.05 for 5%)
+   *
+   * @remarks
+   * For speeds of 50 to 100 m/min. Result in mL/kg/min.
+   * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
    */
   walkingGross(speed: number, grade: number): number {
     check.nonNegative(speed, 'speed');
@@ -343,6 +426,10 @@ export class EnergyCostEstimation {
    * Gross VO2 cost of running (ACSM metabolic equation).
    * @param speed - running speed in m/min
    * @param grade - treadmill grade as a decimal fraction
+   *
+   * @remarks
+   * For speeds above 134 m/min, or 80 to 134 m/min when jogging. Result in mL/kg/min.
+   * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
    */
   runningGross(speed: number, grade: number): number {
     check.nonNegative(speed, 'speed');
@@ -354,6 +441,10 @@ export class EnergyCostEstimation {
    * Gross VO2 cost of leg ergometry.
    * @param mass - body mass in kg
    * @param work - work rate in kgm/min
+   *
+   * @remarks
+   * Result in mL/kg/min.
+   * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
    */
   legErgometryGross(mass: number, work: number): number {
     check.positive(mass, 'mass');
@@ -365,6 +456,10 @@ export class EnergyCostEstimation {
    * Gross VO2 cost of arm ergometry.
    * @param mass - body mass in kg
    * @param work - work rate in kgm/min
+   *
+   * @remarks
+   * Result in mL/kg/min.
+   * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
    */
   armErgometryGross(mass: number, work: number): number {
     check.positive(mass, 'mass');
@@ -375,6 +470,10 @@ export class EnergyCostEstimation {
   /**
    * Gross VO2 cost of bench/step stepping.
    * @param frequency - stepping rate in steps/min
+   *
+   * @remarks
+   * Bench height in meters. Result in mL/kg/min.
+   * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
    */
   steppingGross(frequency: number): number {
     check.nonNegative(frequency, 'frequency');
@@ -386,6 +485,10 @@ export class EnergyCostEstimation {
  * Computes VO2 reserve: the difference between VO2max and resting VO2.
  * @param vo2Max - maximum oxygen uptake
  * @param vo2Rest - resting oxygen uptake (defaults to the standard 1 MET, 3.5 ml/kg/min)
+ *
+ * @remarks
+ * All values in mL/kg/min.
+ * @see Ehrman (2010), ACSM's Resource Manual for Guidelines for Exercise Testing and Prescription, 6th ed.
  */
 export function vo2Reserve(vo2Max: number, vo2Rest: number = 3.5): number {
   check.positive(vo2Max, 'vo2Max');
@@ -399,6 +502,9 @@ export function vo2Reserve(vo2Max: number, vo2Rest: number = 3.5): number {
  * @param vo2Max - maximum oxygen uptake
  * @param vo2Rest - resting oxygen uptake
  * @param intensity - target intensity as a decimal fraction (e.g. 0.6 for 60%)
+ *
+ * @remarks
+ * VO2 values in mL/kg/min.
  */
 export function vo2Target(vo2Max: number, vo2Rest: number, intensity: number): number {
   check.positive(vo2Max, 'vo2Max');

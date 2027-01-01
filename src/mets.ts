@@ -1,3 +1,10 @@
+/**
+ * Metabolic equivalents (METs): look up activities and convert between METs, calories and VO2.
+ *
+ * Activity values come from the 2011 Compendium of Physical Activities: Ainsworth BE et al., Med Sci Sports Exerc 43(8):1575-1581.
+ *
+ * @module
+ */
 import * as check from './validation.js';
 
 /** One activity from the Compendium of Physical Activities. */

@@ -11,7 +11,7 @@ describe('max heart rate estimators', () => {
     ['Miller', new cardiac.Miller(), 183],
     ['Nes', new cardiac.Nes(), 185.4],
     ['OaklandL', new cardiac.OaklandL(), 180.1],
-    ['OaklandNL1', new cardiac.OaklandNL1(), 188.3],
+    ['OaklandNL1', new cardiac.OaklandNL1(), 180.3],
     ['OaklandNL2', new cardiac.OaklandNL2(), 180.6],
     ['RL', new cardiac.RL(), 178.4],
     ['TMS', new cardiac.TMS(), 180],

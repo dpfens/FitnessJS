@@ -1,3 +1,8 @@
+/**
+ * Total energy expenditure (TEE) for children and adults, by physical activity level.
+ *
+ * @module
+ */
 import * as check from '../../validation.js';
 import { Gender, PAL } from "../../enums.js";
 
@@ -62,6 +67,8 @@ export abstract class TEEEstimator {
      * console.log(energyExpenditure);
      *
      * When to use: To estimate energy expenditure for a specific activity based on its MET value
+     *
+     * @see Humphrey (2006), ACSM's Health & Fitness Journal 10(2):40-41.
      */
     fromActivity(weight: number, mets: number): number {
         check.positive(weight, 'weight (kg)');
@@ -119,6 +126,10 @@ const CHILD_TEE_COEFFICIENTS: Record<Gender, Record<PAL, TEECoefficients>> = {
  *
  * @class ChildTEE
  * @extends TEEEstimator
+ *
+ * @remarks
+ * Ages 3 to 18. Age in years, weight in kg, height in meters; result in kcal/day. The published 20 or 25 kcal/day growth allowance is not included.
+ * @see Institute of Medicine (2005), Dietary Reference Intakes for Energy.
  */
 export class ChildTEE extends TEEEstimator {
     /**
@@ -181,6 +192,10 @@ const ADULT_TEE_COEFFICIENTS: Record<Gender, Record<PAL, TEECoefficients>> = {
  *
  * @class AdultTEE
  * @extends TEEEstimator
+ *
+ * @remarks
+ * Ages 19 and older. Age in years, weight in kg, height in meters; result in kcal/day.
+ * @see Institute of Medicine (2005), Dietary Reference Intakes for Energy.
  */
 export class AdultTEE extends TEEEstimator {
     /**

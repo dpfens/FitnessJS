@@ -1,3 +1,8 @@
+/**
+ * Fat-free mass from bioelectrical impedance analysis (BIA).
+ *
+ * @module
+ */
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
@@ -42,6 +47,8 @@ export interface FatFreeMassEstimator<T extends ResistanceParams = ResistancePar
 /**
  * Lohman (1992) — fat-free mass in white boys and girls, 8-15 years.
  * @returns Fat Free Mass in kg
+ *
+ * @see Lohman (1992), Advances in Body Composition Assessment. Human Kinetics.
  */
 export class FfmChildEstimator implements FatFreeMassEstimator<ReactanceParams> {
   /**
@@ -68,6 +75,8 @@ export class FfmChildEstimator implements FatFreeMassEstimator<ReactanceParams> 
 /**
  * Houtkooper et al. (1992) — fat-free mass in white boys and girls, 10-19 years.
  * @returns Fat Free Mass in kg
+ *
+ * @see Houtkooper et al. (1992), J Appl Physiol 72:366-373.
  */
 export class FfmAdolescentEstimator implements FatFreeMassEstimator {
   /**
@@ -90,6 +99,10 @@ export class FfmAdolescentEstimator implements FatFreeMassEstimator {
  * (American Indian, Black, Hispanic, and White).
  * Women: %BF < .30. Men: %BF < .20.
  * @returns Fat Free Mass in kg
+ *
+ * @remarks
+ * Validated at ages 17 to 62.
+ * @see Segal et al. (1988), Am J Clin Nutr 47:7-14.
  */
 export class FfmAdultLeanEstimator implements FatFreeMassEstimator {
   /**
@@ -128,6 +141,10 @@ export class FfmAdultLeanEstimator implements FatFreeMassEstimator {
  * (American Indian, Black, Hispanic, and White).
  * Women: %BF > .30. Men: %BF > .20.
  * @returns Fat Free Mass in kg
+ *
+ * @remarks
+ * Validated at ages 17 to 62.
+ * @see Segal et al. (1988), Am J Clin Nutr 47:7-14.
  */
 export class FfmAdultObeseEstimator implements FatFreeMassEstimator {
   /**
@@ -166,6 +183,9 @@ export class FfmAdultObeseEstimator implements FatFreeMassEstimator {
  * Fornetti et al. (1999) for female athletes (18-27 years) and
  * Oppliger et al. (1991) for male athletes (19-40 years).
  * @returns Fat Free Mass in kg
+ *
+ * @see Women: Fornetti et al. (1999), J Appl Physiol 87:1114.
+ * @see Men: Oppliger et al. (1991), Med Sci Sports Exerc 23:247-253.
  */
 export class FfmAdultAthleteEstimator implements FatFreeMassEstimator<ReactanceParams> {
   /**

@@ -1,3 +1,8 @@
+/**
+ * Heart rate, energy expenditure and respiration formulas.
+ *
+ * @module
+ */
 export type { CardiacEstimator } from './cardiac.js'
 export * as cardiac from './cardiac.js'
 export type {

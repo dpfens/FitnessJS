@@ -1,9 +1,10 @@
-/*
-Equations from J. Daniels and J. Gilbert, "Oxygen Power: Performance Tables for
-Distance Runners" (1979) and J. Daniels, "Conditioning for Distance Running:
-The Scientific Aspects" (1978). Training intensities are the %VO2max ranges
-from J. Daniels, "Daniels' Running Formula".
-*/
+/**
+ * Jack Daniels' running formulas: VDOT equations and training paces.
+ *
+ * Equations from J. Daniels and J. Gilbert, Oxygen Power: Performance Tables for Distance Runners (1979), and J. Daniels, Conditioning for Distance Running: The Scientific Aspects (1978). Training intensities are the %VO2max ranges from Daniels' Running Formula.
+ *
+ * @module
+ */
 import * as check from '../../validation.js';
 
 /**
@@ -11,6 +12,8 @@ import * as check from '../../validation.js';
  *
  * @param vO2 - in mL/kg/min
  * @returns velocity in meters/minute
+ *
+ * @see Daniels and Gilbert (1979), Oxygen Power: Performance Tables for Distance Runners.
  */
 export function velocity(vO2: number): number {
   check.positive(vO2, 'vO2');
@@ -22,6 +25,8 @@ export function velocity(vO2: number): number {
  *
  * @param velocity - in meters/minute
  * @returns VO2 in mL/kg/min
+ *
+ * @see Daniels and Gilbert (1979), Oxygen Power: Performance Tables for Distance Runners.
  */
 export function vO2(velocity: number): number {
   check.nonNegative(velocity, 'velocity (m/min)');
@@ -46,6 +51,8 @@ export function velocityAtVO2(vO2Cost: number): number {
  *
  * @param time - duration in minutes
  * @returns fraction of VO2max as a decimal
+ *
+ * @see Daniels and Gilbert (1979), Oxygen Power: Performance Tables for Distance Runners.
  */
 export function vO2Percentage(time: number): number {
   check.positive(time, 'time (min)');
@@ -64,6 +71,8 @@ function paceRange(vO2Max: number, low: number, high: number): number[] {
  *
  * @param vO2Max - VDOT or VO2max in mL/kg/min
  * @returns [slowest, fastest] pace in decimal minutes per km
+ *
+ * @see Daniels, Daniels' Running Formula.
  */
 export function easy(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.59, 0.74);
@@ -74,6 +83,8 @@ export function easy(vO2Max: number): number[] {
  *
  * @param vO2Max - VDOT or VO2max in mL/kg/min
  * @returns [slowest, fastest] pace in decimal minutes per km
+ *
+ * @see Daniels, Daniels' Running Formula.
  */
 export function marathon(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.75, 0.84);
@@ -84,6 +95,8 @@ export function marathon(vO2Max: number): number[] {
  *
  * @param vO2Max - VDOT or VO2max in mL/kg/min
  * @returns [slowest, fastest] pace in decimal minutes per km
+ *
+ * @see Daniels, Daniels' Running Formula.
  */
 export function threshold(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.83, 0.88);
@@ -94,6 +107,8 @@ export function threshold(vO2Max: number): number[] {
  *
  * @param vO2Max - VDOT or VO2max in mL/kg/min
  * @returns [slowest, fastest] pace in decimal minutes per km
+ *
+ * @see Daniels, Daniels' Running Formula.
  */
 export function interval(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.95, 1);

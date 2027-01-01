@@ -1,3 +1,8 @@
+/**
+ * Body fat percentage from body density, BMI or waist circumference. Percentages are returned as decimals.
+ *
+ * @module
+ */
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
@@ -16,7 +21,13 @@ export interface BodyDensityFatEstimator {
   estimate(params: BodyDensityFatParams): number;
 }
 
-/** Brozek formula */
+/**
+ * Brozek formula
+ *
+ * @remarks
+ * Body density in g/cc; result is a decimal fraction.
+ * @see Brožek et al. (1963), Ann N Y Acad Sci 110:113-140. {@link https://doi.org/10.1111/j.1749-6632.1963.tb17079.x | doi:10.1111/j.1749-6632.1963.tb17079.x}
+ */
 export class BrozekFatEstimator implements BodyDensityFatEstimator {
   /**
    * Converts body density to body fat with the Brozek formula.
@@ -30,7 +41,13 @@ export class BrozekFatEstimator implements BodyDensityFatEstimator {
   }
 }
 
-/** Ortiz formula (African American females) */
+/**
+ * Ortiz formula (African American females)
+ *
+ * @remarks
+ * Body density in g/cc; result is a decimal fraction.
+ * @see Ortiz et al. (1992), Am J Clin Nutr 55:8-13.
+ */
 export class OrtizFatEstimator implements BodyDensityFatEstimator {
   /**
    * Converts body density to body fat with the Ortiz formula.
@@ -44,7 +61,13 @@ export class OrtizFatEstimator implements BodyDensityFatEstimator {
   }
 }
 
-/** Schutte formula (African American males) */
+/**
+ * Schutte formula (African American males)
+ *
+ * @remarks
+ * Body density in g/cc; result is a decimal fraction.
+ * @see Schutte et al. (1984), J Appl Physiol 56(6).
+ */
 export class SchutteFatEstimator implements BodyDensityFatEstimator {
   /**
    * Converts body density to body fat with the Schutte formula.
@@ -58,7 +81,13 @@ export class SchutteFatEstimator implements BodyDensityFatEstimator {
   }
 }
 
-/** Siri formula */
+/**
+ * Siri formula
+ *
+ * @remarks
+ * Body density in g/cc; result is a decimal fraction.
+ * @see Siri (1961), in Techniques for Measuring Body Composition, pp. 224-244.
+ */
 export class SiriFatEstimator implements BodyDensityFatEstimator {
   /**
    * Converts body density to body fat with the Siri formula.
@@ -72,7 +101,13 @@ export class SiriFatEstimator implements BodyDensityFatEstimator {
   }
 }
 
-/** Wagner formula (African American males) */
+/**
+ * Wagner formula (African American males)
+ *
+ * @remarks
+ * Body density in g/cc; result is a decimal fraction.
+ * @see Wagner and Heyward (2001), J Appl Physiol 90:649-656.
+ */
 export class WagnerFatEstimator implements BodyDensityFatEstimator {
   /**
    * Converts body density to body fat with the Wagner formula.
@@ -107,7 +142,11 @@ export interface BmiFatEstimator {
   estimate(params: BmiFatParams): number;
 }
 
-/** Estimates body fat percentage from BMI in children. */
+/**
+ * Estimates body fat percentage from BMI in children.
+ *
+ * @see Deurenberg, Weststrate and Seidell (1991), Br J Nutr 65(2):105-114. {@link https://doi.org/10.1079/BJN19910073 | doi:10.1079/BJN19910073}
+ */
 export class ChildBmiFatEstimator implements BmiFatEstimator {
   /**
    * Estimates child body fat from BMI, age and gender.
@@ -128,7 +167,11 @@ export class ChildBmiFatEstimator implements BmiFatEstimator {
   }
 }
 
-/** Estimates body fat percentage from BMI in adults. */
+/**
+ * Estimates body fat percentage from BMI in adults.
+ *
+ * @see Deurenberg, Weststrate and Seidell (1991), Br J Nutr 65(2):105-114. {@link https://doi.org/10.1079/BJN19910073 | doi:10.1079/BJN19910073}
+ */
 export class AdultBmiFatEstimator implements BmiFatEstimator {
   /**
    * Estimates adult body fat from BMI, age and gender.

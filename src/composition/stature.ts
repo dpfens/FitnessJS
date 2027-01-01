@@ -1,3 +1,8 @@
+/**
+ * Living stature from skeletal measurements, and stride length from height.
+ *
+ * @module
+ */
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
@@ -23,7 +28,12 @@ export interface FemurStatureEstimator {
   estimate(params: FemurStatureParams): number;
 }
 
-/** Trotter & Gleser regression for American White population */
+/**
+ * Trotter & Gleser regression for American White population
+ *
+ * @see Trotter and Gleser (1952), Am J Phys Anthropol 10(4):463-514.
+ * @see Trotter and Gleser (1958), Am J Phys Anthropol 16(1):79-123.
+ */
 export class AmericanWhiteStatureEstimator implements FemurStatureEstimator {
   /**
    * Estimates stature from femur length for the American White population.
@@ -41,7 +51,12 @@ export class AmericanWhiteStatureEstimator implements FemurStatureEstimator {
   }
 }
 
-/** Trotter & Gleser regression for American Black population */
+/**
+ * Trotter & Gleser regression for American Black population
+ *
+ * @see Trotter and Gleser (1952), Am J Phys Anthropol 10(4):463-514.
+ * @see Trotter and Gleser (1958), Am J Phys Anthropol 16(1):79-123.
+ */
 export class AmericanBlackStatureEstimator implements FemurStatureEstimator {
   /**
    * Estimates stature from femur length for the American Black population.
@@ -71,6 +86,8 @@ export class AmericanBlackStatureEstimator implements FemurStatureEstimator {
  * @param height - skeletal height in meters
  * @param age - age in years
  * @returns estimated living stature in meters
+ *
+ * @see Raxter, Auerbach and Ruff (2006), Am J Phys Anthropol 130(3):374-384.
  */
 export function universalStature(height: number, age: number): number {
   check.height(height, 'skeletal height (m)');

@@ -1,5 +1,10 @@
-import * as check from '../validation.js';
 /**
+ * Body composition indices such as BMI, waist-to-hip ratio and body shape index.
+ *
+ * @module
+ */
+import * as check from '../validation.js';
+/*
  * Body composition index calculations.
  *
  * Strategy pattern is used only where it earns its keep: BMI, BMI Prime,
@@ -46,6 +51,10 @@ export interface MassIndexStrategy {
  * Body Mass Index.
  *
  * Estimates body fat from the ratio of weight to the square of height.
+ *
+ * @remarks
+ * Result in kg/m^2. Below 18.5 is underweight, 18.5 to 25 normal, 25 to 30 overweight and over 30 obese. A screening measure, not a diagnosis.
+ * @see {@link https://www.cdc.gov/healthyweight/assessing/bmi/ | CDC: Body Mass Index}
  */
 export class BmiStrategy implements MassIndexStrategy {
   readonly name = "BMI";
@@ -66,6 +75,10 @@ export class BmiStrategy implements MassIndexStrategy {
  *
  * Expresses BMI as a ratio of an upper-limit "normal" BMI, so 1.0
  * represents the boundary of the normal weight range.
+ *
+ * @remarks
+ * Unitless. Below 0.74 is underweight, 0.74 to 1.00 optimal, 1.00 or more overweight.
+ * @see Gadzik (2006), Connecticut Medicine 70(2):81-88. {@link https://pubmed.ncbi.nlm.nih.gov/16768059/ | PMID 16768059}
  */
 export class BmiPrimeStrategy implements MassIndexStrategy {
   readonly name = "BMI Prime";
@@ -90,6 +103,10 @@ export class BmiPrimeStrategy implements MassIndexStrategy {
  *
  * Like BMI, but divides weight by height cubed instead of squared,
  * which scales better for very short or very tall people.
+ *
+ * @remarks
+ * Result in kg/m^3.
+ * @see Babar (2015), Clin J Sport Med 25(2):183.
  */
 export class CorpulenceStrategy implements MassIndexStrategy {
   readonly name = "Corpulence";
@@ -149,6 +166,10 @@ export class MassIndexCalculator {
  * @param height - Height in meters.
  * @param hipCircumference - Hip circumference in meters.
  * @returns The BAI value.
+ *
+ * @remarks
+ * Approximates body fat percentage in adults (a percentage, not a decimal).
+ * @see "A Better Index of Body Adiposity", Obesity.
  */
 export function bai(height: number, hipCircumference: number): number {
   check.height(height);
@@ -167,6 +188,10 @@ export function bai(height: number, hipCircumference: number): number {
  * @param bmi - The person's BMI, e.g. from {@link BmiStrategy}.
  * @param waistCircumference - Waist circumference in meters.
  * @returns The BSI value.
+ *
+ * @remarks
+ * Height and waist in meters, BMI in kg/m^2.
+ * @see Krakauer and Krakauer (2012), PLoS ONE 7:e39504. {@link https://doi.org/10.1371/journal.pone.0039504 | doi:10.1371/journal.pone.0039504}
  */
 export function bsi(height: number, bmi: number, waistCircumference: number): number {
   check.height(height);
@@ -196,6 +221,10 @@ export interface SbsiParams {
  * @param params - The height, body surface area, and circumference
  * measurements required by the formula.
  * @returns The SBSI value.
+ *
+ * @remarks
+ * Height, waist and trunk circumference in meters, surface area in m^2.
+ * @see Rahman and Adjeroh (2015), PLoS ONE 10(12):e0144639. {@link https://doi.org/10.1371/journal.pone.0144639 | doi:10.1371/journal.pone.0144639}
  */
 export function sbsi({
   height,
@@ -222,6 +251,10 @@ export function sbsi({
  * @param waistCircumference - Waist circumference in meters.
  * @param hipCircumference - Hip circumference in meters.
  * @returns The WHR value.
+ *
+ * @remarks
+ * Any length unit, the same for both. The WHO defines abdominal obesity as above 0.90 for men and 0.85 for women.
+ * @see {@link http://apps.who.int/iris/bitstream/10665/44583/1/9789241501491_eng.pdf | WHO expert consultation on waist circumference and waist-hip ratio (2008)}
  */
 export function whr(waistCircumference: number, hipCircumference: number): number {
   check.circumference(waistCircumference, 'waistCircumference (m)');
@@ -235,6 +268,10 @@ export function whr(waistCircumference: number, hipCircumference: number): numbe
  * @param waistCircumference - Waist circumference in meters.
  * @param height - Height in meters.
  * @returns The WHtR value.
+ *
+ * @remarks
+ * Any length unit, the same for both.
+ * @see Lee et al. (2008), J Clin Epidemiol 61(7):646-653. {@link https://doi.org/10.1016/j.jclinepi.2007.08.012 | doi:10.1016/j.jclinepi.2007.08.012}
  */
 export function whtr(waistCircumference: number, height: number): number {
   check.circumference(waistCircumference, 'waistCircumference (m)');

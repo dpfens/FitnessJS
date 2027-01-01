@@ -1,3 +1,8 @@
+/**
+ * Age grading, which compares performances across ages and sexes.
+ *
+ * @module
+ */
 import * as check from '../../validation.js';
 import type { Gender } from "../../enums.js";
 import type { AgeGradeEventData, AgeGradeTable } from './age-grade-table.js'

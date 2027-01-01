@@ -1,3 +1,8 @@
+/**
+ * Adjusts running times for conditions.
+ *
+ * @module
+ */
 import * as check from '../../validation.js';
 /**
  * Adjusts a performance time for heat, adding 0.15% per degree above 60F.

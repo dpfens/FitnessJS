@@ -1,3 +1,8 @@
+/**
+ * Daily water needs.
+ *
+ * @module
+ */
 import * as check from '../validation.js';
 /**
  * Estimates daily water need from body weight (33 mL per kg).

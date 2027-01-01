@@ -1,3 +1,8 @@
+/**
+ * Body surface area (BSA) in m^2.
+ *
+ * @module
+ */
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
@@ -24,7 +29,11 @@ export interface SurfaceAreaEstimator {
   calculate(params: SurfaceAreaParams): number;
 }
 
-/** Boyd formula */
+/**
+ * Boyd formula
+ *
+ * @see Boyd (1935), The Growth of the Surface Area of the Human Body.
+ */
 export class BoydStrategy implements SurfaceAreaEstimator {
   /**
    * Calculates body surface area with the Boyd formula.
@@ -44,7 +53,13 @@ export class BoydStrategy implements SurfaceAreaEstimator {
   }
 }
 
-/** Costeff formula */
+/**
+ * Costeff formula
+ *
+ * @remarks
+ * Weight only; validated for children.
+ * @see Costeff (1966), Arch Dis Child 41(220):681-683.
+ */
 export class CosteffStrategy implements SurfaceAreaEstimator {
   /**
    * Calculates body surface area with the Costeff formula.
@@ -58,7 +73,13 @@ export class CosteffStrategy implements SurfaceAreaEstimator {
   }
 }
 
-/** DuBois & DuBois formula */
+/**
+ * DuBois & DuBois formula
+ *
+ * @remarks
+ * Performs similarly in obese and non-obese people.
+ * @see DuBois and DuBois (1916), Arch Intern Med 17:863-871.
+ */
 export class DuboisStrategy implements SurfaceAreaEstimator {
   /**
    * Calculates body surface area with the DuBois & DuBois formula.
@@ -74,7 +95,13 @@ export class DuboisStrategy implements SurfaceAreaEstimator {
   }
 }
 
-/** Fujimoto formula */
+/**
+ * Fujimoto formula
+ *
+ * @remarks
+ * Derived from Japanese subjects.
+ * @see Fujimoto et al. (1968), Nippon Eiseigaku Zasshi 5:443-450.
+ */
 export class FujimotoStrategy implements SurfaceAreaEstimator {
   /**
    * Calculates body surface area with the Fujimoto formula.
@@ -90,7 +117,11 @@ export class FujimotoStrategy implements SurfaceAreaEstimator {
   }
 }
 
-/** Gehan & George formula */
+/**
+ * Gehan & George formula
+ *
+ * @see Gehan and George (1970), Cancer Chemother Rep 54:225-235.
+ */
 export class GehanGeorgeStrategy implements SurfaceAreaEstimator {
   /**
    * Calculates body surface area with the Gehan & George formula.
@@ -106,7 +137,13 @@ export class GehanGeorgeStrategy implements SurfaceAreaEstimator {
   }
 }
 
-/** Haycock formula */
+/**
+ * Haycock formula
+ *
+ * @remarks
+ * Validated in infants, children and adults.
+ * @see Haycock et al. (1978), J Pediatr 93(1):62-66.
+ */
 export class HaycockStrategy implements SurfaceAreaEstimator {
   /**
    * Calculates body surface area with the Haycock formula.
@@ -122,7 +159,11 @@ export class HaycockStrategy implements SurfaceAreaEstimator {
   }
 }
 
-/** Mosteller formula */
+/**
+ * Mosteller formula
+ *
+ * @see Mosteller (1987), N Engl J Med 317(17):1098.
+ */
 export class MostellerStrategy implements SurfaceAreaEstimator {
   /**
    * Calculates body surface area with the Mosteller formula.
@@ -137,7 +178,11 @@ export class MostellerStrategy implements SurfaceAreaEstimator {
   }
 }
 
-/** Schlich formula (gender-dependent) */
+/**
+ * Schlich formula (gender-dependent)
+ *
+ * @see Schlich et al. (2010), Ernährungs Umschau 57:178-183.
+ */
 export class SchlichStrategy implements SurfaceAreaEstimator {
   /**
    * Calculates body surface area with the Schlich formula.
@@ -157,7 +202,11 @@ export class SchlichStrategy implements SurfaceAreaEstimator {
   }
 }
 
-/** Shuter & Aslani formula */
+/**
+ * Shuter & Aslani formula
+ *
+ * @see Shuter and Aslani (2000), Eur J Appl Physiol 82(3):250-254. {@link https://doi.org/10.1007/s004210050679 | doi:10.1007/s004210050679}
+ */
 export class ShuterAslaniStrategy implements SurfaceAreaEstimator {
   /**
    * Calculates body surface area with the Shuter & Aslani formula.
@@ -173,7 +222,11 @@ export class ShuterAslaniStrategy implements SurfaceAreaEstimator {
   }
 }
 
-/** Takahira formula */
+/**
+ * Takahira formula
+ *
+ * @see Fujimoto et al. (1968), Nippon Eiseigaku Zasshi 5:443-450.
+ */
 export class TakahiraStrategy implements SurfaceAreaEstimator {
   /**
    * Calculates body surface area with the Takahira formula.

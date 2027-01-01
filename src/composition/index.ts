@@ -1,3 +1,8 @@
+/**
+ * Body composition: fat, fat-free mass, density, surface area, stature and weight indices.
+ *
+ * @module
+ */
 export type { SkinfoldDensityEstimator, SkinfoldFatEstimator, SkinfoldDensityParams } from './density.js'
 export * as density from './density.js'
 export type { BmiFatEstimator, BmiFatParams } from './fat.js'

@@ -1,3 +1,8 @@
+/**
+ * Resting metabolic rate (RMR) in kcal/day, from body weight, body surface area or lean body mass.
+ *
+ * @module
+ */
 import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
 
@@ -140,6 +145,8 @@ export interface RMRLBMEstimator {
  *
  * When to use: When lean body mass is known, provides a more accurate
  * estimate for athletes or individuals with higher muscle mass.
+ *
+ * @see McArdle (2006), Essentials of Exercise Physiology, p. 266.
  */
 export class KatchMcArdleEstimator implements RMRLBMEstimator {
   /**

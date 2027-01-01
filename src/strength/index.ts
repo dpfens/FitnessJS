@@ -1,3 +1,8 @@
+/**
+ * One-repetition maximum (1RM) estimates, jump power and bodyweight-adjusted lifting scores.
+ *
+ * @module
+ */
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
@@ -51,6 +56,10 @@ export class Compare {
    * @example
    * const athlete = new Compare(Gender.Female, 65);
    * const siffWeightCoeff = athlete.siffWeight();
+   *
+   * @remarks
+   * Body weight in kg.
+   * @see Siff and Verkhoshansky (1998), Supertraining, ch. 3.3.
    */
   siffWeight(): number {
       let a: number = 512.245;
@@ -75,6 +84,10 @@ export class Compare {
    * @example
    * const athlete = new Compare(Gender.Male, 90);
    * const siffPowerCoeff = athlete.siffPower();
+   *
+   * @remarks
+   * Body weight in kg.
+   * @see Siff and Verkhoshansky (1998), Supertraining, ch. 3.3.
    */
   siffPower(): number {
       const a: number = 512.245;
@@ -96,6 +109,10 @@ export class Compare {
    * const athlete = new Compare(Gender.Male, 75);
    * const siffWeightCoeff = athlete.siff();
    * const siffPowerCoeff = athlete.siff(true);
+   *
+   * @remarks
+   * Body weight in kg.
+   * @see Siff and Verkhoshansky (1998), Supertraining, ch. 3.3.
    */
   siff(power: boolean=false): number {
       if(power) {
@@ -115,6 +132,8 @@ export class Compare {
    * @example
    * const athlete = new Compare(Gender.Female, 58);
    * const sinclairCoeff = athlete.sinclair(200);
+   *
+   * @see {@link https://en.wikipedia.org/wiki/Sinclair_Coefficients | Sinclair coefficients}
    */
   sinclair(obtainedTotal: number): number {
     check.nonNegative(obtainedTotal, 'obtainedTotal (kg)');
@@ -142,6 +161,10 @@ export class Compare {
    * @example
    * const athlete = new Compare(Gender.Male, 100);
    * const wilksCoeff = athlete.wilks(250);
+   *
+   * @remarks
+   * Body weight and weight lifted in kg.
+   * @see Validation of the Wilks powerlifting formula. {@link https://pubmed.ncbi.nlm.nih.gov/10613442/ | PMID 10613442}
    */
   wilks(weightLifted: number): number {
     check.nonNegative(weightLifted, 'weightLifted (kg)');
@@ -199,6 +222,10 @@ export class Jump {
    * console.log(power); // Output: Power in W/kg
    * 
    * Use this method for repeated jump tests to assess anaerobic power.
+     *
+     * @remarks
+     * Result is in W/kg, unlike the other jump formulas.
+     * @see Bosco, Luhtanen and Komi (1983), Eur J Appl Physiol 50:273-282.
    */
     bosco(duration: number, jump_count: number, total_flight_time: number): number {
         check.positive(duration, 'duration (s)');
@@ -221,6 +248,8 @@ export class Jump {
    * console.log(power); // Output: Power in watts
    * 
    * Use this method for quick power assessments based on vertical jump height.
+     *
+     * @see Fox and Mathews (1974), The Interval Training, pp. 257-258.
    */
     lewis(vJumpHeight: number): number {
         check.nonNegative(vJumpHeight, 'vJumpHeight (m)');
@@ -240,6 +269,8 @@ export class Jump {
    * console.log(peakPower, avgPower);
    * 
    * Use this method when you need to differentiate between peak and average power.
+     *
+     * @see Harman et al. (1991), J Appl Sport Sci Res 5(3):116-120.
    */
     harman(vJumpHeight: number, peak: boolean=false): number {
         check.nonNegative(vJumpHeight, 'vJumpHeight (m)');
@@ -263,6 +294,8 @@ export class Jump {
    * console.log(peakPower, avgPower);
    * 
    * Use this method when you need to account for body height in power calculations.
+     *
+     * @see Johnson and Bahamonde (1996), J Strength Cond Res 10(3):161-166.
    */
     jb(vJumpHeight: number, peak: boolean=false): number {
         check.nonNegative(vJumpHeight, 'vJumpHeight (m)');
@@ -285,6 +318,8 @@ export class Jump {
    * console.log(power); // Output: Power in watts
    * 
    * Use this method as an alternative to other power calculation formulas.
+     *
+     * @see Sayers et al. (1999), Med Sci Sports Exerc 31:572.
    */
     sayer(vJumpHeight: number): number {
         check.nonNegative(vJumpHeight, 'vJumpHeight (m)');
@@ -304,6 +339,11 @@ export class Jump {
    * console.log(power); // Output: Power in watts
    * 
    * Use this method when you have data on the time taken to reach maximum jump height.
+     *
+     * @remarks
+     * Margaria-Kalamen test. Height in meters, time in seconds.
+     * @see Margaria et al. (1966), J Appl Physiol 21:1662-1664.
+     * @see Kalamen (1968), doctoral dissertation, Ohio State University.
    */
     mk(vJumpHeight: number, time: number): number {
         check.nonNegative(vJumpHeight, 'vJumpHeight (m)');
@@ -401,6 +441,10 @@ function checkEstimators<T extends readonly OneRMEstimatorClass[]>(classes: T): 
  * @example
  * const abadie = new Abadie();
  * abadie.estimate1RM(50, 8);
+ *
+ * @remarks
+ * Weights in kg. Studied in 30 college-aged women.
+ * @see {@link http://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf | 1RM strength prediction equations (University of New Mexico)}
  */
 export class Abadie implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -435,6 +479,10 @@ export class Abadie implements OneRMEstimator, WeightEstimator {
  * @example
  * const baechle = new Baechle();
  * baechle.estimate1RM(100, 8);
+ *
+ * @remarks
+ * Weights in kg.
+ * @see Baechle, Earle and Wathen (2000), in Essentials of Strength Training and Conditioning, 2nd ed., pp. 395-425.
  */
 export class Baechle implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -469,6 +517,11 @@ export class Baechle implements OneRMEstimator, WeightEstimator {
  * @example
  * const brzycki = new Brzycki();
  * brzycki.estimate1RM(100, 8);
+ *
+ * @remarks
+ * Weights in kg. Below 10 repetitions it estimates slightly higher than Epley.
+ * @see Brzycki (1995), A Practical Approach to Strength Training.
+ * @see Two-set method: Brzycki (2000), Fitness Management 16(7):34-37.
  */
 export class Brzycki implements OneRMEstimator {
   /** Name used to look the formula up. */
@@ -521,6 +574,10 @@ export class Brzycki implements OneRMEstimator {
  * @example
  * const epley = new Epley();
  * epley.estimate1RM(100, 8);
+ *
+ * @remarks
+ * Weights in kg. Below 10 repetitions it estimates slightly lower than Brzycki.
+ * @see Epley (1985), Poundage Chart. Boyd Epley Workout.
  */
 export class Epley implements OneRMEstimator {
   /** Name used to look the formula up. */
@@ -548,6 +605,10 @@ export class Epley implements OneRMEstimator {
  * @example
  * const landers = new Landers();
  * landers.estimate1RM(100, 8);
+ *
+ * @remarks
+ * Weights in kg.
+ * @see Landers (1985), National Strength and Conditioning Association Journal 6:60-61.
  */
 export class Landers implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -597,6 +658,10 @@ export class Landers implements OneRMEstimator, WeightEstimator {
  * @example
  * const lombardi = new Lombardi();
  * lombardi.estimate1RM(100, 8);
+ *
+ * @remarks
+ * Weights in kg. Intended for fewer than 11 repetitions.
+ * @see Compared in LeSuer et al. (1997), J Strength Cond Res 11(4):211-213. {@link https://doi.org/10.1519/00124278-199711000-00001 | doi:10.1519/00124278-199711000-00001}
  */
 export class Lombardi implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -632,6 +697,11 @@ export class Lombardi implements OneRMEstimator, WeightEstimator {
  * @example
  * const mayhew = new Mayhew();
  * mayhew.estimate1RM(100, 8);
+ *
+ * @remarks
+ * Weights in kg. Studied in 434 college students; intended for fewer than 15 repetitions.
+ * @see Mayhew et al. (1992), J Appl Sport Sci Res 6:200-206.
+ * @see Football variant (NFL-225 test): Mayhew et al. (1999), J Strength Cond Res 13(2):130-134.
  */
 export class Mayhew implements OneRMEstimator {
   /** Name used to look the formula up. */
@@ -682,6 +752,10 @@ export class Mayhew implements OneRMEstimator {
  * @example
  * const mcGlothin = new McGlothin();
  * mcGlothin.estimate1RM(100, 8);
+ *
+ * @remarks
+ * Weights in kg.
+ * @see Compared in LeSuer et al. (1997), J Strength Cond Res 11(4):211-213. {@link https://doi.org/10.1519/00124278-199711000-00001 | doi:10.1519/00124278-199711000-00001}
  */
 export class McGlothin implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -716,6 +790,10 @@ export class McGlothin implements OneRMEstimator, WeightEstimator {
  * @example
  * const oConnor = new OConnor();
  * oConnor.estimate1RM(100, 8);
+ *
+ * @remarks
+ * Weights in kg.
+ * @see Compared in LeSuer et al. (1997), J Strength Cond Res 11(4):211-213. {@link https://doi.org/10.1519/00124278-199711000-00001 | doi:10.1519/00124278-199711000-00001}
  */
 export class OConnor implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -750,6 +828,10 @@ export class OConnor implements OneRMEstimator, WeightEstimator {
  * @example
  * const reynoldsCP = new ReynoldsCP();
  * reynoldsCP.estimate1RM(100, 8);
+ *
+ * @remarks
+ * Weights in kg. Chest press only. The input weight is a 5-repetition maximum.
+ * @see {@link http://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf | 1RM strength prediction equations (University of New Mexico)}
  */
 export class ReynoldsCP implements OneRMEstimator {
   /** Name used to look the formula up. */
@@ -777,6 +859,10 @@ export class ReynoldsCP implements OneRMEstimator {
  * @example
  * const reynoldsLP = new ReynoldsLP();
  * reynoldsLP.estimate1RM(150, 8);
+ *
+ * @remarks
+ * Weights in kg. Leg press only. The input weight is a 5-repetition maximum.
+ * @see {@link http://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf | 1RM strength prediction equations (University of New Mexico)}
  */
 export class ReynoldsLP implements OneRMEstimator {
   /** Name used to look the formula up. */
@@ -804,6 +890,10 @@ export class ReynoldsLP implements OneRMEstimator {
  * @example
  * const wathan = new Wathan();
  * wathan.estimate1RM(100, 8);
+ *
+ * @remarks
+ * Weights in kg. Suited to upper body exercises and the leg press, and to older adults.
+ * @see Compared in LeSuer et al. (1997), J Strength Cond Res 11(4):211-213. {@link https://doi.org/10.1519/00124278-199711000-00001 | doi:10.1519/00124278-199711000-00001}
  */
 export class Wathan implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -952,6 +1042,10 @@ export class RM {
    * @example
    * const rm = new RM(Gender.Male, 35);
    * const oneRM = rm.ymcaUpperBody(10); // Estimates 1RM for 10 reps
+     *
+     * @remarks
+     * YMCA bench press test, ages 22 to 36, with an 80 lb bar (men) or 35 lb bar (women). Result in kg; standard error of estimate 8.0 kg (men), 3.2 kg (women).
+     * @see Kim, Mayhew and Peterson (2002), J Strength Cond Res 16(3):440. {@link https://pubmed.ncbi.nlm.nih.gov/12173960/ | PMID 12173960}
    */
     ymcaUpperBody(reps: number): number {
         check.nonNegative(reps, 'reps');
@@ -966,6 +1060,10 @@ export class RM {
    * @param reps The number of repetitions performed.
    * @param weight The weight lifted.
    * @returns The estimated 1RM.
+     *
+     * @remarks
+     * Women aged 40 to 50 lifting 45% of body mass. Weights in kg; standard error of estimate 1.85 kg.
+     * @see Kuramoto and Payne (1995), Res Q Exerc Sport 66(2):168-172.
    */
     femaleMiddleAge(reps: number, weight: number): number {
         check.nonNegative(reps, 'reps');
@@ -978,6 +1076,10 @@ export class RM {
    * @param reps The number of repetitions performed.
    * @param weight The weight lifted.
    * @returns The estimated 1RM.
+     *
+     * @remarks
+     * Women aged 60 to 70 lifting 45% of body mass. Weights in kg; standard error of estimate 2.04 kg.
+     * @see Kuramoto and Payne (1995), Res Q Exerc Sport 66(2):168-172.
    */
     femaleOlder(reps: number, weight: number): number {
         check.nonNegative(reps, 'reps');
@@ -993,6 +1095,9 @@ export class RM {
    * @example
    * const rm = new RM(Gender.Male, 35);
    * const relativeStrength = rm.relative(80, 100); // Calculates relative strength for 100kg 1RM at 80kg bodyweight
+     *
+     * @remarks
+     * Unitless; both weights in the same unit.
    */
     relative(weight: number, rm: number): number {
         check.positive(weight, 'body weight (kg)');
