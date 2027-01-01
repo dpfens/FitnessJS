@@ -182,8 +182,7 @@ export class FfmAdultAthleteEstimator implements FatFreeMassEstimator<ReactanceP
 }
 
 /**
- * @class
- * @classdesc estimates body composition (fat-free mass) using a
+ * estimates body composition (fat-free mass) using a
  * pluggable bioelectrical impedance analysis (BIA) Estimator
  */
 export class Mass {

@@ -5,7 +5,7 @@
 Written in TypeScript and published with full type definitions, ESM, CommonJS, and UMD builds.
 
 ## Resources
-- [Website](https://dpfens.github.io/FitnessJS)
+- [API reference](https://dpfens.github.io/FitnessJS)
 - [Home](https://github.com/dpfens/FitnessJS/wiki)
 - [Enums](https://github.com/dpfens/FitnessJS/wiki/Enums)
 - [Balance](https://github.com/dpfens/FitnessJS/wiki/Balance)
@@ -85,6 +85,8 @@ npm run build
 
 This produces the same `dist/esm`, `dist/cjs`, `dist/types`, and `dist/bundle` output described above, which you can import directly, e.g. `import { ... } from './dist/esm/index.js'`.
 
+To build the API reference into `docs/`, run `npm run docs`.
+
 ## Units and errors
 
 Unless a function's documentation says otherwise:
@@ -103,7 +105,7 @@ Invalid input throws: a `TypeError` for the wrong kind of value and a `RangeErro
 
 ## Usage
 
-A few quick examples to give you a taste of what's available. See the [wiki](https://github.com/dpfens/FitnessJS/wiki) for the full API.
+A few quick examples to give you a taste of what's available. See the [API reference](https://dpfens.github.io/FitnessJS) for the full API.
 
 ### Anthropometry
 Estimate body landmarks from height

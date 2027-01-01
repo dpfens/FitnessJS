@@ -123,7 +123,7 @@ const CHILD_TEE_COEFFICIENTS: Record<Gender, Record<PAL, TEECoefficients>> = {
 export class ChildTEE extends TEEEstimator {
     /**
      * Predicts TEE for children based on gender, physical activity level,
-     * age, weight, and height, using the {@link CHILD_TEE_COEFFICIENTS}
+     * age, weight, and height, using the `CHILD_TEE_COEFFICIENTS`
      * table.
      *
      * @param params Age (years), weight (kg), and height (m) to predict from
@@ -185,7 +185,7 @@ const ADULT_TEE_COEFFICIENTS: Record<Gender, Record<PAL, TEECoefficients>> = {
 export class AdultTEE extends TEEEstimator {
     /**
      * Predicts TEE for adults based on gender, physical activity level,
-     * age, weight, and height, using the {@link ADULT_TEE_COEFFICIENTS}
+     * age, weight, and height, using the `ADULT_TEE_COEFFICIENTS`
      * table.
      *
      * @param params Age (years), weight (kg), and height (m) to predict from

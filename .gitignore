@@ -39,6 +39,7 @@ scripts/eslint/built/
 scripts/debug.bat
 scripts/run.bat
 scripts/**/*.js
+!scripts/retire-service-worker.js
 scripts/**/*.js.map
 coverage/
 internal/
@@ -63,4 +64,5 @@ TEST-results.xml
 .eslintcache
 *v8.log
 /lib/
+/docs/
 dist/

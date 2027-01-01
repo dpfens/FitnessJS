@@ -183,7 +183,7 @@ export class CunninghamEstimator implements RMRLBMEstimator {
 /**
  * Context class for estimating Resting Metabolic Rate (RMR) from
  * Lean Body Mass. Delegates the actual calculation to a pluggable
- * {@link RMREstimator}.
+ * {@link RMRLBMEstimator}.
  *
  * @class RestingMetabolicRate
  */

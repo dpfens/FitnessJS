@@ -188,8 +188,6 @@ export class TakahiraStrategy implements SurfaceAreaEstimator {
 /**
  * Context class for body surface area calculations.
  * Delegates the actual computation to a pluggable SurfaceAreaEstimator.
- * @class
- * @classdesc computes body surface area using a configurable algorithm
  */
 export class SurfaceArea {
   private strategy: SurfaceAreaEstimator;

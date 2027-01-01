@@ -155,8 +155,7 @@ export class OBrienResidualVolumeEstimator
 }
 
 /**
- * @class
- * @classdesc estimates residual lung volume using a pluggable regression strategy
+ * estimates residual lung volume using a pluggable regression strategy
  */
 export class ResidualVolume<T extends ResidualVolumeParams = ResidualVolumeParams> {
   private strategy: ResidualVolumeEstimator<T>;

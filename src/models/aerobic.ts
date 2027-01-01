@@ -30,7 +30,6 @@ abstract class PerformanceModel {
   protected d1;
 
   /**
-   * @constructor
    * @param {number} d1 - Initial distance
    * @param {number} t1 - Initial time
    */
@@ -52,7 +51,6 @@ abstract class PerformanceModel {
  * Riegel Running Model for estimating performance.
  * @class Riegel
  * @extends PerformanceModel
- * @implements DistanceEstimatable, TimeEstimatable
  */
 export class Riegel extends PerformanceModel implements DistanceEstimatable, TimeEstimatable {
   /*
@@ -87,7 +85,6 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
   static readonly CYCLINGMEN: number = 1.04834;
   static readonly SPEEDSKATINGMEN: number = 1.06017;
   /**
-   * @constructor
    * @param {number} d1 - Initial distance
    * @param {number} t1 - Initial time
    * @param {number} [factor=1.06] - Fatigue factor
@@ -130,7 +127,6 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
  * Cameron Running Model for estimating performance.
  * @class Cameron
  * @extends PerformanceModel
- * @implements DistanceEstimatable, TimeEstimatable
  */
 export class Cameron extends PerformanceModel implements TimeEstimatable {
 
@@ -163,7 +159,6 @@ export class VV implements TimeEstimatable {
   protected d1;
 
   /**
-   * @constructor
    * @param {number} d1 - Initial distance
    * @param {number} t1 - Initial time
    */

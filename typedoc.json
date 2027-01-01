@@ -1,0 +1,13 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/index.ts"],
+  "out": "docs",
+  "readme": "README.md",
+  "includeVersion": true,
+  "hostedBaseUrl": "https://dpfens.github.io/FitnessJS/",
+  "navigationLinks": {
+    "GitHub": "https://github.com/dpfens/FitnessJS",
+    "Wiki": "https://github.com/dpfens/FitnessJS/wiki"
+  },
+  "treatWarningsAsErrors": true
+}

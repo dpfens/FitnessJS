@@ -162,8 +162,7 @@ export class SkinfoldDensityCollegiateAthleteWhiteEstimator
 }
 
 /**
- * @class
- * @classdesc computes body density and body volume, delegating skinfold-based
+ * computes body density and body volume, delegating skinfold-based
  * density estimation to a pluggable SkinfoldDensityEstimator
  */
 export class Density {
