@@ -13,7 +13,9 @@
     "src/utilities/index.ts"
   ],
   "out": "docs",
-  "readme": "README.md",
+  "readme": "site/home.md",
+  "name": "FitnessJS",
+  "customCss": "site/custom.css",
   "includeVersion": true,
   "searchInComments": true,
   "hostedBaseUrl": "https://dpfens.github.io/FitnessJS/",

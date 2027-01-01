@@ -1,0 +1,29 @@
+/* The logo has black letters, so dark mode swaps in a light-lettered copy.
+   TypeDoc copies both into media/ because home.md references them. */
+.fjs-hero { text-align: center; margin: 2rem 0; }
+.fjs-hero img { max-width: 100%; height: auto; }
+.fjs-logo-dark { display: none; }
+
+/* Show the logo in place of the title text, which stays readable to screen readers. */
+.tsd-page-toolbar a.title {
+  flex: 0 0 auto;
+  width: 130px;
+  height: 25px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 200%;
+  background: url("../media/logo.svg") left center / contain no-repeat;
+}
+
+:root[data-theme="dark"] .fjs-logo-light { display: none; }
+:root[data-theme="dark"] .fjs-logo-dark { display: inline; }
+:root[data-theme="dark"] .tsd-page-toolbar a.title { background-image: url("../media/logo-dark.svg"); }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fjs-logo-light { display: none; }
+  :root:not([data-theme="light"]) .fjs-logo-dark { display: inline; }
+  :root:not([data-theme="light"]) .tsd-page-toolbar a.title { background-image: url("../media/logo-dark.svg"); }
+}
+
+/* The home page's logo already names the project. */
+.col-content:has(.fjs-hero) .tsd-page-title { display: none; }

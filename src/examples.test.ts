@@ -1,6 +1,6 @@
 // Type-checks and runs every inline `@example` in the source, so they can't drift
 // from the code. Each example can use the package root's exports, plus whatever
-// is exported by the file it appears in.
+// is exported by the file it appears in. The docs landing page is checked too.
 import { describe, expect, test } from '@jest/globals';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -40,12 +40,23 @@ function examplesIn(file: string): Example[] {
   return found;
 }
 
+/** The TypeScript blocks of the docs landing page, minus their package import. */
+function landingPageExamples(): Example[] {
+  const file = path.join(__dirname, '..', 'site', 'home.md');
+  const blocks = fs.readFileSync(file, 'utf8').matchAll(/```typescript\n([\s\S]*?)```/g);
+  return [...blocks].map((block, i) => ({
+    name: `../site/home.md block ${i + 1}`,
+    file: path.join(__dirname, 'index.ts'),
+    code: block[1]!.replace(/^import .* from 'fitnessjs';$/m, ''),
+  }));
+}
+
 const specifier = (file: string): string => file.replace(/\.ts$/, '.js');
 
 /** Wraps an example in the imports that readers are assumed to have. */
 function toModule({ file, code }: Example): string {
   const root = path.join(__dirname, 'index.ts');
-  const imports = [root, file].map((from) => {
+  const imports = [...new Set([root, file])].map((from) => {
     const names = Object.keys(require(from)).join(', ');
     return names ? `import { ${names} } from '${specifier(from)}';` : '';
   });
@@ -53,7 +64,7 @@ function toModule({ file, code }: Example): string {
   return [...imports, '{', code, '}'].join('\n');
 }
 
-const examples = sourceFiles(__dirname).flatMap(examplesIn);
+const examples = [...sourceFiles(__dirname).flatMap(examplesIn), ...landingPageExamples()];
 const modules = new Map(
   examples.map((example, i) => [path.join(__dirname, `__example_${i}__.ts`), toModule(example)]),
 );
