@@ -24,17 +24,19 @@ new strength.Epley().estimate1RM(100, 8); // ≈ 126.4
 
 ## What do you want to work out?
 
-| I want to... | Look in |
-| --- | --- |
-| Estimate maximum and training heart rates | {@link cardiovascular | cardiovascular} |
-| Estimate resting and daily energy expenditure | {@link cardiovascular | cardiovascular} |
-| Estimate body fat, BMI or ideal weight | {@link composition | composition} |
-| Predict a one-rep max | {@link strength | strength} |
-| Predict race times from a past result | {@link models | models} |
-| Plan running paces | {@link sport | sport} |
-| Look up the intensity of an activity | {@link mets | mets} |
-| Work with body measurements | {@link anthropometry | anthropometry} |
-| Convert units | {@link conversion | conversion} |
+<div class="fjs-cards">
+
+- <img src="icons/heart.svg" alt="" width="40" height="40"> {@link cardiovascular.cardiac | Heart rate} <span>Maximum and training heart rates</span>
+- <img src="icons/energy.svg" alt="" width="40" height="40"> {@link cardiovascular.energy | Energy} <span>Resting and daily expenditure</span>
+- <img src="icons/composition.svg" alt="" width="40" height="40"> {@link composition | Body composition} <span>Body fat, BMI and ideal weight</span>
+- <img src="icons/strength.svg" alt="" width="40" height="40"> {@link strength | Strength} <span>One-rep max and jump tests</span>
+- <img src="icons/race.svg" alt="" width="40" height="40"> {@link models | Race prediction} <span>Race times from a past result</span>
+- <img src="icons/pace.svg" alt="" width="40" height="40"> {@link sport | Sport} <span>Running paces and grading</span>
+- <img src="icons/activity.svg" alt="" width="40" height="40"> {@link mets | Activities} <span>Intensity in METs</span>
+- <img src="icons/body.svg" alt="" width="40" height="40"> {@link anthropometry | Anthropometry} <span>Body measurements</span>
+- <img src="icons/convert.svg" alt="" width="40" height="40"> {@link conversion | Conversion} <span>Switch between units</span>
+
+</div>
 
 ## Install
 

@@ -1,3 +1,37 @@
+/* Palette: the logo blue, darkened in light mode so that text stays readable. */
+:root {
+  --light-color-link: #0b6e99;
+  --light-color-ts-project: #0b6e99;
+  --dark-color-link: #29abe2;
+  --dark-color-ts-project: #29abe2;
+}
+
+.tsd-page-toolbar { border-top: 3px solid #29abe2; }
+
+/* Area cards on the home page. The whole card is clickable. */
+.fjs-cards ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+.fjs-cards li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.6rem;
+}
+.fjs-cards li:hover, .fjs-cards li:focus-within { border-color: #29abe2; }
+.fjs-cards a { font-weight: 700; text-decoration: none; }
+.fjs-cards a::after { content: ""; position: absolute; inset: 0; }
+.fjs-cards span { font-size: 0.875rem; color: var(--color-text-aside); }
+
 /* The logo has black letters, so dark mode swaps in a light-lettered copy.
    TypeDoc copies both into media/ because home.md references them. */
 .fjs-hero { text-align: center; margin: 2rem 0; }
