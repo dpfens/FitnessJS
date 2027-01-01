@@ -1,7 +1,7 @@
 /**
  * Enums shared across formulas. Import them from the package root: `import { Gender } from 'fitnessjs'`.
  *
- * @module fitnessjs
+ * @module enums
  */
 /** Biological sex, used to select sex-specific formulas. */
 export enum Gender {

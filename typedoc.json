@@ -16,6 +16,7 @@
   "readme": "site/home.md",
   "name": "FitnessJS",
   "customCss": "site/custom.css",
+  "customJs": "site/app/tools.js",
   "favicon": "site/favicon.svg",
   "includeVersion": true,
   "searchInComments": true,

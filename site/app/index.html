@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race profile | FitnessJS</title>
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="profile.css">
+<script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem('tsd-theme'); } catch { return null; } })() || 'os';</script>
+</head>
+<body>
+<header>
+  <a href="../index.html" aria-label="FitnessJS documentation"><img class="logo-light" src="../media/logo.svg" alt="" width="130" height="25"><img class="logo-dark" src="../media/logo-dark.svg" alt="" width="130" height="25"></a>
+  <a class="docs-link" href="../index.html">Documentation</a>
+</header>
+<main>
+  <h1>One race. Your whole running profile.</h1>
+  <p class="lede">Enter a recent result and drag the sliders. Everything is worked out in your browser by FitnessJS.</p>
+
+  <form id="inputs" class="card">
+    <label>Distance
+      <select name="distance">
+        <option value="mile">1 mile</option><option value="5k" selected>5K</option><option value="10k">10K</option>
+        <option value="half">Half marathon</option><option value="marathon">Marathon</option>
+      </select>
+    </label>
+    <label>Finish time
+      <input name="time" value="24:00" inputmode="numeric" autocomplete="off" aria-describedby="error">
+    </label>
+    <label>Age standard
+      <select name="gender"><option value="0">Men</option><option value="1">Women</option></select>
+    </label>
+    <label>Pace units
+      <select name="units"><option value="km">per km</option><option value="mi">per mile</option></select>
+    </label>
+    <label class="slider">What if you finished in <output id="timeOut"></output>
+      <input type="range" name="timeSlider" step="1">
+    </label>
+    <label class="slider">Age <output id="ageOut"></output>
+      <input type="range" name="age" min="5" max="100" value="40">
+    </label>
+    <label class="slider">Race-day temperature <output id="tempOut"></output>
+      <input type="range" name="fahrenheit" min="60" max="100" value="60">
+    </label>
+    <p id="error" role="alert"></p>
+  </form>
+
+  <div id="results">
+    <section class="card">
+      <h2>Race predictions</h2>
+      <p class="note">Predicted pace at each distance, by two models. Lower on the chart is faster.</p>
+      <p class="legend"><span class="key riegel"></span>Riegel <span class="key cameron"></span>Cameron</p>
+      <div class="chart"><svg id="chart" role="img" aria-label="Predicted pace by distance. The table below has the times."></svg><div id="tooltip" hidden></div></div>
+      <div class="scroll"><table>
+        <thead><tr><th scope="col">Distance</th><th scope="col">Riegel</th><th scope="col">Cameron</th></tr></thead>
+        <tbody id="times"></tbody>
+      </table></div>
+      <p class="note">Your result is assumed to have been run at 60 °F (16 °C) or cooler. Long-range predictions also assume you have trained for the distance.</p>
+      <details><summary>Show the code</summary><pre><code id="code-predictions"></code></pre></details>
+    </section>
+
+    <section class="card">
+      <h2>Age grade</h2>
+      <p class="note">Your time against the road standard for your age. 100% matches it.</p>
+      <svg class="gauge" viewBox="0 0 200 112" aria-hidden="true">
+        <path class="track" d="M16 100a84 84 0 0 1 168 0" pathLength="100"/>
+        <path id="arc" d="M16 100a84 84 0 0 1 168 0" pathLength="100"/>
+        <text id="grade" x="100" y="96"></text>
+      </svg>
+      <p id="gradeLabel" aria-live="polite"></p>
+      <details><summary>Show the code</summary><pre><code id="code-ageGrade"></code></pre></details>
+    </section>
+
+    <section class="card">
+      <h2>Training paces</h2>
+      <p class="note">Jack Daniels' zones for a VDOT of <strong id="vdot"></strong>. Faster is to the right.</p>
+      <ul id="zones"></ul>
+      <details><summary>Show the code</summary><pre><code id="code-zones"></code></pre></details>
+    </section>
+  </div>
+</main>
+<script src="fitnessjs.umd.min.js"></script>
+<script src="calc.js"></script>
+<script src="page.js"></script>
+<script src="tools.js"></script>
+</body>
+</html>

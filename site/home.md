@@ -7,6 +7,8 @@
 rate, strength, body composition and race performance from basic health data,
 without tracking down the formulas yourself.
 
+<p class="fjs-cta"><a href="https://dpfens.github.io/FitnessJS/profile/index.html">Turn one race result into your running profile →</a></p>
+
 ## Try it
 
 ```typescript

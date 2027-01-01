@@ -109,7 +109,7 @@
     "build:bundle": "rollup -c rollup.config.mjs",
     "prepare": "npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "docs": "typedoc && node -e \"require('node:fs').copyFileSync('scripts/retire-service-worker.js', 'docs/sw.js')\"",
+    "docs": "npm run build:bundle && typedoc && node scripts/build-site.mjs",
     "test": "jest"
   },
   "devDependencies": {

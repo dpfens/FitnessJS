@@ -61,3 +61,33 @@
 
 /* The home page's logo already names the project. */
 .col-content:has(.fjs-hero) .tsd-page-title { display: none; }
+
+.fjs-cta { text-align: center; margin: 1.5rem 0; }
+.tsd-typography .fjs-cta a {
+  display: inline-block;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.6rem;
+  background: #0b6e99;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.tsd-typography .fjs-cta a:hover { background: #095a7d; }
+
+/* The "Tools" menu, built by tools.js. */
+.fjs-tools { position: relative; margin-left: 1.5rem; }
+.fjs-tools summary { cursor: pointer; font-weight: 700; }
+.fjs-tools ul {
+  position: absolute; top: calc(100% + 0.5rem); left: 0; z-index: 10;
+  width: min(18rem, 80vw); margin: 0; padding: 0.35rem; list-style: none;
+  background: var(--color-background-secondary); border: 1px solid var(--color-accent); border-radius: 0.6rem;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+}
+.fjs-tools li a { display: block; padding: 0.5rem 0.6rem; border-radius: 0.4rem; text-decoration: none; font-weight: 700; }
+.fjs-tools li a:hover, .fjs-tools li a:focus-visible { background: var(--color-background); }
+.fjs-tools li span { display: block; font-size: 0.8rem; font-weight: 400; color: var(--color-text-aside); }
+/* Keep the menu on the logo's line, and let it push the links to the right. */
+.tsd-page-toolbar .tsd-toolbar-contents { flex-wrap: nowrap; }
+.tsd-page-toolbar .tsd-toolbar-contents > .title { margin-right: 0; }
+.tsd-toolbar-contents > .fjs-tools { margin-right: auto; }
+@media (max-width: 30rem) { .fjs-tools ul { left: auto; right: -6rem; width: min(16rem, 70vw); } }
