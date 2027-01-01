@@ -128,9 +128,9 @@ describe('ideal weight takes height in metres', () => {
     expect(estimate(new ideal.DevineEstimator(), Gender.Female, 1.5)).toBeCloseTo(43.33, 1);
   });
 
-  it('computes Willoughby weight (lb) and waist (in) from metres', () => {
-    expect(ideal.willoughbyWeight(fiveTen)).toBeCloseTo(179.96, 1);
-    expect(ideal.willoughbyWaist(fiveTen)).toBeCloseTo(32.09, 1);
+  it('computes Willoughby weight (kg) and waist (m) from metres', () => {
+    expect(ideal.willoughbyWeight(fiveTen)).toBeCloseTo(81.63, 1);
+    expect(ideal.willoughbyWaist(fiveTen)).toBeCloseTo(0.815, 3);
   });
 });
 

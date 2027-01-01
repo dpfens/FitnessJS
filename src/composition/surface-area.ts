@@ -25,6 +25,10 @@ export interface SurfaceAreaEstimator {
    *
    * @param params - gender, height in meters, weight in kg
    * @returns surface area in m^2
+   *
+   * @example
+   * const estimator = new composition.surfaceArea.MostellerStrategy();
+   * estimator.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8447 (m^2)
    */
   calculate(params: SurfaceAreaParams): number;
 }
@@ -33,6 +37,10 @@ export interface SurfaceAreaEstimator {
  * Boyd formula
  *
  * @see Boyd (1935), The Growth of the Surface Area of the Human Body.
+ *
+ * @example
+ * const strategy = new composition.surfaceArea.BoydStrategy();
+ * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8509 (m^2)
  */
 export class BoydStrategy implements SurfaceAreaEstimator {
   /**
@@ -40,6 +48,10 @@ export class BoydStrategy implements SurfaceAreaEstimator {
    *
    * @param params - height in meters, weight in kg
    * @returns surface area in m^2
+   *
+   * @example
+   * const strategy = new composition.surfaceArea.BoydStrategy();
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8509 (m^2)
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -59,6 +71,10 @@ export class BoydStrategy implements SurfaceAreaEstimator {
  * @remarks
  * Weight only; validated for children.
  * @see Costeff (1966), Arch Dis Child 41(220):681-683.
+ *
+ * @example
+ * const strategy = new composition.surfaceArea.CosteffStrategy();
+ * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7937 (m^2)
  */
 export class CosteffStrategy implements SurfaceAreaEstimator {
   /**
@@ -66,6 +82,10 @@ export class CosteffStrategy implements SurfaceAreaEstimator {
    *
    * @param params - weight in kg
    * @returns surface area in m^2
+   *
+   * @example
+   * const strategy = new composition.surfaceArea.CosteffStrategy();
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7937 (m^2)
    */
   calculate({ weight }: SurfaceAreaParams): number {
     check.positive(weight, 'weight (kg)');
@@ -79,6 +99,10 @@ export class CosteffStrategy implements SurfaceAreaEstimator {
  * @remarks
  * Performs similarly in obese and non-obese people.
  * @see DuBois and DuBois (1916), Arch Intern Med 17:863-871.
+ *
+ * @example
+ * const strategy = new composition.surfaceArea.DuboisStrategy();
+ * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8481 (m^2)
  */
 export class DuboisStrategy implements SurfaceAreaEstimator {
   /**
@@ -86,6 +110,10 @@ export class DuboisStrategy implements SurfaceAreaEstimator {
    *
    * @param params - height in meters, weight in kg
    * @returns surface area in m^2
+   *
+   * @example
+   * const strategy = new composition.surfaceArea.DuboisStrategy();
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8481 (m^2)
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -101,6 +129,10 @@ export class DuboisStrategy implements SurfaceAreaEstimator {
  * @remarks
  * Derived from Japanese subjects.
  * @see Fujimoto et al. (1968), Nippon Eiseigaku Zasshi 5:443-450.
+ *
+ * @example
+ * const strategy = new composition.surfaceArea.FujimotoStrategy();
+ * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7985 (m^2)
  */
 export class FujimotoStrategy implements SurfaceAreaEstimator {
   /**
@@ -108,6 +140,10 @@ export class FujimotoStrategy implements SurfaceAreaEstimator {
    *
    * @param params - height in meters, weight in kg
    * @returns surface area in m^2
+   *
+   * @example
+   * const strategy = new composition.surfaceArea.FujimotoStrategy();
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7985 (m^2)
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -121,6 +157,10 @@ export class FujimotoStrategy implements SurfaceAreaEstimator {
  * Gehan & George formula
  *
  * @see Gehan and George (1970), Cancer Chemother Rep 54:225-235.
+ *
+ * @example
+ * const strategy = new composition.surfaceArea.GehanGeorgeStrategy();
+ * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8539 (m^2)
  */
 export class GehanGeorgeStrategy implements SurfaceAreaEstimator {
   /**
@@ -128,6 +168,10 @@ export class GehanGeorgeStrategy implements SurfaceAreaEstimator {
    *
    * @param params - height in meters, weight in kg
    * @returns surface area in m^2
+   *
+   * @example
+   * const strategy = new composition.surfaceArea.GehanGeorgeStrategy();
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8539 (m^2)
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -143,6 +187,10 @@ export class GehanGeorgeStrategy implements SurfaceAreaEstimator {
  * @remarks
  * Validated in infants, children and adults.
  * @see Haycock et al. (1978), J Pediatr 93(1):62-66.
+ *
+ * @example
+ * const strategy = new composition.surfaceArea.HaycockStrategy();
+ * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8468 (m^2)
  */
 export class HaycockStrategy implements SurfaceAreaEstimator {
   /**
@@ -150,6 +198,10 @@ export class HaycockStrategy implements SurfaceAreaEstimator {
    *
    * @param params - height in meters, weight in kg
    * @returns surface area in m^2
+   *
+   * @example
+   * const strategy = new composition.surfaceArea.HaycockStrategy();
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8468 (m^2)
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -163,6 +215,10 @@ export class HaycockStrategy implements SurfaceAreaEstimator {
  * Mosteller formula
  *
  * @see Mosteller (1987), N Engl J Med 317(17):1098.
+ *
+ * @example
+ * const strategy = new composition.surfaceArea.MostellerStrategy();
+ * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8447 (m^2)
  */
 export class MostellerStrategy implements SurfaceAreaEstimator {
   /**
@@ -170,6 +226,10 @@ export class MostellerStrategy implements SurfaceAreaEstimator {
    *
    * @param params - height in meters, weight in kg
    * @returns surface area in m^2
+   *
+   * @example
+   * const strategy = new composition.surfaceArea.MostellerStrategy();
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8447 (m^2)
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -182,6 +242,10 @@ export class MostellerStrategy implements SurfaceAreaEstimator {
  * Schlich formula (gender-dependent)
  *
  * @see Schlich et al. (2010), Ernährungs Umschau 57:178-183.
+ *
+ * @example
+ * const strategy = new composition.surfaceArea.SchlichStrategy();
+ * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7601 (m^2)
  */
 export class SchlichStrategy implements SurfaceAreaEstimator {
   /**
@@ -189,6 +253,10 @@ export class SchlichStrategy implements SurfaceAreaEstimator {
    *
    * @param params - gender, height in meters, weight in kg
    * @returns surface area in m^2
+   *
+   * @example
+   * const strategy = new composition.surfaceArea.SchlichStrategy();
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7601 (m^2)
    */
   calculate({ gender, height, weight }: SurfaceAreaParams): number {
     check.gender(gender);
@@ -206,6 +274,10 @@ export class SchlichStrategy implements SurfaceAreaEstimator {
  * Shuter & Aslani formula
  *
  * @see Shuter and Aslani (2000), Eur J Appl Physiol 82(3):250-254. {@link https://doi.org/10.1007/s004210050679 | doi:10.1007/s004210050679}
+ *
+ * @example
+ * const strategy = new composition.surfaceArea.ShuterAslaniStrategy();
+ * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8203 (m^2)
  */
 export class ShuterAslaniStrategy implements SurfaceAreaEstimator {
   /**
@@ -213,6 +285,10 @@ export class ShuterAslaniStrategy implements SurfaceAreaEstimator {
    *
    * @param params - height in meters, weight in kg
    * @returns surface area in m^2
+   *
+   * @example
+   * const strategy = new composition.surfaceArea.ShuterAslaniStrategy();
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8203 (m^2)
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -226,6 +302,10 @@ export class ShuterAslaniStrategy implements SurfaceAreaEstimator {
  * Takahira formula
  *
  * @see Fujimoto et al. (1968), Nippon Eiseigaku Zasshi 5:443-450.
+ *
+ * @example
+ * const strategy = new composition.surfaceArea.TakahiraStrategy();
+ * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8628 (m^2)
  */
 export class TakahiraStrategy implements SurfaceAreaEstimator {
   /**
@@ -233,6 +313,10 @@ export class TakahiraStrategy implements SurfaceAreaEstimator {
    *
    * @param params - height in meters, weight in kg
    * @returns surface area in m^2
+   *
+   * @example
+   * const strategy = new composition.surfaceArea.TakahiraStrategy();
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8628 (m^2)
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -245,6 +329,10 @@ export class TakahiraStrategy implements SurfaceAreaEstimator {
 /**
  * Context class for body surface area calculations.
  * Delegates the actual computation to a pluggable SurfaceAreaEstimator.
+ *
+ * @example
+ * const bsa = new composition.surfaceArea.SurfaceArea(new composition.surfaceArea.DuboisStrategy(), Gender.Male, 1.75, 70);
+ * bsa.calculate(); // ≈ 1.8481 (m^2)
  */
 export class SurfaceArea {
   private strategy: SurfaceAreaEstimator;
@@ -255,6 +343,10 @@ export class SurfaceArea {
    * @param gender - biological sex
    * @param height - height in meters
    * @param weight - weight in kg
+   *
+   * @example
+   * // formula, gender, height in meters, weight in kg
+   * const bsa = new composition.surfaceArea.SurfaceArea(new composition.surfaceArea.DuboisStrategy(), Gender.Male, 1.75, 70);
    */
   constructor(
     strategy: SurfaceAreaEstimator,
@@ -268,13 +360,24 @@ export class SurfaceArea {
 
   /**
    * Swap the algorithm used for calculation at runtime.
+   *
+   * @example
+   * const bsa = new composition.surfaceArea.SurfaceArea(new composition.surfaceArea.DuboisStrategy(), Gender.Male, 1.75, 70);
+   * bsa.setStrategy(new composition.surfaceArea.HaycockStrategy());
+   * bsa.calculate(); // ≈ 1.8468 (m^2)
    */
   setStrategy(strategy: SurfaceAreaEstimator): void {
     this.strategy = strategy;
   }
 
   /**
+   * Calculates body surface area with the current formula.
+   *
    * @returns {Number} surface area in meters^2, using the current strategy
+   *
+   * @example
+   * const bsa = new composition.surfaceArea.SurfaceArea(new composition.surfaceArea.DuboisStrategy(), Gender.Male, 1.75, 70);
+   * bsa.calculate(); // ≈ 1.8481 (m^2)
    */
   calculate(): number {
     return this.strategy.calculate(this.params);

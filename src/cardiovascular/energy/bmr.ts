@@ -14,6 +14,11 @@ export interface BMREstimator {
    * @param weight Weight in kg
    * @param height Height in meters
    * @returns Estimated BMR in kcal/day
+   *
+   * @example
+   * const bmr = new cardiovascular.energy.bmr.MSJ(Gender.Female);
+   * // age in years, weight in kg, height in meters
+   * bmr.predict(30, 60, 1.65); // ≈ 1322.1 (kcal/day)
    */
   predict(age: number, weight: number, height: number): number;
 }
@@ -38,6 +43,11 @@ export abstract class BaseBMREstimator implements BMREstimator {
    * @param weight - weight in kg
    * @param height - height in meters
    * @returns BMR in kcal/day
+   *
+   * @example
+   * const bmr = new cardiovascular.energy.bmr.MSJ(Gender.Female);
+   * // age in years, weight in kg, height in meters
+   * bmr.predict(30, 60, 1.65); // ≈ 1322.1 (kcal/day)
    */
   abstract predict(age: number, weight: number, height: number): number;
 }
@@ -48,6 +58,10 @@ export abstract class BaseBMREstimator implements BMREstimator {
  * @extends BaseBMREstimator
  *
  * @see Harris and Benedict (1918), PNAS 4(12):370-373. {@link https://doi.org/10.1073/pnas.4.12.370 | doi:10.1073/pnas.4.12.370}
+ *
+ * @example
+ * const bmr = new cardiovascular.energy.bmr.HB(Gender.Male);
+ * bmr.predict(30, 70, 1.75); // ≈ 1702 (kcal/day)
  */
 export class HB extends BaseBMREstimator {
   /**
@@ -85,6 +99,10 @@ export class HB extends BaseBMREstimator {
  * @remarks
  * Accurate for normal-weight, overweight and obese people; tends to overestimate in underweight people.
  * @see Roza and Shizgal (1984), Am J Clin Nutr 40:168-182.
+ *
+ * @example
+ * const bmr = new cardiovascular.energy.bmr.RevisedHB(Gender.Male);
+ * bmr.predict(30, 70, 1.75); // ≈ 1695.7 (kcal/day)
  */
 export class RevisedHB extends BaseBMREstimator {
   /**
@@ -120,6 +138,10 @@ export class RevisedHB extends BaseBMREstimator {
  * @extends BaseBMREstimator
  *
  * @see Mifflin et al. (1990), Am J Clin Nutr 51(2):241-247. {@link https://pubmed.ncbi.nlm.nih.gov/2305711/ | PMID 2305711}
+ *
+ * @example
+ * const bmr = new cardiovascular.energy.bmr.MSJ(Gender.Male);
+ * bmr.predict(30, 70, 1.75); // ≈ 1650.5 (kcal/day)
  */
 export class MSJ extends BaseBMREstimator {
   /**

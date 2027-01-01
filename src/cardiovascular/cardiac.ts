@@ -14,6 +14,10 @@ export interface CardiacEstimator {
    * Predicts the maximum heart rate from age.
    * @param age Age in years.
    * @returns The predicted maximum heart rate.
+   *
+   * @example
+   * const estimator = new cardiovascular.cardiac.Gellish();
+   * estimator.predict(40); // 179
    */
   predict(age: number): number;
 
@@ -21,6 +25,10 @@ export interface CardiacEstimator {
    * Calculates the age based on the given heart rate.
    * @param hr The heart rate.
    * @returns The calculated age.
+   *
+   * @example
+   * const estimator = new cardiovascular.cardiac.Gellish();
+   * estimator.age(180); // ≈ 38.57
    */
   age(hr: number): number;
 }
@@ -34,6 +42,10 @@ export interface CardiacEstimator {
  * @see {@link http://www.dtic.mil/dtic/tr/fulltext/u2/a062385.pdf | Astrand source report (DTIC)}
  *
  * @group Maximum heart rate
+ *
+ * @example
+ * const astrand = new cardiovascular.cardiac.Astrand();
+ * astrand.predict(25); // ≈ 195.6
  */
 export class Astrand implements CardiacEstimator {
   /**
@@ -72,6 +84,10 @@ export class Astrand implements CardiacEstimator {
  * @see {@link https://en.wikipedia.org/wiki/Heart_rate#Haskell_and_Fox | Haskell and Fox formula}
  *
  * @group Maximum heart rate
+ *
+ * @example
+ * const hF = new cardiovascular.cardiac.HF();
+ * hF.predict(40); // 180
  */
 export class HF implements CardiacEstimator {
   /**
@@ -110,6 +126,10 @@ export class HF implements CardiacEstimator {
  * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
  *
  * @group Maximum heart rate
+ *
+ * @example
+ * const gellish = new cardiovascular.cardiac.Gellish();
+ * gellish.predict(40); // 179
  */
 export class Gellish implements CardiacEstimator {
   /**
@@ -149,6 +169,10 @@ export class Gellish implements CardiacEstimator {
  * @see Gulati et al. (2010), Circulation 122(2):130-137. {@link https://doi.org/10.1161/CIRCULATIONAHA.110.939249 | doi:10.1161/CIRCULATIONAHA.110.939249}
  *
  * @group Maximum heart rate
+ *
+ * @example
+ * const gulati = new cardiovascular.cardiac.Gulati();
+ * gulati.predict(40); // ≈ 170.8
  */
 export class Gulati implements CardiacEstimator {
   /**
@@ -186,6 +210,10 @@ export class Gulati implements CardiacEstimator {
  * Age in years; heart rate in beats per minute.
  *
  * @group Maximum heart rate
+ *
+ * @example
+ * const lM = new cardiovascular.cardiac.LM();
+ * lM.predict(40); // ≈ 177.9
  */
 export class LM implements CardiacEstimator {
   /**
@@ -223,6 +251,10 @@ export class LM implements CardiacEstimator {
  * Age in years; heart rate in beats per minute.
  *
  * @group Maximum heart rate
+ *
+ * @example
+ * const miller = new cardiovascular.cardiac.Miller();
+ * miller.predict(40); // 183
  */
 export class Miller implements CardiacEstimator {
   /**
@@ -261,7 +293,11 @@ export class Miller implements CardiacEstimator {
  * @see Nes et al. (2013), Scand J Med Sci Sports 23(6):697-704.
  *
  * @group Maximum heart rate
-  */
+ *
+ * @example
+ * const nes = new cardiovascular.cardiac.Nes();
+ * nes.predict(40); // ≈ 185.4
+ */
 export class Nes implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using Nes' formula.
@@ -299,7 +335,11 @@ export class Nes implements CardiacEstimator {
  * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
  *
  * @group Maximum heart rate
-  */
+ *
+ * @example
+ * const oaklandL = new cardiovascular.cardiac.OaklandL();
+ * oaklandL.predict(40); // ≈ 180.1
+ */
 export class OaklandL implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using the Oakland University Linear formula.
@@ -337,7 +377,11 @@ export class OaklandL implements CardiacEstimator {
  * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
  *
  * @group Maximum heart rate
-  */
+ *
+ * @example
+ * const oaklandNL1 = new cardiovascular.cardiac.OaklandNL1();
+ * oaklandNL1.predict(40); // ≈ 180.3
+ */
 export class OaklandNL1 implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using the Oakland University Non-Linear 1 formula.
@@ -375,7 +419,11 @@ export class OaklandNL1 implements CardiacEstimator {
  * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
  *
  * @group Maximum heart rate
-  */
+ *
+ * @example
+ * const oaklandNL2 = new cardiovascular.cardiac.OaklandNL2();
+ * oaklandNL2.predict(40); // ≈ 180.6
+ */
 export class OaklandNL2 implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using the Oakland University Non-Linear 2 formula.
@@ -413,7 +461,11 @@ export class OaklandNL2 implements CardiacEstimator {
  * @see Robergs and Landwehr (2002), Journal of Exercise Physiology 5(2):1-10.
  *
  * @group Maximum heart rate
-  */
+ *
+ * @example
+ * const rL = new cardiovascular.cardiac.RL();
+ * rL.predict(40); // ≈ 178.4
+ */
 export class RL implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using the Robergs and Landwehr formula.
@@ -451,7 +503,11 @@ export class RL implements CardiacEstimator {
  * @see Tanaka, Monahan and Seals (2001), J Am Coll Cardiol 37(1):153-156. {@link https://doi.org/10.1016/S0735-1097(00)01054-8 | doi:10.1016/S0735-1097(00)01054-8}
  *
  * @group Maximum heart rate
-  */
+ *
+ * @example
+ * const tMS = new cardiovascular.cardiac.TMS();
+ * tMS.predict(40); // 180
+ */
 export class TMS implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using the Tanaka, Monahan, & Seals formula.

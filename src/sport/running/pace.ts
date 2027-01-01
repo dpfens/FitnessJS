@@ -12,6 +12,9 @@ import { velocityAtVO2 } from "./jackdaniels.js";
  *
  * @param vO2Max - in mL/kg/min
  * @returns speed in km/h
+ *
+ * @example
+ * sport.running.pace.vVo2Max(50); // ≈ 14.29 (velocity at a VO2max of 50)
  */
 export function vVo2Max(vO2Max: number): number {
   return check.positive(vO2Max, 'vO2Max') / 3.5;
@@ -24,6 +27,10 @@ export function vVo2Max(vO2Max: number): number {
  * @param percentHR - fraction of maximum heart rate as a decimal, above 0.372
  * @param vO2Max - in mL/kg/min
  * @returns speed in km/h
+ *
+ * @example
+ * // 80% of maximum heart rate, VO2max of 50
+ * sport.running.pace.hrSpeed(0.8, 50); // ≈ 11.22
  */
 export function hrSpeed(percentHR: number, vO2Max: number): number {
   check.positive(vO2Max, 'vO2Max');
@@ -39,6 +46,10 @@ export function hrSpeed(percentHR: number, vO2Max: number): number {
  * @param percentHR - fraction of maximum heart rate as a decimal, above 0.372
  * @param vO2Max - in mL/kg/min
  * @returns pace in decimal minutes per km
+ *
+ * @example
+ * // 80% of maximum heart rate, VO2max of 50
+ * sport.running.pace.hrPace(0.8, 50); // ≈ 5.35
  */
 export function hrPace(percentHR: number, vO2Max: number): number {
   const kph = hrSpeed(percentHR, vO2Max);

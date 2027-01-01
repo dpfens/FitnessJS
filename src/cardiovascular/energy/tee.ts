@@ -51,6 +51,10 @@ export abstract class TEEEstimator {
      * @param params Age, weight, and height to predict from
      * @returns Estimated TEE in kcal/day
      * @throws Error if not implemented in derived class
+     *
+     * @example
+     * const tee = new cardiovascular.energy.tee.AdultTEE(Gender.Female, PAL.Sedentary);
+     * tee.predict({ age: 45, weight: 65, height: 1.68 }); // ≈ 1871.1 (kcal/day)
      */
     abstract predict(params: TEEPredictParams): number;
  
@@ -131,6 +135,10 @@ const CHILD_TEE_COEFFICIENTS: Record<Gender, Record<PAL, TEECoefficients>> = {
  * @remarks
  * Ages 3 to 18. Age in years, weight in kg, height in meters; result in kcal/day. The published 20 or 25 kcal/day growth allowance is not included.
  * @see Institute of Medicine (2005), Dietary Reference Intakes for Energy.
+ *
+ * @example
+ * const tee = new cardiovascular.energy.tee.ChildTEE(Gender.Female, PAL.Low);
+ * tee.predict({ age: 10, weight: 32, height: 1.38 }); // ≈ 1693.6 (kcal/day)
  */
 export class ChildTEE extends TEEEstimator {
     /**
@@ -198,6 +206,10 @@ const ADULT_TEE_COEFFICIENTS: Record<Gender, Record<PAL, TEECoefficients>> = {
  * @remarks
  * Ages 19 and older. Age in years, weight in kg, height in meters; result in kcal/day.
  * @see Institute of Medicine (2005), Dietary Reference Intakes for Energy.
+ *
+ * @example
+ * const tee = new cardiovascular.energy.tee.AdultTEE(Gender.Male, PAL.Active);
+ * tee.predict({ age: 30, weight: 70, height: 1.75 }); // ≈ 2948.6 (kcal/day)
  */
 export class AdultTEE extends TEEEstimator {
     /**

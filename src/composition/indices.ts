@@ -49,6 +49,10 @@ export interface MassIndexStrategy {
    *
    * @param metrics - The person's height and weight.
    * @returns The computed index value.
+   *
+   * @example
+   * const strategy = new composition.indices.CorpulenceStrategy();
+   * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 13.06
    */
   calculate(metrics: BodyMetrics): number;
 }
@@ -63,13 +67,23 @@ export interface MassIndexStrategy {
  * @see {@link https://www.cdc.gov/healthyweight/assessing/bmi/ | CDC: Body Mass Index}
  *
  * @group Mass indices
+ *
+ * @example
+ * const strategy = new composition.indices.BmiStrategy();
+ * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 22.86 (height in meters, weight in kg)
  */
 export class BmiStrategy implements MassIndexStrategy {
   readonly name = "BMI";
 
   /**
+   * Calculates body mass index: weight divided by height squared.
+   *
    * @param metrics - The person's height (m) and weight (kg).
    * @returns The BMI value.
+   *
+   * @example
+   * const strategy = new composition.indices.BmiStrategy();
+   * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 22.86 (height in meters, weight in kg)
    */
   calculate({ height, weight }: BodyMetrics): number {
     check.height(height);
@@ -89,6 +103,10 @@ export class BmiStrategy implements MassIndexStrategy {
  * @see Gadzik (2006), Connecticut Medicine 70(2):81-88. {@link https://pubmed.ncbi.nlm.nih.gov/16768059/ | PMID 16768059}
  *
  * @group Mass indices
+ *
+ * @example
+ * const strategy = new composition.indices.BmiPrimeStrategy();
+ * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 0.8825 (height in meters, weight in kg)
  */
 export class BmiPrimeStrategy implements MassIndexStrategy {
   readonly name = "BMI Prime";
@@ -96,12 +114,23 @@ export class BmiPrimeStrategy implements MassIndexStrategy {
   /**
    * @param upperLimit - The upper bound of the normal BMI range used as
    * the denominator. Defaults to `25.9`.
+   *
+   * @example
+   * // use 23 as the upper limit of the normal range instead of 25.9
+   * const strategy = new composition.indices.BmiPrimeStrategy(23);
+   * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 0.9938
    */
   constructor(private readonly upperLimit: number = 25.9) {}
 
   /**
+   * Calculates BMI Prime: BMI divided by the upper limit of the normal range.
+   *
    * @param metrics - The person's height (m) and weight (kg).
    * @returns The BMI Prime value.
+   *
+   * @example
+   * const strategy = new composition.indices.BmiPrimeStrategy();
+   * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 0.8825 (height in meters, weight in kg)
    */
   calculate(metrics: BodyMetrics): number {
     return new BmiStrategy().calculate(metrics) / this.upperLimit;
@@ -119,13 +148,23 @@ export class BmiPrimeStrategy implements MassIndexStrategy {
  * @see Babar (2015), Clin J Sport Med 25(2):183.
  *
  * @group Mass indices
+ *
+ * @example
+ * const strategy = new composition.indices.CorpulenceStrategy();
+ * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 13.06 (height in meters, weight in kg)
  */
 export class CorpulenceStrategy implements MassIndexStrategy {
   readonly name = "Corpulence";
 
   /**
+   * Calculates the Corpulence Index: weight divided by height cubed.
+   *
    * @param metrics - The person's height (m) and weight (kg).
    * @returns The Corpulence (Ponderal) Index value.
+   *
+   * @example
+   * const strategy = new composition.indices.CorpulenceStrategy();
+   * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 13.06 (height in meters, weight in kg)
    */
   calculate({ height, weight }: BodyMetrics): number {
     check.height(height);
@@ -153,6 +192,9 @@ export class MassIndexCalculator {
   /**
    * @param metrics - The person's height (m) and weight (kg), reused
    * across every strategy run through {@link MassIndexCalculator.calculate}.
+   *
+   * @example
+   * const calculator = new composition.indices.MassIndexCalculator({ height: 1.75, weight: 70 });
    */
   constructor(private readonly metrics: BodyMetrics) {}
 
@@ -161,6 +203,11 @@ export class MassIndexCalculator {
    *
    * @param strategy - The mass-index formula to apply.
    * @returns The computed index value.
+   *
+   * @example
+   * const calculator = new composition.indices.MassIndexCalculator({ height: 1.75, weight: 70 });
+   * calculator.calculate(new composition.indices.BmiStrategy()); // ≈ 22.86
+   * calculator.calculate(new composition.indices.CorpulenceStrategy()); // ≈ 13.06
    */
   calculate(strategy: MassIndexStrategy): number {
     return strategy.calculate(this.metrics);
@@ -186,6 +233,10 @@ export class MassIndexCalculator {
  * @see "A Better Index of Body Adiposity", Obesity.
  *
  * @group Shape and girth indices
+ *
+ * @example
+ * // height and hip circumference in meters
+ * composition.indices.bai(1.75, 0.98); // ≈ 24.33
  */
 export function bai(height: number, hipCircumference: number): number {
   check.height(height);
@@ -210,6 +261,11 @@ export function bai(height: number, hipCircumference: number): number {
  * @see Krakauer and Krakauer (2012), PLoS ONE 7:e39504. {@link https://doi.org/10.1371/journal.pone.0039504 | doi:10.1371/journal.pone.0039504}
  *
  * @group Shape and girth indices
+ *
+ * @example
+ * const bmi = new composition.indices.BmiStrategy().calculate({ height: 1.75, weight: 70 });
+ * // height in meters, BMI, waist circumference in meters
+ * composition.indices.bsi(1.75, bmi, 0.82); // ≈ 0.077
  */
 export function bsi(height: number, bmi: number, waistCircumference: number): number {
   check.height(height);
@@ -249,6 +305,15 @@ export interface SbsiParams {
  * @see Rahman and Adjeroh (2015), PLoS ONE 10(12):e0144639. {@link https://doi.org/10.1371/journal.pone.0144639 | doi:10.1371/journal.pone.0144639}
  *
  * @group Shape and girth indices
+ *
+ * @example
+ * // meters, except body surface area in m^2
+ * composition.indices.sbsi({
+ *   height: 1.75,
+ *   bsa: 1.85,
+ *   verticalTrunkCircumference: 1.6,
+ *   waistCircumference: 0.82,
+ * }); // ≈ 0.3539
  */
 export function sbsi({
   height,
@@ -281,6 +346,10 @@ export function sbsi({
  * @see {@link http://apps.who.int/iris/bitstream/10665/44583/1/9789241501491_eng.pdf | WHO expert consultation on waist circumference and waist-hip ratio (2008)}
  *
  * @group Shape and girth indices
+ *
+ * @example
+ * // waist and hip circumference in meters
+ * composition.indices.whr(0.82, 0.98); // ≈ 0.8367
  */
 export function whr(waistCircumference: number, hipCircumference: number): number {
   check.circumference(waistCircumference, 'waistCircumference (m)');
@@ -300,6 +369,10 @@ export function whr(waistCircumference: number, hipCircumference: number): numbe
  * @see Lee et al. (2008), J Clin Epidemiol 61(7):646-653. {@link https://doi.org/10.1016/j.jclinepi.2007.08.012 | doi:10.1016/j.jclinepi.2007.08.012}
  *
  * @group Shape and girth indices
+ *
+ * @example
+ * // waist circumference and height in meters
+ * composition.indices.whtr(0.82, 1.75); // ≈ 0.4686
  */
 export function whtr(waistCircumference: number, height: number): number {
   check.circumference(waistCircumference, 'waistCircumference (m)');

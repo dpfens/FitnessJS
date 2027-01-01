@@ -21,7 +21,15 @@ export interface SkinfoldDensityParams {
  * estimation formulas.
  */
 export interface SkinfoldDensityEstimator {
-  /** @returns body density in g/cc */
+  /**
+   * Estimates body density from a sum of skinfolds.
+   *
+   * @returns body density in g/cc
+   *
+   * @example
+   * const estimator = new composition.density.SkinfoldDensityWhiteMaleEstimator();
+   * estimator.estimate({ gender: Gender.Male, age: 40, sum: 60 }); // ≈ 1.0552 (g/cc)
+   */
   estimate(params: SkinfoldDensityParams): number;
 }
 
@@ -30,7 +38,15 @@ export interface SkinfoldDensityEstimator {
  * skipping body density.
  */
 export interface SkinfoldFatEstimator {
-  /** @returns body fat percentage as a decimal */
+  /**
+   * Estimates body fat percentage from a sum of skinfolds.
+   *
+   * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.density.SkinfoldDensityChildEstimator();
+   * estimator.estimateFat({ gender: Gender.Female, age: 12, sum: 30 }); // ≈ 0.234
+   */
   estimateFat(params: SkinfoldDensityParams): number;
 }
 
@@ -40,11 +56,21 @@ export interface SkinfoldFatEstimator {
  * @remarks
  * Black and white boys and girls aged 6 to 17.
  * @see Slaughter et al. (1988), Human Biology 60:709-723.
+ *
+ * @example
+ * const estimator = new composition.density.SkinfoldDensityChildEstimator();
+ * estimator.estimateFat({ gender: Gender.Male, age: 12, sum: 25 }); // ≈ 0.1938
  */
 export class SkinfoldDensityChildEstimator implements SkinfoldFatEstimator {
   /**
+   * Estimates a child's body fat percentage from the sum of two skinfolds.
+   *
    * @param sum - sum2SKF in mm
    * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.density.SkinfoldDensityChildEstimator();
+   * estimator.estimateFat({ gender: Gender.Male, age: 12, sum: 25 }); // ≈ 0.1938
    */
   estimateFat({ gender, sum }: SkinfoldDensityParams): number {
     check.gender(gender);
@@ -62,13 +88,23 @@ export class SkinfoldDensityChildEstimator implements SkinfoldFatEstimator {
  * @remarks
  * Skinfolds in mm, age in years.
  * @see Jackson, Pollock and Ward (1980), Med Sci Sports Exerc 12:175-182.
+ *
+ * @example
+ * const estimator = new composition.density.SkinfoldDensityBlackHispanicFemaleEstimator();
+ * estimator.estimate({ gender: Gender.Female, age: 30, sum: 110 }); // ≈ 1.0483
  */
 export class SkinfoldDensityBlackHispanicFemaleEstimator
   implements SkinfoldDensityEstimator
 {
   /**
+   * Estimates body density from the sum of seven skinfolds and age.
+   *
    * @param sum - sum7SKF in mm (chest + abdomen + thigh + triceps + subscapular + suprailiac + midaxilla)
    * @returns body density in g/cc
+   *
+   * @example
+   * const estimator = new composition.density.SkinfoldDensityBlackHispanicFemaleEstimator();
+   * estimator.estimate({ gender: Gender.Female, age: 30, sum: 110 }); // ≈ 1.0483
    */
   estimate({ gender, age, sum }: SkinfoldDensityParams): number {
     check.gender(gender);
@@ -91,13 +127,23 @@ export class SkinfoldDensityBlackHispanicFemaleEstimator
  * @remarks
  * Skinfolds in mm, age in years. White men aged 18 to 61.
  * @see Jackson and Pollock (1978), Br J Nutr 40:497-504.
+ *
+ * @example
+ * const estimator = new composition.density.SkinfoldDensityWhiteMaleEstimator();
+ * estimator.estimate({ gender: Gender.Male, age: 30, sum: 45 }); // ≈ 1.0677
  */
 export class SkinfoldDensityWhiteMaleEstimator
   implements SkinfoldDensityEstimator
 {
   /**
+   * Estimates body density from the sum of three skinfolds and age.
+   *
    * @param sum - sum3SKF in mm (chest + abdomen + thigh)
    * @returns body density in g/cc
+   *
+   * @example
+   * const estimator = new composition.density.SkinfoldDensityWhiteMaleEstimator();
+   * estimator.estimate({ gender: Gender.Male, age: 30, sum: 45 }); // ≈ 1.0677
    */
   estimate({ age, sum }: SkinfoldDensityParams): number {
     check.age(age);
@@ -114,13 +160,23 @@ export class SkinfoldDensityWhiteMaleEstimator
  * @remarks
  * Skinfolds in mm, age in years.
  * @see Jackson, Pollock and Ward (1980), Med Sci Sports Exerc 12:175-182.
+ *
+ * @example
+ * const estimator = new composition.density.SkinfoldDensityWhiteFemaleAnorexicEstimator();
+ * estimator.estimate({ gender: Gender.Female, age: 25, sum: 25 }); // ≈ 1.0726
  */
 export class SkinfoldDensityWhiteFemaleAnorexicEstimator
   implements SkinfoldDensityEstimator
 {
   /**
+   * Estimates body density from the sum of three skinfolds and age.
+   *
    * @param sum - sum3SKF in mm (triceps + suprailiac + thigh)
    * @returns body density in g/cc
+   *
+   * @example
+   * const estimator = new composition.density.SkinfoldDensityWhiteFemaleAnorexicEstimator();
+   * estimator.estimate({ gender: Gender.Female, age: 25, sum: 25 }); // ≈ 1.0726
    */
   estimate({ age, sum }: SkinfoldDensityParams): number {
     check.age(age);
@@ -141,14 +197,24 @@ export class SkinfoldDensityWhiteFemaleAnorexicEstimator
  * Skinfolds in mm, age in years. Female athletes aged 19 to 29, male athletes aged 18 to 61.
  * @see Women: Jackson, Pollock and Ward (1980), Med Sci Sports Exerc 12:175-182.
  * @see Men: Jackson and Pollock (1978), Br J Nutr 40:497-504.
+ *
+ * @example
+ * const estimator = new composition.density.SkinfoldDensityAthleteEstimator();
+ * estimator.estimate({ gender: Gender.Female, age: 22, sum: 70 }); // ≈ 1.0513
  */
 export class SkinfoldDensityAthleteEstimator
   implements SkinfoldDensityEstimator
 {
   /**
+   * Estimates body density of an athlete from skinfolds and age; the sites summed depend on sex.
+   *
    * @param sum - female: sum4SKF (triceps + anterior suprailiac + abdomen + thigh);
    *              male: sum7SKF (chest + abdomen + thigh + triceps + subscapular + suprailiac + midaxilla)
    * @returns body density in g/cc
+   *
+   * @example
+   * const estimator = new composition.density.SkinfoldDensityAthleteEstimator();
+   * estimator.estimate({ gender: Gender.Female, age: 22, sum: 70 }); // ≈ 1.0513
    */
   estimate({ gender, age, sum }: SkinfoldDensityParams): number {
     check.gender(gender);
@@ -171,13 +237,23 @@ export class SkinfoldDensityAthleteEstimator
  * @remarks
  * Skinfolds in mm. Ages 18 to 34.
  * @see Evans et al. (2005), Med Sci Sports Exerc 37:2006-2011.
+ *
+ * @example
+ * const estimator = new composition.density.SkinfoldDensityCollegiateAthleteBlackEstimator();
+ * estimator.estimateFat({ gender: Gender.Male, age: 20, sum: 40 }); // ≈ 0.1053
  */
 export class SkinfoldDensityCollegiateAthleteBlackEstimator
   implements SkinfoldFatEstimator
 {
   /**
+   * Estimates a Black collegiate athlete's body fat percentage from the sum of three skinfolds.
+   *
    * @param sum - sum3SKF in mm (abdomen + thigh + triceps)
    * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.density.SkinfoldDensityCollegiateAthleteBlackEstimator();
+   * estimator.estimateFat({ gender: Gender.Male, age: 20, sum: 40 }); // ≈ 0.1053
    */
   estimateFat({ gender, sum }: SkinfoldDensityParams): number {
     check.gender(gender);
@@ -195,13 +271,23 @@ export class SkinfoldDensityCollegiateAthleteBlackEstimator
  * @remarks
  * Skinfolds in mm. Ages 18 to 34.
  * @see Evans et al. (2005), Med Sci Sports Exerc 37:2006-2011.
+ *
+ * @example
+ * const estimator = new composition.density.SkinfoldDensityCollegiateAthleteWhiteEstimator();
+ * estimator.estimateFat({ gender: Gender.Male, age: 20, sum: 40 }); // ≈ 0.1253
  */
 export class SkinfoldDensityCollegiateAthleteWhiteEstimator
   implements SkinfoldFatEstimator
 {
   /**
+   * Estimates a White collegiate athlete's body fat percentage from the sum of three skinfolds.
+   *
    * @param sum - sum3SKF in mm (abdomen + thigh + triceps)
    * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.density.SkinfoldDensityCollegiateAthleteWhiteEstimator();
+   * estimator.estimateFat({ gender: Gender.Male, age: 20, sum: 40 }); // ≈ 0.1253
    */
   estimateFat({ gender, sum }: SkinfoldDensityParams): number {
     check.gender(gender);
@@ -216,6 +302,10 @@ export class SkinfoldDensityCollegiateAthleteWhiteEstimator
 /**
  * computes body density and body volume, delegating skinfold-based
  * density estimation to a pluggable SkinfoldDensityEstimator
+ *
+ * @example
+ * const density = new composition.density.Density(Gender.Male, 30, 75, new composition.density.SkinfoldDensityWhiteMaleEstimator());
+ * density.skinfoldDb(45); // ≈ 1.0677 (g/cc from a 45 mm skinfold sum)
  */
 export class Density {
   private gender: Gender;
@@ -228,6 +318,10 @@ export class Density {
    * @param age - age in years
    * @param weight - weight in kg
    * @param skinfoldEstimator - formula used by {@link Density.skinfoldDb}
+   *
+   * @example
+   * // gender, age in years, weight in kg, skinfold formula
+   * const density = new composition.density.Density(Gender.Male, 30, 75, new composition.density.SkinfoldDensityWhiteMaleEstimator());
    */
   constructor(
     gender: Gender,
@@ -245,6 +339,11 @@ export class Density {
    * Replaces the skinfold density formula.
    *
    * @param Estimator - formula to use from now on
+   *
+   * @example
+   * const density = new composition.density.Density(Gender.Female, 22, 60);
+   * density.setSkinfoldEstimator(new composition.density.SkinfoldDensityAthleteEstimator());
+   * density.skinfoldDb(70); // ≈ 1.0513 (g/cc)
    */
   setSkinfoldEstimator(Estimator: SkinfoldDensityEstimator): void {
     this.skinfoldEstimator = Estimator;
@@ -254,6 +353,10 @@ export class Density {
    * Delegates to the configured skinfold density Estimator.
    * @param sum - skinfold sum in mm; which skinfolds are summed depends on the Estimator in use
    * @returns body density in g/cc
+   *
+   * @example
+   * const density = new composition.density.Density(Gender.Male, 30, 75, new composition.density.SkinfoldDensityWhiteMaleEstimator());
+   * density.skinfoldDb(45); // ≈ 1.0677 (g/cc)
    */
   skinfoldDb(sum: number): number {
     if (!this.skinfoldEstimator) {
@@ -275,6 +378,11 @@ export class Density {
    * @remarks
    * Standard error of estimate 0.0067 g/cc for men and 0.0061 g/cc for women.
    * @see Donnelly et al. (1988), Med Sci Sports Exerc 20(1):66-69. {@link https://pubmed.ncbi.nlm.nih.gov/3343920/ | PMID 3343920}
+   *
+   * @example
+   * const density = new composition.density.Density(Gender.Male, 30, 75, new composition.density.SkinfoldDensityWhiteMaleEstimator());
+   * // convert a density measured at total lung capacity
+   * density.dbAtRV(1.06); // ≈ 1.0238 (g/cc)
    */
   dbAtRV(bd: number): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
@@ -290,6 +398,11 @@ export class Density {
    * @param rv - residual volume in mL
    * @param gv - volume of air in the gastrointestinal tract in mL (default: 100mL)
    * @returns body volume in litres
+   *
+   * @example
+   * const density = new composition.density.Density(Gender.Male, 30, 75, new composition.density.SkinfoldDensityWhiteMaleEstimator());
+   * // 3.5 kg underwater weight, 1500 mL residual volume
+   * density.bodyVol(3.5, 1500); // ≈ 69.9
    */
   bodyVol(uww: number, rv: number, gv: number = 100): number {
     check.inRange(uww, 0, this.weight, 'underwater weight (kg)');

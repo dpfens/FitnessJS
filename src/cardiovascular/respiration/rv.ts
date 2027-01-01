@@ -37,17 +37,31 @@ export interface ResidualVolumeEstimator<
    *
    * @param params - inputs required by the formula
    * @returns residual volume in litres
+   *
+   * @example
+   * const estimator = new cardiovascular.residualVolume.NormalResidualVolumeEstimator();
+   * estimator.estimate({ gender: Gender.Female, age: 40, height: 1.75, weight: 75 }); // ≈ 1.7936 (litres)
    */
   estimate(params: T): number;
 }
 
-/** Normal-weight population regression */
+/**
+ * Normal-weight population regression
+ *
+ * @example
+ * const estimator = new cardiovascular.residualVolume.NormalResidualVolumeEstimator();
+ * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.7936 (litres)
+ */
 export class NormalResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
    * Estimates residual volume from age and height.
    *
    * @param params - age in years, height in meters
    * @returns residual volume in litres
+   *
+   * @example
+   * const estimator = new cardiovascular.residualVolume.NormalResidualVolumeEstimator();
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.7936 (litres)
    */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
@@ -57,13 +71,23 @@ export class NormalResidualVolumeEstimator implements ResidualVolumeEstimator {
   }
 }
 
-/** Overweight population regression */
+/**
+ * Overweight population regression
+ *
+ * @example
+ * const estimator = new cardiovascular.residualVolume.OverweightResidualVolumeEstimator();
+ * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.1263 (litres)
+ */
 export class OverweightResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
    * Estimates residual volume from age and height.
    *
    * @param params - age in years, height in meters
    * @returns residual volume in litres
+   *
+   * @example
+   * const estimator = new cardiovascular.residualVolume.OverweightResidualVolumeEstimator();
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.1263 (litres)
    */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
@@ -79,6 +103,10 @@ export class OverweightResidualVolumeEstimator implements ResidualVolumeEstimato
  * @remarks
  * Age in years, height in meters; result in litres. Weight in kg.
  * @see Berglund et al. (1963), Acta Medica Scandinavica 173:185-192.
+ *
+ * @example
+ * const estimator = new cardiovascular.residualVolume.BerglundResidualVolumeEstimator();
+ * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.68 (litres)
  */
 export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
@@ -86,6 +114,10 @@ export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator 
    *
    * @param params - age in years, height in meters, weight in kg
    * @returns residual volume in litres
+   *
+   * @example
+   * const estimator = new cardiovascular.residualVolume.BerglundResidualVolumeEstimator();
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.68 (litres)
    */
   estimate({ gender, age, height, weight }: ResidualVolumeParams): number {
     check.gender(gender);
@@ -106,6 +138,10 @@ export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator 
  * @remarks
  * Age in years, height in meters; result in litres. Standard error of estimate 0.46 L.
  * @see Black, Offord and Hyatt (1974), Am Rev Respir Dis 110:282-292.
+ *
+ * @example
+ * const estimator = new cardiovascular.residualVolume.BlackResidualVolumeEstimator();
+ * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.887 (litres)
  */
 export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
@@ -113,6 +149,10 @@ export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
    *
    * @param params - age in years, height in meters
    * @returns residual volume in litres
+   *
+   * @example
+   * const estimator = new cardiovascular.residualVolume.BlackResidualVolumeEstimator();
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.887 (litres)
    */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
@@ -128,6 +168,10 @@ export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
  * @remarks
  * Age in years, height in meters; result in litres. Standard error of estimate 0.53 L.
  * @see Boren, Kory and Syner (1966), Am J Med 41:96-114.
+ *
+ * @example
+ * const estimator = new cardiovascular.residualVolume.BorenResidualVolumeEstimator();
+ * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.545 (litres)
  */
 export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
@@ -135,6 +179,10 @@ export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
    *
    * @param params - age in years, height in meters
    * @returns residual volume in litres
+   *
+   * @example
+   * const estimator = new cardiovascular.residualVolume.BorenResidualVolumeEstimator();
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.545 (litres)
    */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
@@ -150,6 +198,10 @@ export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
  * @remarks
  * Age in years, height in meters; result in litres.
  * @see Goldman and Becklake (1959), Am Rev Tuberc 79:457-467.
+ *
+ * @example
+ * const estimator = new cardiovascular.residualVolume.GoldmanResidualVolumeEstimator();
+ * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.928 (litres)
  */
 export class GoldmanResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
@@ -157,6 +209,10 @@ export class GoldmanResidualVolumeEstimator implements ResidualVolumeEstimator {
    *
    * @param params - age in years, height in meters
    * @returns residual volume in litres
+   *
+   * @example
+   * const estimator = new cardiovascular.residualVolume.GoldmanResidualVolumeEstimator();
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.928 (litres)
    */
   estimate({ gender, age, height }: ResidualVolumeParams): number {
     check.gender(gender);
@@ -176,6 +232,10 @@ export class GoldmanResidualVolumeEstimator implements ResidualVolumeEstimator {
  * @remarks
  * Age in years, height in meters; result in litres. Body surface area in m^2. Standard error of estimate 0.49 L.
  * @see O'Brien and Drizd (1983), Am Rev Respir Dis 128:949-952.
+ *
+ * @example
+ * const estimator = new cardiovascular.residualVolume.OBrienResidualVolumeEstimator();
+ * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75, bsa: 1.9 }); // ≈ 1.8055 (litres)
  */
 export class OBrienResidualVolumeEstimator
   implements ResidualVolumeEstimator<OBrienResidualVolumeParams>
@@ -185,6 +245,10 @@ export class OBrienResidualVolumeEstimator
    *
    * @param params - age in years, height in meters, bsa in m^2
    * @returns residual volume in litres
+   *
+   * @example
+   * const estimator = new cardiovascular.residualVolume.OBrienResidualVolumeEstimator();
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75, bsa: 1.9 }); // ≈ 1.8055 (litres)
    */
   estimate({ age, height, bsa }: OBrienResidualVolumeParams): number {
     check.age(age);
@@ -197,6 +261,13 @@ export class OBrienResidualVolumeEstimator
 
 /**
  * estimates residual lung volume using a pluggable regression strategy
+ *
+ * @example
+ * const rv = new cardiovascular.residualVolume.ResidualVolume(
+ *   new cardiovascular.residualVolume.NormalResidualVolumeEstimator(),
+ *   { gender: Gender.Male, age: 40, height: 1.75, weight: 75 },
+ * );
+ * rv.estimate(); // ≈ 1.7936 (litres)
  */
 export class ResidualVolume<T extends ResidualVolumeParams = ResidualVolumeParams> {
   private strategy: ResidualVolumeEstimator<T>;
@@ -205,6 +276,12 @@ export class ResidualVolume<T extends ResidualVolumeParams = ResidualVolumeParam
   /**
    * @param strategy - regression formula to apply
    * @param params - inputs passed to the strategy
+   *
+   * @example
+   * const rv = new cardiovascular.residualVolume.ResidualVolume(
+   *   new cardiovascular.residualVolume.NormalResidualVolumeEstimator(),
+   *   { gender: Gender.Male, age: 40, height: 1.75, weight: 75 },
+   * );
    */
   constructor(strategy: ResidualVolumeEstimator<T>, params: T) {
     this.strategy = strategy;
@@ -215,6 +292,14 @@ export class ResidualVolume<T extends ResidualVolumeParams = ResidualVolumeParam
    * Replaces the regression formula.
    *
    * @param strategy - formula to use from now on
+   *
+   * @example
+   * const rv = new cardiovascular.residualVolume.ResidualVolume(
+   *   new cardiovascular.residualVolume.NormalResidualVolumeEstimator(),
+   *   { gender: Gender.Male, age: 40, height: 1.75, weight: 75 },
+   * );
+   * rv.setStrategy(new cardiovascular.residualVolume.GoldmanResidualVolumeEstimator());
+   * rv.estimate(); // ≈ 1.928 (litres)
    */
   setStrategy(strategy: ResidualVolumeEstimator<T>): void {
     this.strategy = strategy;
@@ -224,6 +309,13 @@ export class ResidualVolume<T extends ResidualVolumeParams = ResidualVolumeParam
    * Estimates residual volume with the current strategy.
    *
    * @returns residual volume in litres
+   *
+   * @example
+   * const rv = new cardiovascular.residualVolume.ResidualVolume(
+   *   new cardiovascular.residualVolume.NormalResidualVolumeEstimator(),
+   *   { gender: Gender.Male, age: 40, height: 1.75, weight: 75 },
+   * );
+   * rv.estimate(); // ≈ 1.7936 (litres)
    */
   estimate(): number {
     return this.strategy.estimate(this.params);

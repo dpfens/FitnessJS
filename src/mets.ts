@@ -30,6 +30,10 @@ Med Sci Sports Exerc 43(8):1575-1581.
  * kcal per kg per hour at 1 MET: 3.5 mL O2/kg/min at 5 kcal per litre of O2.
  *
  * @group Conversions and estimates
+ *
+ * @example
+ * // kcal burned by 70 kg working at 8 METs for half an hour
+ * met.KCAL_PER_KG_HOUR_PER_MET * 8 * 70 * 0.5; // 294
  */
 export const KCAL_PER_KG_HOUR_PER_MET = (3.5 * 5 * 60) / 1000;
 
@@ -37,6 +41,10 @@ export const KCAL_PER_KG_HOUR_PER_MET = (3.5 * 5 * 60) / 1000;
  * Every activity in the compendium.
  *
  * @group Activity lookup
+ *
+ * @example
+ * met.activities.length; // 812
+ * met.activities[0]; // { value: 14, code: '01003', description: 'bicycling, mountain, uphill, vigorous' }
  */
 export const activities: MET[] = [
 	{ value: 14.0, code: "01003", description: "bicycling, mountain, uphill, vigorous" },
@@ -862,6 +870,10 @@ const byCodeIndex = new Map<string, Readonly<MET>>(activities.map((entry) => [en
  * @returns the activity, or `null` if there is no such code
  *
  * @group Activity lookup
+ *
+ * @example
+ * met.byCode('01008'); // { value: ≈ 8.5, code: '01008', description: 'bicycling, BMX' }
+ * met.byCode('00000'); // null
  */
 export function byCode(code: string): Readonly<MET> | null {
 	return byCodeIndex.get(code) ?? null;
@@ -875,6 +887,11 @@ export function byCode(code: string): Readonly<MET> | null {
  * @returns matching activities in compendium order
  *
  * @group Activity lookup
+ *
+ * @example
+ * const matches = met.search('bicycling mountain');
+ * matches.length; // 3
+ * matches[0]; // { value: 14, code: '01003', description: 'bicycling, mountain, uphill, vigorous' }
  */
 export function search(query: string): Readonly<MET>[] {
 	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -894,6 +911,10 @@ export function search(query: string): Readonly<MET>[] {
  * @returns MET value
  *
  * @group Conversions and estimates
+ *
+ * @example
+ * // kcal, body mass in kg, hours
+ * met.estimateMETs(500, 70, 1); // ≈ 6.8
  */
 export function estimateMETs(kcal: number, kg: number, hours: number): number {
 	check.nonNegative(kcal, 'kcal');
@@ -911,6 +932,10 @@ export function estimateMETs(kcal: number, kg: number, hours: number): number {
  * @returns body mass in kg
  *
  * @group Conversions and estimates
+ *
+ * @example
+ * // kcal, METs, hours
+ * met.estimateKg(500, 8, 1); // ≈ 59.52
  */
 export function estimateKg(kcal: number, mets: number, hours: number): number {
 	check.nonNegative(kcal, 'kcal');
@@ -928,6 +953,10 @@ export function estimateKg(kcal: number, mets: number, hours: number): number {
  * @returns duration in hours
  *
  * @group Conversions and estimates
+ *
+ * @example
+ * // hours needed to burn 500 kcal at 8 METs, weighing 70 kg
+ * met.estimateHours(500, 8, 70); // ≈ 0.8503
  */
 export function estimateHours(kcal: number, mets: number, kg: number): number {
 	check.nonNegative(kcal, 'kcal');
@@ -944,6 +973,9 @@ export function estimateHours(kcal: number, mets: number, kg: number): number {
  * @returns energy expenditure in kcal/minute
  *
  * @group Conversions and estimates
+ *
+ * @example
+ * met.toKCal(8, 70); // ≈ 9.8 (kcal/minute at 8 METs, 70 kg)
  */
 export function toKCal(mets: number, weight: number): number {
 	check.positive(mets, 'mets');
@@ -958,6 +990,9 @@ export function toKCal(mets: number, weight: number): number {
  * @returns MET value
  *
  * @group Conversions and estimates
+ *
+ * @example
+ * met.fromVO2(35); // 10 (METs for an oxygen uptake of 35 mL/kg/min)
  */
 export function fromVO2(vO2: number): number {
 	return check.nonNegative(vO2, 'vO2') / 3.5;
@@ -971,6 +1006,10 @@ export function fromVO2(vO2: number): number {
  * @returns target MET value
  *
  * @group Conversions and estimates
+ *
+ * @example
+ * // 70% intensity for a maximum of 12 METs
+ * met.karvonen(12, 0.7); // ≈ 8.7
  */
 export function karvonen(mets: number, intensity: number): number {
 	check.inRange(mets, 1, 30, 'mets');
@@ -986,6 +1025,10 @@ export function karvonen(mets: number, intensity: number): number {
  * @returns target MET value
  *
  * @group Conversions and estimates
+ *
+ * @example
+ * // 70% intensity for a VO2max of 45 mL/kg/min
+ * met.target(45, 0.7); // ≈ 9.3
  */
 export function target(vO2Max: number, intensity: number): number {
 	return karvonen(fromVO2(vO2Max), intensity);

@@ -16,6 +16,11 @@ const KG_PER_LB = 0.45359237;
  *
  * Every method returns VO2max in mL/kg/min.
  * Constructor units: age in years, weight in kg, height in meters.
+ *
+ * @example
+ * // gender, age in years, weight in kg, height in meters
+ * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+ * vo2max.cooper(2800); // ≈ 51.31 (mL/kg/min from a 2800 m, 12-minute run)
  */
 export class VO2MaxEstimation {
   private gender: Gender;
@@ -28,6 +33,10 @@ export class VO2MaxEstimation {
    * @param age - age in years
    * @param weight - weight in kg
    * @param height - height in meters
+   *
+   * @example
+   * // gender, age in years, weight in kg, height in meters
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
    */
   constructor(gender: Gender, age: number, weight: number, height: number) {
     this.gender = check.gender(gender);
@@ -53,6 +62,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Healthy adults.
    * @see Cooper (1968), JAMA 203:135-138.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // meters covered in 12 minutes
+   * vo2max.cooper(2800); // ≈ 51.31 (mL/kg/min)
    */
   cooper(distance: number): number {
     check.positive(distance, 'distance');
@@ -65,6 +79,11 @@ export class VO2MaxEstimation {
    *
    * @see Men: Pollock et al. (1976), Am Heart J 92:39-46.
    * @see Women: Pollock et al. (1982), Am Heart J 103(3):363-373.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // test duration in minutes
+   * vo2max.balke(15); // ≈ 36.65 (mL/kg/min)
    */
   balke(time: number): number {
     check.positive(time, 'time');
@@ -77,6 +96,11 @@ export class VO2MaxEstimation {
   /**
    * Balke 15-minute run test.
    * @param distance - distance covered in 15 minutes, in meters
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // meters covered in 15 minutes
+   * vo2max.balke15MinRun(3500); // ≈ 71.9 (mL/kg/min)
    */
   balke15MinRun(distance: number): number {
     check.positive(distance, 'distance');
@@ -92,6 +116,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Active and sedentary men on the standard (not modified) Bruce protocol. Standard error of estimate 3.35 mL/kg/min.
    * @see Foster et al. (1984), Am Heart J 107(6):1229-1234.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // time in minutes, then its square and cube
+   * vo2max.bruceMale(12, 12 ** 2, 12 ** 3); // ≈ 42.42 (mL/kg/min)
    */
   bruceMale(time: number, time2: number, time3: number): number {
     check.positive(time, 'time');
@@ -107,6 +136,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Active and sedentary women on the standard (not modified) Bruce protocol. Standard error of estimate 2.7 mL/kg/min.
    * @see Pollock et al. (1982), Am Heart J 103(3):363-373.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Female, 30, 70, 1.75);
+   * // total test time in minutes
+   * vo2max.bruceFemale(10); // ≈ 39.9 (mL/kg/min)
    */
   bruceFemale(time: number): number {
     check.positive(time, 'time');
@@ -120,6 +154,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Cardiac and elderly patients walking while holding the handrails. Standard error of estimate 4.9 mL/kg/min.
    * @see McConnell and Clark (1987), Journal of Cardiopulmonary Rehabilitation.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // total test time in minutes
+   * vo2max.bruceEC(9); // ≈ 29.08 (mL/kg/min)
    */
   bruceEC(time: number): number {
     check.positive(time, 'time');
@@ -133,6 +172,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Ages 8 to 19.
    * @see Léger et al. (1988), J Sports Sci 6(2):93-101. {@link https://pubmed.ncbi.nlm.nih.gov/3184250/ | PMID 3184250}
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // final stage speed in km/h
+   * vo2max.leger(13); // ≈ 35.58 (mL/kg/min)
    */
   leger(speed: number): number {
     check.positive(speed, 'speed');
@@ -146,6 +190,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Heart rate in beats per minute.
    * @see Marley and Linnerud (1976), Br J Sports Med 10(2):76-79.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // heart rate during the step test
+   * vo2max.astrandStep(150); // ≈ 45.58 (mL/kg/min)
    */
   astrandStep(hr: number): number {
     check.inRange(hr, 70, 260, 'hr');
@@ -162,6 +211,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Heart rate in beats per minute.
    * @see McArdle et al. (1972), Med Sci Sports 4:182-186.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // recovery heart rate
+   * vo2max.qcStep(150); // ≈ 48.33 (mL/kg/min)
    */
   qcStep(hr: number): number {
     check.heartRate(hr, 'hr');
@@ -179,6 +233,11 @@ export class VO2MaxEstimation {
    *
    * @remarks
    * Speed in mph, heart rate in beats per minute.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // speed in mph, steady-state heart rate
+   * vo2max.georgeTreadmill(6, 160); // ≈ 51.14 (mL/kg/min)
    */
   georgeTreadmill(speed: number, hr: number): number {
     check.positive(speed, 'speed');
@@ -194,6 +253,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Walk time in minutes.
    * @see George et al. (1993), Med Sci Sports Exerc 25(3):401-406.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // 1-mile walk time in minutes
+   * vo2max.georgeRW(14); // ≈ 41.5 (mL/kg/min)
    */
   georgeRW(time: number): number {
     check.positive(time, 'time');
@@ -209,6 +273,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Jog time in minutes, heart rate in beats per minute.
    * @see George et al. (1993), Med Sci Sports Exerc 25(3):401-406.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // jog time in minutes, steady-state heart rate
+   * vo2max.georgeSteady(9, 160); // ≈ 53.6 (mL/kg/min)
    */
   georgeSteady(time: number, hr: number): number {
     check.positive(time, 'time');
@@ -225,6 +294,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Time in minutes, heart rate in beats per minute.
    * @see Kline et al. (1987), Med Sci Sports Exerc 19(3).
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // walk time in minutes, heart rate at the end
+   * vo2max.kline(14, 130); // ≈ 49.62 (mL/kg/min)
    */
   kline(time: number, hrPeak: number): number {
     check.positive(time, 'time');
@@ -248,6 +322,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Young adults aged 18 to 29. Standard error of estimate 2.5 mL/kg/min.
    * @see Larsen et al. (2002), Res Q Exerc Sport 73(1):66-72.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // test time in minutes, heart rate
+   * vo2max.larsen(13, 150); // ≈ 55.99 (mL/kg/min)
    */
   larsen(time: number, hr: number): number {
     check.positive(time, 'time');
@@ -264,6 +343,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Low-risk healthy adults aged 20 to 59.
    * @see Ebbeling et al. (1991), Med Sci Sports Exerc 23(8). {@link https://pubmed.ncbi.nlm.nih.gov/1956273/ | PMID 1956273}
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // speed in mph, steady-state heart rate
+   * vo2max.ebbelingTreadmill(3.5, 130); // ≈ 46.91 (mL/kg/min)
    */
   ebbelingTreadmill(speed: number, hr: number): number {
     check.positive(speed, 'speed');
@@ -289,6 +373,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Ages 8 to 17.
    * @see Cureton et al. (1995), Med Sci Sports Exerc 27:445-451.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // 1-mile run time in minutes
+   * vo2max.curetonChild(9); // ≈ 47.89 (mL/kg/min)
    */
   curetonChild(time: number): number {
     check.positive(time, 'time');
@@ -304,6 +393,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Healthy adults.
    * @see Fox (1973), J Appl Physiol 35:914-916.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // heart rate at 5 minutes
+   * vo2max.foxErgometry(150); // ≈ 48.73 (mL/kg/min)
    */
   foxErgometry(hr5: number): number {
     check.heartRate(hr5, 'hr5');
@@ -319,6 +413,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Well-trained men aged 21 to 51. Most reliable with a measured, not age-predicted, maximum heart rate.
    * @see Uth et al. (2004), Eur J Appl Physiol 91(1):111-115. {@link https://doi.org/10.1007/s00421-003-0988-y | doi:10.1007/s00421-003-0988-y}
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // maximum and resting heart rate
+   * vo2max.usop(190, 60); // ≈ 48.45 (mL/kg/min)
    */
   usop(hrMax: number, restingHR: number): number {
     check.heartRate(hrMax, 'hrMax');
@@ -333,6 +432,11 @@ export class VO2MaxEstimation {
    * @param hrmax - maximum (or age-predicted max) heart rate
    *
    * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // submaximal VO2, heart rate at that stage, maximum heart rate
+   * vo2max.treadmillSubmaxSingleStage(25, 130, 190); // ≈ 46.74 (mL/kg/min)
    */
   treadmillSubmaxSingleStage(sm1: number, hr1: number, hrmax: number): number {
     check.positive(sm1, 'sm1');
@@ -352,6 +456,11 @@ export class VO2MaxEstimation {
    * @param hrMax - maximum (or age-predicted max) heart rate
    *
    * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // VO2 and heart rate for two stages, then maximum heart rate
+   * vo2max.treadmillSubmaxVO2Multistage(25, 125, 35, 150, 190); // 51 (mL/kg/min)
    */
   treadmillSubmaxVO2Multistage(
     sm1: number,
@@ -380,6 +489,11 @@ export class VO2MaxEstimation {
    * @remarks
    * Velocity in meters/minute, time in minutes.
    * @see Daniels (2005), Daniels' Running Formula, 2nd ed., p. 48.
+   *
+   * @example
+   * const vo2max = new cardiovascular.vo2.VO2MaxEstimation(Gender.Male, 30, 70, 1.75);
+   * // velocity in m/min, duration in minutes
+   * vo2max.gilbertDaniels(250, 20); // ≈ 49.81 (mL/kg/min)
    */
   gilbertDaniels(velocity: number, time: number): number {
     check.positive(velocity, 'velocity');
@@ -398,11 +512,20 @@ export class VO2MaxEstimation {
  * Each method models a different activity, not alternate estimates of
  * the same quantity, so these stay as distinct methods rather than
  * interchangeable strategies.
+ *
+ * @example
+ * const cost = new cardiovascular.vo2.EnergyCostEstimation(0.3); // step height in meters
+ * cost.runningGross(200, 0.01); // ≈ 45.3 (mL/kg/min at 200 m/min on a 1% grade)
  */
 export class EnergyCostEstimation {
   private height: number;
 
-  /** @param height - height of the bench or step in meters (used by steppingGross) */
+  /**
+   * @param height - height of the bench or step in meters (used by steppingGross)
+   *
+   * @example
+   * const cost = new cardiovascular.vo2.EnergyCostEstimation(0.3); // step height in meters
+   */
   constructor(height: number) {
     this.height = check.inRange(height, 0, 1, 'step height (m)');
   }
@@ -415,6 +538,11 @@ export class EnergyCostEstimation {
    * @remarks
    * For speeds of 50 to 100 m/min. Result in mL/kg/min.
    * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
+   *
+   * @example
+   * const cost = new cardiovascular.vo2.EnergyCostEstimation(0.3); // step height in meters
+   * // speed in m/min, grade as a decimal
+   * cost.walkingGross(80, 0.05); // ≈ 18.7
    */
   walkingGross(speed: number, grade: number): number {
     check.nonNegative(speed, 'speed');
@@ -430,6 +558,11 @@ export class EnergyCostEstimation {
    * @remarks
    * For speeds above 134 m/min, or 80 to 134 m/min when jogging. Result in mL/kg/min.
    * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
+   *
+   * @example
+   * const cost = new cardiovascular.vo2.EnergyCostEstimation(0.3); // step height in meters
+   * // speed in m/min, grade as a decimal
+   * cost.runningGross(200, 0.01); // ≈ 45.3
    */
   runningGross(speed: number, grade: number): number {
     check.nonNegative(speed, 'speed');
@@ -445,6 +578,11 @@ export class EnergyCostEstimation {
    * @remarks
    * Result in mL/kg/min.
    * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
+   *
+   * @example
+   * const cost = new cardiovascular.vo2.EnergyCostEstimation(0.3); // step height in meters
+   * // body mass in kg, work rate in kgm/min
+   * cost.legErgometryGross(70, 900); // ≈ 30.14
    */
   legErgometryGross(mass: number, work: number): number {
     check.positive(mass, 'mass');
@@ -460,6 +598,11 @@ export class EnergyCostEstimation {
    * @remarks
    * Result in mL/kg/min.
    * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
+   *
+   * @example
+   * const cost = new cardiovascular.vo2.EnergyCostEstimation(0.3); // step height in meters
+   * // body mass in kg, work rate in kgm/min
+   * cost.armErgometryGross(70, 450); // ≈ 22.79
    */
   armErgometryGross(mass: number, work: number): number {
     check.positive(mass, 'mass');
@@ -474,6 +617,11 @@ export class EnergyCostEstimation {
    * @remarks
    * Bench height in meters. Result in mL/kg/min.
    * @see Heyward (2010), Advanced Fitness Assessment and Exercise Prescription, 6th ed.
+   *
+   * @example
+   * const cost = new cardiovascular.vo2.EnergyCostEstimation(0.3); // step height in meters
+   * // steps per minute
+   * cost.steppingGross(24); // ≈ 25.54
    */
   steppingGross(frequency: number): number {
     check.nonNegative(frequency, 'frequency');
@@ -489,6 +637,10 @@ export class EnergyCostEstimation {
  * @remarks
  * All values in mL/kg/min.
  * @see Ehrman (2010), ACSM's Resource Manual for Guidelines for Exercise Testing and Prescription, 6th ed.
+ *
+ * @example
+ * cardiovascular.vo2.vo2Reserve(50); // ≈ 46.5 (resting VO2 defaults to 3.5 mL/kg/min)
+ * cardiovascular.vo2.vo2Reserve(50, 4); // 46
  */
 export function vo2Reserve(vo2Max: number, vo2Rest: number = 3.5): number {
   check.positive(vo2Max, 'vo2Max');
@@ -505,6 +657,10 @@ export function vo2Reserve(vo2Max: number, vo2Rest: number = 3.5): number {
  *
  * @remarks
  * VO2 values in mL/kg/min.
+ *
+ * @example
+ * // 60% of VO2 reserve
+ * cardiovascular.vo2.vo2Target(50, 3.5, 0.6); // ≈ 31.4 (mL/kg/min)
  */
 export function vo2Target(vo2Max: number, vo2Rest: number, intensity: number): number {
   check.positive(vo2Max, 'vo2Max');

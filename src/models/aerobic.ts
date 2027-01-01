@@ -12,6 +12,10 @@ export interface DistanceEstimatable {
      *
      * @param t2 - target time
      * @returns estimated distance
+     *
+     * @example
+     * const model = new models.aerobic.Riegel(5000, 1200);
+     * model.distance(3600); // ≈ 14095.6 (meters covered in an hour)
      */
     distance(t2: number): number;
 }
@@ -23,6 +27,10 @@ export interface TimeEstimatable {
      *
      * @param d2 - target distance
      * @returns estimated time
+     *
+     * @example
+     * const model = new models.aerobic.Riegel(5000, 1200);
+     * model.time(10000); // ≈ 2501.9 (seconds)
      */
     time(d2: number): number;
 }
@@ -64,6 +72,11 @@ abstract class PerformanceModel {
  * @remarks
  * Any time and distance units, used consistently. Intended for efforts of about 3.5 to 230 minutes.
  * @see Riegel (1981), "Athletic records and human endurance", American Scientist 69:285-290.
+ *
+ * @example
+ * // 10 km (meters) in 40 minutes (seconds)
+ * const riegel = new models.aerobic.Riegel(10000, 2400);
+ * riegel.time(21097.5); // ≈ 5295.4 (seconds for a half marathon)
  */
 export class Riegel extends PerformanceModel implements DistanceEstimatable, TimeEstimatable {
   /*
@@ -114,6 +127,10 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
    * @param {number} d1 - Initial distance
    * @param {number} t1 - Initial time
    * @param {number} [factor=1.06] - Fatigue factor
+   *
+   * @example
+   * // reference distance, reference time, optional fatigue factor
+   * const riegel = new models.aerobic.Riegel(5000, 1200, models.aerobic.Riegel.RUNNINGWOMEN);
    */
   constructor(d1: number, t1: number, factor=1.06) {
     super(d1, t1);
@@ -157,6 +174,11 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
  * @remarks
  * Distances in miles, times in seconds. Intended for 400 m to 50 miles.
  * @see {@link http://www.cs.uml.edu/~phoffman/cammod.html | Cameron model}
+ *
+ * @example
+ * // 5 miles in 1800 seconds
+ * const cameron = new models.aerobic.Cameron(5, 1800);
+ * cameron.time(13.1); // ≈ 4988 (seconds for 13.1 miles)
  */
 export class Cameron extends PerformanceModel implements TimeEstimatable {
 
@@ -187,6 +209,11 @@ export class Cameron extends PerformanceModel implements TimeEstimatable {
  * @remarks
  * Developed for recreational runners at the marathon distance. Distances in meters, times in seconds, weekly mileage in miles.
  * @see Vickers and Vertosick (2016), "An empirical study of race times in recreational endurance runners", BMC Sports Sci Med Rehabil 8(1). {@link https://pubmed.ncbi.nlm.nih.gov/27570626/ | PMID 27570626}
+ *
+ * @example
+ * // 10 km in 40 minutes
+ * const vv = new models.aerobic.VV(10000, 2400);
+ * vv.time(40); // ≈ 11896.6 (marathon seconds at 40 miles per week)
  */
 export class VV implements TimeEstimatable {
   /** Time of the reference race in seconds. */
@@ -197,6 +224,10 @@ export class VV implements TimeEstimatable {
   /**
    * @param {number} d1 - Initial distance
    * @param {number} t1 - Initial time
+   *
+   * @example
+   * // reference distance in meters, reference time in seconds
+   * const vv = new models.aerobic.VV(5000, 1200);
    */
   constructor(d1: number, t1: number) {
     this.d1 = check.positive(d1, 'd1 (m)');
@@ -209,6 +240,15 @@ export class VV implements TimeEstimatable {
    * fatigue factor of 1.07.
    * @param distance - target distance in meters
    * @returns velocity in meters/second
+   *
+   * @example
+   * // protected: available to subclasses
+   * class PacedVV extends models.aerobic.VV {
+   *   velocityAt(meters: number) {
+   *     return this.riegel_velocity(meters);
+   *   }
+   * }
+   * new PacedVV(10000, 2400).velocityAt(21097.5); // ≈ 3.95 (m/s)
    */
   protected riegel_velocity(distance: number): number {
     return distance/(this.t1 * Math.pow(distance/this.d1,1.07) );

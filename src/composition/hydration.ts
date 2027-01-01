@@ -9,6 +9,9 @@ import * as check from '../validation.js';
  *
  * @param weight - weight in kg
  * @returns water in litres per day
+ *
+ * @example
+ * composition.hydration.dailyWaterNeed(70); // ≈ 2.31 (for 70 kg)
  */
 export function dailyWaterNeed(weight: number): number {
   check.positive(weight, 'weight (kg)');

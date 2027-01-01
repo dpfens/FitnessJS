@@ -23,6 +23,9 @@ export class UnitConverter {
   /**
    * @param value - quantity to convert
    * @param unit - unit the quantity is expressed in
+   *
+   * @example
+   * const distance = new conversion.UnitConverter(5, 'km');
    */
   constructor(value: number, unit: string) {
     this.value = value;
@@ -34,6 +37,9 @@ export class UnitConverter {
    *
    * @param targetUnit - registered unit name
    * @returns this converter, for chaining
+   *
+   * @example
+   * new conversion.UnitConverter(5, 'km').to('m').val(); // 5000
    */
   to(targetUnit: string): this {
     this.targetUnit = targetUnit;
@@ -45,6 +51,9 @@ export class UnitConverter {
    *
    * @returns the value in the target unit
    * @throws {Error} if a unit is unknown or the two units have different bases
+   *
+   * @example
+   * new conversion.UnitConverter(2500, 'g').to('kg').val(); // ≈ 2.5
    */
   val(): number {
     const target = UnitConverter.unitTable[this.targetUnit];
@@ -71,6 +80,11 @@ export class UnitConverter {
    * @param multiplier - number of base units in one of this unit
    * @param overwrite - whether to replace an existing registration
    * @throws {Error} if the unit exists and `overwrite` is false
+   *
+   * @example
+   * // one "lap" is 400 m
+   * conversion.UnitConverter.addUnit('m', 'lap', 400);
+   * new conversion.UnitConverter(12.5, 'lap').to('km').val(); // 5
    */
   static addUnit(base: string, prefixed: string, multiplier: number, overwrite = false): void {
     if (!overwrite && UnitConverter.unitTable[prefixed]) {
@@ -85,6 +99,10 @@ export class UnitConverter {
    * @param existing - unit already registered
    * @param alias - new name for it
    * @throws {Error} if `existing` is unknown or `alias` is taken
+   *
+   * @example
+   * conversion.UnitConverter.addAlias('km', 'klick');
+   * new conversion.UnitConverter(10, 'klick').to('m').val(); // 10000
    */
   static addAlias(existing: string, alias: string): void {
     const entry = UnitConverter.unitTable[existing];

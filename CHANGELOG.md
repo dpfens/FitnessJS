@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Breaking changes
+
+- `willoughbyWeight` returns kilograms instead of pounds, and
+  `willoughbyWaist` returns meters instead of inches.
+
 ## 4.0.0 (unreleased)
 
 ### Breaking changes

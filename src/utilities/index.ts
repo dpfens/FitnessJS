@@ -14,6 +14,11 @@ export type UnitTime = 'years' | 'days' | 'hours' | 'minutes' | 'seconds' | 'mil
  * @param b - second date
  * @param unit - unit of the result
  * @returns the difference in `unit`, possibly fractional
+ *
+ * @example
+ * const start = new Date('2026-01-01T00:00:00Z');
+ * const end = new Date('2026-03-01T12:00:00Z');
+ * utilities.dateDelta(start, end, 'days'); // ≈ 59.5
  */
 export function dateDelta(a: Date, b: Date, unit: UnitTime) {
   check.finite(a.getTime(), 'date a');

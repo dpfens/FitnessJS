@@ -14,6 +14,9 @@ import * as check from '../../validation.js';
  * @returns velocity in meters/minute
  *
  * @see Daniels and Gilbert (1979), Oxygen Power: Performance Tables for Distance Runners.
+ *
+ * @example
+ * sport.running.jackDaniels.velocity(45); // ≈ 239.3 (m/min at 45 mL/kg/min)
  */
 export function velocity(vO2: number): number {
   check.positive(vO2, 'vO2');
@@ -27,6 +30,9 @@ export function velocity(vO2: number): number {
  * @returns VO2 in mL/kg/min
  *
  * @see Daniels and Gilbert (1979), Oxygen Power: Performance Tables for Distance Runners.
+ *
+ * @example
+ * sport.running.jackDaniels.vO2(250); // ≈ 47.46 (mL/kg/min at 250 m/min)
  */
 export function vO2(velocity: number): number {
   check.nonNegative(velocity, 'velocity (m/min)');
@@ -38,6 +44,9 @@ export function vO2(velocity: number): number {
  *
  * @param vO2Cost - in mL/kg/min
  * @returns velocity in meters/minute
+ *
+ * @example
+ * sport.running.jackDaniels.velocityAtVO2(45); // ≈ 239.4 (m/min)
  */
 export function velocityAtVO2(vO2Cost: number): number {
   check.positive(vO2Cost, 'vO2Cost');
@@ -53,6 +62,9 @@ export function velocityAtVO2(vO2Cost: number): number {
  * @returns fraction of VO2max as a decimal
  *
  * @see Daniels and Gilbert (1979), Oxygen Power: Performance Tables for Distance Runners.
+ *
+ * @example
+ * sport.running.jackDaniels.vO2Percentage(20); // ≈ 0.953 (fraction of VO2max sustainable for 20 minutes)
  */
 export function vO2Percentage(time: number): number {
   check.positive(time, 'time (min)');
@@ -73,6 +85,9 @@ function paceRange(vO2Max: number, low: number, high: number): number[] {
  * @returns [slowest, fastest] pace in decimal minutes per km
  *
  * @see Daniels, Daniels' Running Formula.
+ *
+ * @example
+ * sport.running.jackDaniels.easy(50); // ≈ [5.86, 4.89] (training paces for a VDOT of 50)
  */
 export function easy(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.59, 0.74);
@@ -85,6 +100,9 @@ export function easy(vO2Max: number): number[] {
  * @returns [slowest, fastest] pace in decimal minutes per km
  *
  * @see Daniels, Daniels' Running Formula.
+ *
+ * @example
+ * sport.running.jackDaniels.marathon(50); // ≈ [4.84, 4.42] (training paces for a VDOT of 50)
  */
 export function marathon(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.75, 0.84);
@@ -97,6 +115,9 @@ export function marathon(vO2Max: number): number[] {
  * @returns [slowest, fastest] pace in decimal minutes per km
  *
  * @see Daniels, Daniels' Running Formula.
+ *
+ * @example
+ * sport.running.jackDaniels.threshold(50); // ≈ [4.46, 4.25] (training paces for a VDOT of 50)
  */
 export function threshold(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.83, 0.88);
@@ -109,6 +130,9 @@ export function threshold(vO2Max: number): number[] {
  * @returns [slowest, fastest] pace in decimal minutes per km
  *
  * @see Daniels, Daniels' Running Formula.
+ *
+ * @example
+ * sport.running.jackDaniels.interval(50); // ≈ [4, 3.83] (training paces for a VDOT of 50)
  */
 export function interval(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.95, 1);

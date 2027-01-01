@@ -23,7 +23,15 @@ export interface BodyDensityFatParams {
  * @group From body density
  */
 export interface BodyDensityFatEstimator {
-  /** @returns body fat percentage as a decimal */
+  /**
+   * Converts body density to body fat percentage.
+   *
+   * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.fat.SiriFatEstimator();
+   * estimator.estimate({ bd: 1.07 }); // ≈ 0.1262 (body fat as a decimal)
+   */
   estimate(params: BodyDensityFatParams): number;
 }
 
@@ -35,6 +43,10 @@ export interface BodyDensityFatEstimator {
  * @see Brožek et al. (1963), Ann N Y Acad Sci 110:113-140. {@link https://doi.org/10.1111/j.1749-6632.1963.tb17079.x | doi:10.1111/j.1749-6632.1963.tb17079.x}
  *
  * @group From body density
+ *
+ * @example
+ * const estimator = new composition.fat.BrozekFatEstimator();
+ * estimator.estimate({ bd: 1.055 }); // ≈ 0.1898 (body fat as a decimal)
  */
 export class BrozekFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -42,6 +54,10 @@ export class BrozekFatEstimator implements BodyDensityFatEstimator {
    *
    * @param params - body density in g/cc
    * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.fat.BrozekFatEstimator();
+   * estimator.estimate({ bd: 1.055 }); // ≈ 0.1898 (body fat as a decimal)
    */
   estimate({ bd }: BodyDensityFatParams): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
@@ -57,6 +73,10 @@ export class BrozekFatEstimator implements BodyDensityFatEstimator {
  * @see Ortiz et al. (1992), Am J Clin Nutr 55:8-13.
  *
  * @group From body density
+ *
+ * @example
+ * const estimator = new composition.fat.OrtizFatEstimator();
+ * estimator.estimate({ bd: 1.055 }); // ≈ 0.2111 (body fat as a decimal)
  */
 export class OrtizFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -64,6 +84,10 @@ export class OrtizFatEstimator implements BodyDensityFatEstimator {
    *
    * @param params - body density in g/cc
    * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.fat.OrtizFatEstimator();
+   * estimator.estimate({ bd: 1.055 }); // ≈ 0.2111 (body fat as a decimal)
    */
   estimate({ bd }: BodyDensityFatParams): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
@@ -79,6 +103,10 @@ export class OrtizFatEstimator implements BodyDensityFatEstimator {
  * @see Schutte et al. (1984), J Appl Physiol 56(6).
  *
  * @group From body density
+ *
+ * @example
+ * const estimator = new composition.fat.SchutteFatEstimator();
+ * estimator.estimate({ bd: 1.055 }); // ≈ 0.218 (body fat as a decimal)
  */
 export class SchutteFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -86,6 +114,10 @@ export class SchutteFatEstimator implements BodyDensityFatEstimator {
    *
    * @param params - body density in g/cc
    * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.fat.SchutteFatEstimator();
+   * estimator.estimate({ bd: 1.055 }); // ≈ 0.218 (body fat as a decimal)
    */
   estimate({ bd }: BodyDensityFatParams): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
@@ -101,6 +133,10 @@ export class SchutteFatEstimator implements BodyDensityFatEstimator {
  * @see Siri (1961), in Techniques for Measuring Body Composition, pp. 224-244.
  *
  * @group From body density
+ *
+ * @example
+ * const estimator = new composition.fat.SiriFatEstimator();
+ * estimator.estimate({ bd: 1.055 }); // ≈ 0.1919 (body fat as a decimal)
  */
 export class SiriFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -108,6 +144,10 @@ export class SiriFatEstimator implements BodyDensityFatEstimator {
    *
    * @param params - body density in g/cc
    * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.fat.SiriFatEstimator();
+   * estimator.estimate({ bd: 1.055 }); // ≈ 0.1919 (body fat as a decimal)
    */
   estimate({ bd }: BodyDensityFatParams): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
@@ -123,6 +163,10 @@ export class SiriFatEstimator implements BodyDensityFatEstimator {
  * @see Wagner and Heyward (2001), J Appl Physiol 90:649-656.
  *
  * @group From body density
+ *
+ * @example
+ * const estimator = new composition.fat.WagnerFatEstimator();
+ * estimator.estimate({ bd: 1.055 }); // ≈ 0.2166 (body fat as a decimal)
  */
 export class WagnerFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -130,6 +174,10 @@ export class WagnerFatEstimator implements BodyDensityFatEstimator {
    *
    * @param params - body density in g/cc
    * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.fat.WagnerFatEstimator();
+   * estimator.estimate({ bd: 1.055 }); // ≈ 0.2166 (body fat as a decimal)
    */
   estimate({ bd }: BodyDensityFatParams): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
@@ -160,7 +208,15 @@ export interface BmiFatParams {
  * @group From BMI
  */
 export interface BmiFatEstimator {
-  /** @returns body fat percentage as a decimal */
+  /**
+   * Estimates body fat percentage from BMI, age and sex.
+   *
+   * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.fat.AdultBmiFatEstimator();
+   * estimator.estimate({ gender: Gender.Female, age: 30, weight: 62, height: 1.68 }); // ≈ 0.2786
+   */
   estimate(params: BmiFatParams): number;
 }
 
@@ -170,6 +226,10 @@ export interface BmiFatEstimator {
  * @see Deurenberg, Weststrate and Seidell (1991), Br J Nutr 65(2):105-114. {@link https://doi.org/10.1079/BJN19910073 | doi:10.1079/BJN19910073}
  *
  * @group From BMI
+ *
+ * @example
+ * const estimator = new composition.fat.ChildBmiFatEstimator();
+ * estimator.estimate({ gender: Gender.Female, age: 11, weight: 38, height: 1.45 }); // ≈ 0.2099
  */
 export class ChildBmiFatEstimator implements BmiFatEstimator {
   /**
@@ -177,6 +237,10 @@ export class ChildBmiFatEstimator implements BmiFatEstimator {
    *
    * @param params - gender, age in years, weight in kg, height in meters
    * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.fat.ChildBmiFatEstimator();
+   * estimator.estimate({ gender: Gender.Female, age: 11, weight: 38, height: 1.45 }); // ≈ 0.2099
    */
   estimate({ gender, age, weight, height }: BmiFatParams): number {
     check.gender(gender);
@@ -197,6 +261,10 @@ export class ChildBmiFatEstimator implements BmiFatEstimator {
  * @see Deurenberg, Weststrate and Seidell (1991), Br J Nutr 65(2):105-114. {@link https://doi.org/10.1079/BJN19910073 | doi:10.1079/BJN19910073}
  *
  * @group From BMI
+ *
+ * @example
+ * const estimator = new composition.fat.AdultBmiFatEstimator();
+ * estimator.estimate({ gender: Gender.Male, age: 35, weight: 80, height: 1.8 }); // ≈ 0.2148
  */
 export class AdultBmiFatEstimator implements BmiFatEstimator {
   /**
@@ -204,6 +272,10 @@ export class AdultBmiFatEstimator implements BmiFatEstimator {
    *
    * @param params - gender, age in years, weight in kg, height in meters
    * @returns body fat percentage as a decimal
+   *
+   * @example
+   * const estimator = new composition.fat.AdultBmiFatEstimator();
+   * estimator.estimate({ gender: Gender.Male, age: 35, weight: 80, height: 1.8 }); // ≈ 0.2148
    */
   estimate({ gender, age, weight, height }: BmiFatParams): number {
     check.gender(gender);
@@ -227,6 +299,10 @@ export class AdultBmiFatEstimator implements BmiFatEstimator {
  * @returns body fat percentage as a decimal
  *
  * @group From waist circumference
+ *
+ * @example
+ * // gender, weight in kg, waist circumference in meters
+ * composition.fat.waistFat(Gender.Male, 80, 0.85); // ≈ 0.1479
  */
 export function waistFat(
   gender: Gender,

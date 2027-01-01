@@ -29,6 +29,10 @@ export interface TerrainEnergyExpenditureEstimator {
    * estimates energy expenditure in watts.
    * @param params Parameters required for the calculation
    * @returns Energy expenditure in watts
+   *
+   * @example
+   * const estimator = new cardiovascular.energy.terrain.PandolfStrategy();
+   * estimator.estimate({ weight: 70, speed: 1.3, load: 20, terrain: 1.2, slope: 0.05 }); // ≈ 639.2
    */
   estimate(params: TerrainEnergyExpenditureParams): number;
 }
@@ -42,9 +46,16 @@ export interface TerrainEnergyExpenditureEstimator {
  * @remarks
  * Weight and load in kg, speed in m/s, slope as a decimal; result in watts.
  * @see Pandolf, Givoni and Goldman (1977), J Appl Physiol 43:577-581.
+ *
+ * @example
+ * const strategy = new cardiovascular.energy.terrain.PandolfStrategy();
+ * // kg, m/s, kg, terrain coefficient, slope as a decimal
+ * strategy.estimate({ weight: 70, speed: 1.3, load: 20, terrain: 1.2, slope: 0.05 }); // ≈ 639.2
  */
 export class PandolfStrategy implements TerrainEnergyExpenditureEstimator {
   /**
+   * Estimates the energy cost of walking with a load using the Pandolf equation.
+   *
    * @param params Parameters required for the calculation
    * @returns Energy expenditure in watts
    *
@@ -88,9 +99,16 @@ export class PandolfStrategy implements TerrainEnergyExpenditureEstimator {
  * @remarks
  * Weight and load in kg, speed in m/s, slope as a decimal; result in watts. Differs from Pandolf only on downhill slopes.
  * @see Looney et al. (2018), Mil Med 183(9-10).
+ *
+ * @example
+ * const strategy = new cardiovascular.energy.terrain.SanteeStrategy();
+ * // kg, m/s, kg, terrain coefficient, slope as a decimal
+ * strategy.estimate({ weight: 70, speed: 1.3, load: 20, terrain: 1.2, slope: -0.05 }); // ≈ 299.2
  */
 export class SanteeStrategy implements TerrainEnergyExpenditureEstimator {
   /**
+   * Estimates the energy cost of walking with a load, applying the Santee correction for downhill slopes.
+   *
    * @param params Parameters required for the calculation
    * @returns Energy expenditure in watts
    *
@@ -130,6 +148,10 @@ export class SanteeStrategy implements TerrainEnergyExpenditureEstimator {
  * pluggable {@link TerrainEnergyExpenditureEstimator}.
  *
  * @class Terrain
+ *
+ * @example
+ * const hike = new cardiovascular.energy.terrain.Terrain(new cardiovascular.energy.terrain.PandolfStrategy());
+ * hike.estimate({ weight: 70, speed: 1.3, load: 20, terrain: 1.2, slope: 0.05 }); // ≈ 639.2
  */
 export class Terrain {
   private strategy: TerrainEnergyExpenditureEstimator;
@@ -137,6 +159,9 @@ export class Terrain {
   /**
    * @param strategy The energy expenditure calculation strategy to use
    * (e.g., {@link PandolfStrategy} or {@link SanteeStrategy})
+   *
+   * @example
+   * const hike = new cardiovascular.energy.terrain.Terrain(new cardiovascular.energy.terrain.PandolfStrategy());
    */
   constructor(strategy: TerrainEnergyExpenditureEstimator) {
     this.strategy = strategy;
@@ -145,6 +170,12 @@ export class Terrain {
   /**
    * Swaps the calculation strategy at runtime.
    * @param strategy The new strategy to use
+   *
+   * @example
+   * const hike = new cardiovascular.energy.terrain.Terrain(new cardiovascular.energy.terrain.PandolfStrategy());
+   * // Santee's correction is the one to use downhill
+   * hike.setStrategy(new cardiovascular.energy.terrain.SanteeStrategy());
+   * hike.estimate({ weight: 70, speed: 1.3, load: 20, terrain: 1.2, slope: -0.05 }); // ≈ 299.2
    */
   setStrategy(strategy: TerrainEnergyExpenditureEstimator): void {
     this.strategy = strategy;

@@ -55,6 +55,9 @@ export class TemperatureConverter {
   /**
    * @param value - temperature to convert
    * @param unit - scale the temperature is expressed in
+   *
+   * @example
+   * const temperature = new conversion.TemperatureConverter(98.6, 'F');
    */
   constructor(value: number, unit: TemperatureUnit) {
     this.value = value;
@@ -66,6 +69,10 @@ export class TemperatureConverter {
    *
    * @param targetUnit - target scale
    * @returns this converter, for chaining
+   *
+   * @example
+   * const temperature = new conversion.TemperatureConverter(98.6, 'F');
+   * temperature.to('C').val(); // 37
    */
   to(targetUnit: TemperatureUnit): this {
     this.targetUnit = targetUnit;
@@ -77,6 +84,9 @@ export class TemperatureConverter {
    *
    * @returns the temperature on the target scale
    * @throws {Error} if a scale is unknown
+   *
+   * @example
+   * new conversion.TemperatureConverter(25, 'C').to('K').val(); // ≈ 298.1
    */
   val(): number {
     check.finite(this.value, 'temperature');

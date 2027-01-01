@@ -12,7 +12,11 @@ import { Gender } from "../enums.js";
    * across different weight classes and genders.
  *
  * @group Strength scoring
-   */
+ *
+ * @example
+ * const athlete = new strength.Compare(Gender.Male, 80);
+ * athlete.oCarroll(150); // ≈ 42.17
+ */
 export class Compare {
   private gender: Gender;
   private weight: number;
@@ -196,6 +200,10 @@ export class Compare {
  * during vertical jumps using different formulas from exercise science literature.
  *
  * @group Jump power
+ *
+ * @example
+ * const jump = new strength.Jump(70, 1.75); // kg, meters
+ * jump.sayer(0.5); // 4151 (from a 0.5 m jump)
  */
 export class Jump {
   /** Body weight in kg. */
@@ -207,6 +215,10 @@ export class Jump {
    * Creates a new Jump instance.
    * @param weight - The weight of the individual in kilograms.
    * @param height - The height of the individual in meters.
+   *
+   * @example
+   * // weight in kg, height in meters
+   * const jump = new strength.Jump(70, 1.75);
    */
     constructor(weight: number, height: number) {
         this.weight = check.positive(weight, 'body weight (kg)');
@@ -424,6 +436,11 @@ export interface WeightEstimator {
  * @group 1RM formulas
  */
 export interface OneRMEstimatorClass<T extends OneRMEstimator = OneRMEstimator> {
+  /**
+   * @example
+   * const Formula = strength.getEstimator('Epley');
+   * new Formula().estimate1RM(100, 8); // ≈ 126.4
+   */
   new (): T;
   /** Display name; doubles as the registry key / `FormulaName` literal. */
   readonly formulaName: string;
@@ -437,6 +454,10 @@ export interface OneRMEstimatorClass<T extends OneRMEstimator = OneRMEstimator> 
    * @param reps - Number of repetitions performed.
    * @param weight - Weight lifted, in kilograms.
    * @returns `true` if this formula is valid to use for the given inputs.
+   *
+   * @example
+   * // static side of a formula class
+   * strength.Brzycki.isValid(Gender.Male, 30, 8, 100); // true
    */
   isValid(gender: Gender, age: number, reps: number, weight: number): boolean;
 }
@@ -476,19 +497,38 @@ export class Abadie implements OneRMEstimator, WeightEstimator {
   /** Who and what the formula is suited to. */
   static readonly description = "Young adult females (18–24) performing 5–10 repetitions.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.Abadie.isValid(Gender.Female, 21, 8, 60); // true
+   * strength.Abadie.isValid(Gender.Female, 21, 15, 40); // false
+   */
   static isValid(gender: Gender, age: number, reps: number, _weight: number): boolean {
     return gender === Gender.Female && reps >= 5 && reps <= 10 && age > 17 && age < 25;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.Abadie();
+   * formula.estimate1RM(100, 8); // ≈ 112.2 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, _reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(_reps, 1, 100, 'reps');
     return 7.24 + 1.05 * weight;
   }
 
-  /** @inheritDoc WeightEstimator.estimateWeight */
+  /**
+   * @inheritDoc WeightEstimator.estimateWeight
+   *
+   * @example
+   * const formula = new strength.Abadie();
+   * formula.estimateWeight(120, 8); // ≈ 107.4 (kg to lift for 8 reps with a 120 kg 1RM)
+   */
   estimateWeight(oneRM: number, _reps: number): number {
     check.nonNegative(oneRM, 'oneRM (kg)');
     check.inRange(_reps, 1, 100, 'reps');
@@ -516,19 +556,37 @@ export class Baechle implements OneRMEstimator, WeightEstimator {
   /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.Baechle.isValid(Gender.Male, 21, 8, 60); // true
+   */
   static isValid(_gender: Gender, _age: number, _reps: number, _weight: number): boolean {
     return true;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.Baechle();
+   * formula.estimate1RM(100, 8); // ≈ 126.4 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(reps, 1, 100, 'reps');
     return weight * (1 + 0.033 * reps);
   }
 
-  /** @inheritDoc WeightEstimator.estimateWeight */
+  /**
+   * @inheritDoc WeightEstimator.estimateWeight
+   *
+   * @example
+   * const formula = new strength.Baechle();
+   * formula.estimateWeight(120, 8); // ≈ 94.94 (kg to lift for 8 reps with a 120 kg 1RM)
+   */
   estimateWeight(oneRM: number, reps: number): number {
     check.nonNegative(oneRM, 'oneRM (kg)');
     check.inRange(reps, 1, 100, 'reps');
@@ -558,12 +616,24 @@ export class Brzycki implements OneRMEstimator {
   static readonly description =
     "General purpose — no specific limitations. Supports two-set estimation.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.Brzycki.isValid(Gender.Male, 21, 8, 60); // true
+   */
   static isValid(_gender: Gender, _age: number, reps: number, _weight: number): boolean {
     return reps >= 1 && reps <= 36;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.Brzycki();
+   * formula.estimate1RM(100, 8); // ≈ 124.2 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(reps, 1, 36, 'reps');
@@ -615,12 +685,24 @@ export class Epley implements OneRMEstimator {
   /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.Epley.isValid(Gender.Male, 21, 8, 60); // true
+   */
   static isValid(_gender: Gender, _age: number, _reps: number, _weight: number): boolean {
     return true;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.Epley();
+   * formula.estimate1RM(100, 8); // ≈ 126.4 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(reps, 1, 100, 'reps');
@@ -648,19 +730,37 @@ export class Landers implements OneRMEstimator, WeightEstimator {
   /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.Landers.isValid(Gender.Male, 21, 8, 60); // true
+   */
   static isValid(_gender: Gender, _age: number, reps: number, _weight: number): boolean {
     return reps >= 1 && reps <= 37;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.Landers();
+   * formula.estimate1RM(100, 8); // ≈ 125.1 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(reps, 1, 37, 'reps');
     return weight / (1.013 - 0.0267123 * reps);
   }
 
-  /** @inheritDoc WeightEstimator.estimateWeight */
+  /**
+   * @inheritDoc WeightEstimator.estimateWeight
+   *
+   * @example
+   * const formula = new strength.Landers();
+   * formula.estimateWeight(120, 8); // ≈ 95.92 (kg to lift for 8 reps with a 120 kg 1RM)
+   */
   estimateWeight(oneRM: number, reps: number): number {
     check.nonNegative(oneRM, 'oneRM (kg)');
     check.inRange(reps, 1, 37, 'reps');
@@ -703,19 +803,38 @@ export class Lombardi implements OneRMEstimator, WeightEstimator {
   /** Who and what the formula is suited to. */
   static readonly description = "Repetitions must be under 11.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.Lombardi.isValid(Gender.Male, 21, 8, 60); // true
+   * strength.Lombardi.isValid(Gender.Male, 21, 15, 60); // false
+   */
   static isValid(_gender: Gender, _age: number, reps: number, _weight: number): boolean {
     return reps < 11;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.Lombardi();
+   * formula.estimate1RM(100, 8); // ≈ 123.1 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(reps, 1, 100, 'reps');
     return weight * Math.pow(reps, 0.1);
   }
 
-  /** @inheritDoc WeightEstimator.estimateWeight */
+  /**
+   * @inheritDoc WeightEstimator.estimateWeight
+   *
+   * @example
+   * const formula = new strength.Lombardi();
+   * formula.estimateWeight(120, 8); // ≈ 97.47 (kg to lift for 8 reps with a 120 kg 1RM)
+   */
   estimateWeight(oneRM: number, reps: number): number {
     check.nonNegative(oneRM, 'oneRM (kg)');
     check.inRange(reps, 1, 100, 'reps');
@@ -745,12 +864,25 @@ export class Mayhew implements OneRMEstimator {
   /** Who and what the formula is suited to. */
   static readonly description = "Young adults (18–24) performing under 15 repetitions.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.Mayhew.isValid(Gender.Male, 21, 8, 60); // true
+   * strength.Mayhew.isValid(Gender.Male, 40, 8, 60); // false
+   */
   static isValid(_gender: Gender, age: number, reps: number, _weight: number): boolean {
     return reps < 15 && age > 17 && age < 25;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.Mayhew();
+   * formula.estimate1RM(100, 8); // ≈ 126.3 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(reps, 1, 100, 'reps');
@@ -762,6 +894,9 @@ export class Mayhew implements OneRMEstimator {
    *
    * @param reps - Number of repetitions.
    * @returns The fraction of 1RM (e.g. `0.85` for 85%) expected at that rep count.
+   *
+   * @example
+   * new strength.Mayhew().percent(8); // ≈ 0.7919 (fraction of 1RM)
    */
   percent(reps: number): number {
     check.inRange(reps, 1, 100, 'reps');
@@ -773,6 +908,9 @@ export class Mayhew implements OneRMEstimator {
    *
    * @param reps - Number of repetitions performed.
    * @returns The estimated 1-rep max, in kilograms, for a football-specific bench press population.
+   *
+   * @example
+   * new strength.Mayhew().football(10); // ≈ 135 (estimated 1RM in kg)
    */
   football(reps: number): number {
     check.inRange(reps, 1, 100, 'reps');
@@ -801,19 +939,37 @@ export class McGlothin implements OneRMEstimator, WeightEstimator {
   /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.McGlothin.isValid(Gender.Male, 21, 8, 60); // true
+   */
   static isValid(_gender: Gender, _age: number, reps: number, _weight: number): boolean {
     return reps >= 1 && reps <= 37;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.McGlothin();
+   * formula.estimate1RM(100, 8); // ≈ 125.1 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(reps, 1, 37, 'reps');
     return (100 * weight) / (101.3 - 2.67123 * reps);
   }
 
-  /** @inheritDoc WeightEstimator.estimateWeight */
+  /**
+   * @inheritDoc WeightEstimator.estimateWeight
+   *
+   * @example
+   * const formula = new strength.McGlothin();
+   * formula.estimateWeight(120, 8); // ≈ 95.92 (kg to lift for 8 reps with a 120 kg 1RM)
+   */
   estimateWeight(oneRM: number, reps: number): number {
     check.nonNegative(oneRM, 'oneRM (kg)');
     check.inRange(reps, 1, 37, 'reps');
@@ -841,19 +997,37 @@ export class OConnor implements OneRMEstimator, WeightEstimator {
   /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.OConnor.isValid(Gender.Male, 21, 8, 60); // true
+   */
   static isValid(_gender: Gender, _age: number, _reps: number, _weight: number): boolean {
     return true;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.OConnor();
+   * formula.estimate1RM(100, 8); // 120 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(reps, 1, 100, 'reps');
     return weight * (1 + 0.025 * reps);
   }
 
-  /** @inheritDoc WeightEstimator.estimateWeight */
+  /**
+   * @inheritDoc WeightEstimator.estimateWeight
+   *
+   * @example
+   * const formula = new strength.OConnor();
+   * formula.estimateWeight(120, 8); // 100 (kg to lift for 8 reps with a 120 kg 1RM)
+   */
   estimateWeight(oneRM: number, reps: number): number {
     check.nonNegative(oneRM, 'oneRM (kg)');
     check.inRange(reps, 1, 100, 'reps');
@@ -881,12 +1055,24 @@ export class ReynoldsCP implements OneRMEstimator {
   /** Who and what the formula is suited to. */
   static readonly description = "Chest press exercises specifically.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.ReynoldsCP.isValid(Gender.Male, 21, 8, 60); // true
+   */
   static isValid(_gender: Gender, _age: number, _reps: number, _weight: number): boolean {
     return true;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.ReynoldsCP();
+   * formula.estimate1RM(100, 8); // ≈ 113.8 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, _reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(_reps, 1, 100, 'reps');
@@ -914,12 +1100,24 @@ export class ReynoldsLP implements OneRMEstimator {
   /** Who and what the formula is suited to. */
   static readonly description = "Leg press exercises specifically.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.ReynoldsLP.isValid(Gender.Male, 21, 8, 60); // true
+   */
   static isValid(_gender: Gender, _age: number, _reps: number, _weight: number): boolean {
     return true;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.ReynoldsLP();
+   * formula.estimate1RM(100, 8); // ≈ 124 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, _reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(_reps, 1, 100, 'reps');
@@ -947,19 +1145,37 @@ export class Wathan implements OneRMEstimator, WeightEstimator {
   /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
-  /** @inheritDoc OneRMEstimatorClass.isValid */
+  /**
+   * @inheritDoc OneRMEstimatorClass.isValid
+   *
+   * @example
+   * // gender, age, reps, weight in kg
+   * strength.Wathan.isValid(Gender.Male, 21, 8, 60); // true
+   */
   static isValid(_gender: Gender, _age: number, _reps: number, _weight: number): boolean {
     return true;
   }
 
-  /** @inheritDoc OneRMEstimator.estimate1RM */
+  /**
+   * @inheritDoc OneRMEstimator.estimate1RM
+   *
+   * @example
+   * const formula = new strength.Wathan();
+   * formula.estimate1RM(100, 8); // ≈ 127.7 (kg, from 8 reps at 100 kg)
+   */
   estimate1RM(weight: number, reps: number): number {
     check.nonNegative(weight, 'weight (kg)');
     check.inRange(reps, 1, 100, 'reps');
     return (100 * weight) / (48.8 + 53.8 * Math.exp(-0.075 * reps));
   }
 
-  /** @inheritDoc WeightEstimator.estimateWeight */
+  /**
+   * @inheritDoc WeightEstimator.estimateWeight
+   *
+   * @example
+   * const formula = new strength.Wathan();
+   * formula.estimateWeight(120, 8); // ≈ 93.99 (kg to lift for 8 reps with a 120 kg 1RM)
+   */
   estimateWeight(oneRM: number, reps: number): number {
     check.nonNegative(oneRM, 'oneRM (kg)');
     check.inRange(reps, 1, 100, 'reps');
@@ -971,6 +1187,9 @@ export class Wathan implements OneRMEstimator, WeightEstimator {
  * Registry of all known strategies, type-checked as a whole by `checkEstimators`.
  *
  * @group 1RM selection and estimation
+ *
+ * @example
+ * strength.estimators.map((Formula) => Formula.formulaName); // ['Abadie', 'Baechle', 'Brzycki', 'Epley', 'Landers', 'Lombardi', 'Mayhew', 'McGlothin', 'OConnor', 'ReynoldsCP', 'ReynoldsLP', 'Wathan']
  */
 export const estimators = checkEstimators([
   Abadie,
@@ -1080,6 +1299,10 @@ export function estimate1RM(
  * Use this class to perform 1RM calculations based on gender and age.
  *
  * @group 1RM selection and estimation
+ *
+ * @example
+ * const rm = new strength.RM(Gender.Male, 30);
+ * rm.ymcaUpperBody(10); // ≈ 53.4
  */
 export class RM {
   /** Biological sex of the lifter. */
@@ -1091,6 +1314,9 @@ export class RM {
    * Creates a new RM instance.
    * @param gender The gender of the individual.
    * @param age The age of the individual, in years.
+   *
+   * @example
+   * const rm = new strength.RM(Gender.Female, 45);
    */
     constructor(gender: Gender, age: number) {
         this.gender = check.gender(gender);
@@ -1126,6 +1352,11 @@ export class RM {
      * @remarks
      * Women aged 40 to 50 lifting 45% of body mass. Weights in kg; standard error of estimate 1.85 kg.
      * @see Kuramoto and Payne (1995), Res Q Exerc Sport 66(2):168-172.
+   *
+   * @example
+   * const rm = new strength.RM(Gender.Female, 45);
+   * // reps, then weight in kg
+   * rm.femaleMiddleAge(12, 30); // ≈ 26.35 (kg)
    */
     femaleMiddleAge(reps: number, weight: number): number {
         check.nonNegative(reps, 'reps');
@@ -1142,6 +1373,11 @@ export class RM {
      * @remarks
      * Women aged 60 to 70 lifting 45% of body mass. Weights in kg; standard error of estimate 2.04 kg.
      * @see Kuramoto and Payne (1995), Res Q Exerc Sport 66(2):168-172.
+   *
+   * @example
+   * const rm = new strength.RM(Gender.Female, 65);
+   * // reps, then weight in kg
+   * rm.femaleOlder(12, 28); // ≈ 18.51 (kg)
    */
     femaleOlder(reps: number, weight: number): number {
         check.nonNegative(reps, 'reps');

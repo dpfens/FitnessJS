@@ -34,6 +34,10 @@ export interface IdealWeightEstimator {
    *
    * @param params - gender and height in meters
    * @returns ideal weight in kg
+   *
+   * @example
+   * const estimator = new composition.ideal.DevineEstimator();
+   * estimator.estimate({ gender: Gender.Female, height: 1.65 }); // ≈ 56.91 (kg)
    */
   estimate(params: IdealWeightParams): number;
 }
@@ -45,11 +49,21 @@ export interface IdealWeightEstimator {
  * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
  *
  * @group Ideal body weight
+ *
+ * @example
+ * const estimator = new composition.ideal.HamwiEstimator();
+ * estimator.estimate({ gender: Gender.Male, height: 1.8 }); // ≈ 77.34 (kg)
  */
 export class HamwiEstimator implements IdealWeightEstimator {
   /**
+   * Estimates ideal body weight from height and sex with the Hamwi formula.
+   *
    * @param height - height in meters
    * @returns ideal weight in kg
+   *
+   * @example
+   * const estimator = new composition.ideal.HamwiEstimator();
+   * estimator.estimate({ gender: Gender.Male, height: 1.8 }); // ≈ 77.34 (kg)
    */
   estimate({ gender, height }: IdealWeightParams): number {
     check.gender(gender);
@@ -69,11 +83,21 @@ export class HamwiEstimator implements IdealWeightEstimator {
  * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
  *
  * @group Ideal body weight
+ *
+ * @example
+ * const estimator = new composition.ideal.DevineEstimator();
+ * estimator.estimate({ gender: Gender.Male, height: 1.8 }); // ≈ 74.99 (kg)
  */
 export class DevineEstimator implements IdealWeightEstimator {
   /**
+   * Estimates ideal body weight from height and sex with the Devine formula.
+   *
    * @param height - height in meters
    * @returns ideal weight in kg
+   *
+   * @example
+   * const estimator = new composition.ideal.DevineEstimator();
+   * estimator.estimate({ gender: Gender.Male, height: 1.8 }); // ≈ 74.99 (kg)
    */
   estimate({ gender, height }: IdealWeightParams): number {
     check.gender(gender);
@@ -93,11 +117,21 @@ export class DevineEstimator implements IdealWeightEstimator {
  * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
  *
  * @group Ideal body weight
+ *
+ * @example
+ * const estimator = new composition.ideal.RobinsonEstimator();
+ * estimator.estimate({ gender: Gender.Male, height: 1.8 }); // ≈ 72.65 (kg)
  */
 export class RobinsonEstimator implements IdealWeightEstimator {
   /**
+   * Estimates ideal body weight from height and sex with the Robinson formula.
+   *
    * @param height - height in meters
    * @returns ideal weight in kg
+   *
+   * @example
+   * const estimator = new composition.ideal.RobinsonEstimator();
+   * estimator.estimate({ gender: Gender.Male, height: 1.8 }); // ≈ 72.65 (kg)
    */
   estimate({ gender, height }: IdealWeightParams): number {
     check.gender(gender);
@@ -117,11 +151,21 @@ export class RobinsonEstimator implements IdealWeightEstimator {
  * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
  *
  * @group Ideal body weight
+ *
+ * @example
+ * const estimator = new composition.ideal.MillerEstimator();
+ * estimator.estimate({ gender: Gender.Male, height: 1.8 }); // ≈ 71.52 (kg)
  */
 export class MillerEstimator implements IdealWeightEstimator {
   /**
+   * Estimates ideal body weight from height and sex with the Miller formula.
+   *
    * @param height - height in meters
    * @returns ideal weight in kg
+   *
+   * @example
+   * const estimator = new composition.ideal.MillerEstimator();
+   * estimator.estimate({ gender: Gender.Male, height: 1.8 }); // ≈ 71.52 (kg)
    */
   estimate({ gender, height }: IdealWeightParams): number {
     check.gender(gender);
@@ -138,11 +182,21 @@ export class MillerEstimator implements IdealWeightEstimator {
  * H. Lemmens et al. (2005). Gender-independent; `gender` is ignored.
  *
  * @group Ideal body weight
+ *
+ * @example
+ * const estimator = new composition.ideal.LemmensEstimator();
+ * estimator.estimate({ gender: Gender.Male, height: 1.8 }); // ≈ 71.28 (kg)
  */
 export class LemmensEstimator implements IdealWeightEstimator {
   /**
+   * Estimates ideal body weight from height alone with the Lemmens formula.
+   *
    * @param height - height in meters
    * @returns ideal weight in kg
+   *
+   * @example
+   * const estimator = new composition.ideal.LemmensEstimator();
+   * estimator.estimate({ gender: Gender.Male, height: 1.8 }); // ≈ 71.28 (kg)
    */
   estimate({ height }: IdealWeightParams): number {
     check.height(height);
@@ -155,6 +209,10 @@ export class LemmensEstimator implements IdealWeightEstimator {
  * Delegates to a pluggable IdealWeightEstimator.
  *
  * @group Ideal body weight
+ *
+ * @example
+ * const ideal = new composition.ideal.Ideal(new composition.ideal.DevineEstimator(), Gender.Male, 1.8);
+ * ideal.estimate(); // ≈ 74.99 (kg)
  */
 export class Ideal {
   private Estimator: IdealWeightEstimator;
@@ -164,6 +222,9 @@ export class Ideal {
    * @param Estimator - ideal weight formula to apply
    * @param gender - biological sex
    * @param height - height in meters
+   *
+   * @example
+   * const ideal = new composition.ideal.Ideal(new composition.ideal.DevineEstimator(), Gender.Male, 1.8);
    */
   constructor(Estimator: IdealWeightEstimator, gender: Gender, height: number) {
     this.Estimator = Estimator;
@@ -174,13 +235,24 @@ export class Ideal {
    * Replaces the ideal weight formula.
    *
    * @param Estimator - formula to use from now on
+   *
+   * @example
+   * const ideal = new composition.ideal.Ideal(new composition.ideal.DevineEstimator(), Gender.Male, 1.8);
+   * ideal.setEstimator(new composition.ideal.HamwiEstimator());
+   * ideal.estimate(); // ≈ 77.34 (kg)
    */
   setEstimator(Estimator: IdealWeightEstimator): void {
     this.Estimator = Estimator;
   }
 
   /**
+   * Estimates ideal body weight with the current formula.
+   *
    * @returns ideal weight in kg, using the current Estimator
+   *
+   * @example
+   * const ideal = new composition.ideal.Ideal(new composition.ideal.DevineEstimator(), Gender.Male, 1.8);
+   * ideal.estimate(); // ≈ 74.99 (kg)
    */
   estimate(): number {
     return this.Estimator.estimate(this.params);
@@ -192,15 +264,19 @@ export class Ideal {
  * H. Willoughby.
  *
  * @param height - height in meters
- * @returns estimated weight in lb
+ * @returns estimated weight in kg
  *
  * @group Ideal proportions
+ *
+ * @example
+ * composition.ideal.willoughbyWeight(1.8); // ≈ 84.68 (kg, for a height of 1.8 m)
  */
 export function willoughbyWeight(height: number): number {
   check.height(height);
   const heightInches = height * 39.3701;
   const heightCubed = Math.pow(heightInches, 3);
-  return heightCubed / 1906;
+  // The published formula gives pounds.
+  return (heightCubed / 1906) * 0.45359237;
 }
 
 /**
@@ -208,12 +284,15 @@ export function willoughbyWeight(height: number): number {
  * H. Willoughby.
  *
  * @param height - height in meters
- * @returns estimated waist in inches
+ * @returns estimated waist circumference in meters
  *
  * @group Ideal proportions
+ *
+ * @example
+ * composition.ideal.willoughbyWaist(1.8); // ≈ 0.8251 (meters, for a height of 1.8 m)
  */
 export function willoughbyWaist(height: number): number {
   check.height(height);
-  const heightInches = height * 39.3701;
-  return heightInches * 0.4584;
+  // A ratio of height, so it holds in any length unit.
+  return height * 0.4584;
 }

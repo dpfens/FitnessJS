@@ -11,6 +11,10 @@ import * as check from '../../validation.js';
  * @param fahrenheit - air temperature in Fahrenheit, at most 100
  * @returns temperature-adjusted time in seconds
  * @throws {RangeError} if the temperature is above 100F
+ *
+ * @example
+ * // a 20-minute performance run at 85 degrees Fahrenheit
+ * sport.running.adjustment.temperature(1200, 85); // 1245
  */
 export function temperature(seconds: number, fahrenheit: number): number {
   check.positive(seconds, 'seconds');

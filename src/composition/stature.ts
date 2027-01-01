@@ -30,6 +30,10 @@ export interface FemurStatureEstimator {
    *
    * @param params - gender and femur length in meters
    * @returns stature in meters
+   *
+   * @example
+   * const estimator = new composition.stature.AmericanWhiteStatureEstimator();
+   * estimator.estimate({ gender: Gender.Female, femurLength: 0.43 }); // ≈ 1.6031 (height in meters)
    */
   estimate(params: FemurStatureParams): number;
 }
@@ -41,6 +45,10 @@ export interface FemurStatureEstimator {
  * @see Trotter and Gleser (1958), Am J Phys Anthropol 16(1):79-123.
  *
  * @group Stature
+ *
+ * @example
+ * const estimator = new composition.stature.AmericanWhiteStatureEstimator();
+ * estimator.estimate({ gender: Gender.Male, femurLength: 0.47 }); // ≈ 1.7457 (height in meters)
  */
 export class AmericanWhiteStatureEstimator implements FemurStatureEstimator {
   /**
@@ -48,6 +56,10 @@ export class AmericanWhiteStatureEstimator implements FemurStatureEstimator {
    *
    * @param params - gender and femur length in meters
    * @returns stature in meters
+   *
+   * @example
+   * const estimator = new composition.stature.AmericanWhiteStatureEstimator();
+   * estimator.estimate({ gender: Gender.Male, femurLength: 0.47 }); // ≈ 1.7457 (height in meters)
    */
   estimate({ gender, femurLength }: FemurStatureParams): number {
     check.gender(gender);
@@ -66,6 +78,10 @@ export class AmericanWhiteStatureEstimator implements FemurStatureEstimator {
  * @see Trotter and Gleser (1958), Am J Phys Anthropol 16(1):79-123.
  *
  * @group Stature
+ *
+ * @example
+ * const estimator = new composition.stature.AmericanBlackStatureEstimator();
+ * estimator.estimate({ gender: Gender.Male, femurLength: 0.47 }); // ≈ 1.7092 (height in meters)
  */
 export class AmericanBlackStatureEstimator implements FemurStatureEstimator {
   /**
@@ -73,6 +89,10 @@ export class AmericanBlackStatureEstimator implements FemurStatureEstimator {
    *
    * @param params - gender and femur length in meters
    * @returns stature in meters
+   *
+   * @example
+   * const estimator = new composition.stature.AmericanBlackStatureEstimator();
+   * estimator.estimate({ gender: Gender.Male, femurLength: 0.47 }); // ≈ 1.7092 (height in meters)
    */
   estimate({ gender, femurLength }: FemurStatureParams): number {
     check.gender(gender);
@@ -100,6 +120,10 @@ export class AmericanBlackStatureEstimator implements FemurStatureEstimator {
  * @see Raxter, Auerbach and Ruff (2006), Am J Phys Anthropol 130(3):374-384.
  *
  * @group Stature
+ *
+ * @example
+ * // skeletal height in meters, age in years
+ * composition.stature.universalStature(1.62, 45); // ≈ 1.7364 (living height in meters)
  */
 export function universalStature(height: number, age: number): number {
   check.height(height, 'skeletal height (m)');
@@ -115,6 +139,9 @@ export function universalStature(height: number, age: number): number {
  * @returns estimated stride length in meters
  *
  * @group Stride length
+ *
+ * @example
+ * composition.stature.strideLength(Gender.Female, 1.65); // ≈ 0.6815 (meters)
  */
 export function strideLength(gender: Gender, height: number): number {
   check.gender(gender);

@@ -40,6 +40,10 @@ export interface FatFreeMassEstimator<T extends ResistanceParams = ResistancePar
    *
    * @param params - inputs required by the formula
    * @returns fat-free mass in kg
+   *
+   * @example
+   * const estimator = new composition.mass.FfmAdultLeanEstimator();
+   * estimator.estimate({ gender: Gender.Female, age: 30, height: 1.68, weight: 60, resistance: 550 }); // ≈ 46.19 (kg)
    */
   estimate(params: T): number;
 }
@@ -49,6 +53,13 @@ export interface FatFreeMassEstimator<T extends ResistanceParams = ResistancePar
  * @returns Fat Free Mass in kg
  *
  * @see Lohman (1992), Advances in Body Composition Assessment. Human Kinetics.
+ *
+ * @example
+ * const estimator = new composition.mass.FfmChildEstimator();
+ * estimator.estimate({
+ *   gender: Gender.Male, age: 10, height: 1.4, weight: 35,
+ *   resistance: 650, reactance: 65, // ohms
+ * }); // ≈ 36.75 (kg)
  */
 export class FfmChildEstimator implements FatFreeMassEstimator<ReactanceParams> {
   /**
@@ -56,6 +67,13 @@ export class FfmChildEstimator implements FatFreeMassEstimator<ReactanceParams> 
    *
    * @param params - body measurements and resistance and reactance in ohms
    * @returns fat-free mass in kg
+   *
+   * @example
+   * const estimator = new composition.mass.FfmChildEstimator();
+   * estimator.estimate({
+   *   gender: Gender.Male, age: 10, height: 1.4, weight: 35,
+   *   resistance: 650, reactance: 65, // ohms
+   * }); // ≈ 36.75 (kg)
    */
   estimate({ height, weight, resistance, reactance }: ReactanceParams): number {
     check.nonNegative(reactance, 'reactance (ohms)');
@@ -77,6 +95,13 @@ export class FfmChildEstimator implements FatFreeMassEstimator<ReactanceParams> 
  * @returns Fat Free Mass in kg
  *
  * @see Houtkooper et al. (1992), J Appl Physiol 72:366-373.
+ *
+ * @example
+ * const estimator = new composition.mass.FfmAdolescentEstimator();
+ * estimator.estimate({
+ *   gender: Gender.Female, age: 16, height: 1.65, weight: 55,
+ *   resistance: 600, // ohms
+ * }); // ≈ 42.74 (kg)
  */
 export class FfmAdolescentEstimator implements FatFreeMassEstimator {
   /**
@@ -84,6 +109,13 @@ export class FfmAdolescentEstimator implements FatFreeMassEstimator {
    *
    * @param params - body measurements and resistance in ohms
    * @returns fat-free mass in kg
+   *
+   * @example
+   * const estimator = new composition.mass.FfmAdolescentEstimator();
+   * estimator.estimate({
+   *   gender: Gender.Female, age: 16, height: 1.65, weight: 55,
+   *   resistance: 600, // ohms
+   * }); // ≈ 42.74 (kg)
    */
   estimate({ height, weight, resistance }: ResistanceParams): number {
     check.height(height);
@@ -103,6 +135,13 @@ export class FfmAdolescentEstimator implements FatFreeMassEstimator {
  * @remarks
  * Validated at ages 17 to 62.
  * @see Segal et al. (1988), Am J Clin Nutr 47:7-14.
+ *
+ * @example
+ * const estimator = new composition.mass.FfmAdultLeanEstimator();
+ * estimator.estimate({
+ *   gender: Gender.Male, age: 35, height: 1.78, weight: 74,
+ *   resistance: 480, // ohms
+ * }); // ≈ 62.38 (kg)
  */
 export class FfmAdultLeanEstimator implements FatFreeMassEstimator {
   /**
@@ -110,6 +149,13 @@ export class FfmAdultLeanEstimator implements FatFreeMassEstimator {
    *
    * @param params - body measurements and resistance in ohms
    * @returns fat-free mass in kg
+   *
+   * @example
+   * const estimator = new composition.mass.FfmAdultLeanEstimator();
+   * estimator.estimate({
+   *   gender: Gender.Male, age: 35, height: 1.78, weight: 74,
+   *   resistance: 480, // ohms
+   * }); // ≈ 62.38 (kg)
    */
   estimate({ gender, age, height, weight, resistance }: ResistanceParams): number {
     check.gender(gender);
@@ -145,6 +191,13 @@ export class FfmAdultLeanEstimator implements FatFreeMassEstimator {
  * @remarks
  * Validated at ages 17 to 62.
  * @see Segal et al. (1988), Am J Clin Nutr 47:7-14.
+ *
+ * @example
+ * const estimator = new composition.mass.FfmAdultObeseEstimator();
+ * estimator.estimate({
+ *   gender: Gender.Female, age: 45, height: 1.65, weight: 95,
+ *   resistance: 500, // ohms
+ * }); // ≈ 52.21 (kg)
  */
 export class FfmAdultObeseEstimator implements FatFreeMassEstimator {
   /**
@@ -152,6 +205,13 @@ export class FfmAdultObeseEstimator implements FatFreeMassEstimator {
    *
    * @param params - body measurements and resistance in ohms
    * @returns fat-free mass in kg
+   *
+   * @example
+   * const estimator = new composition.mass.FfmAdultObeseEstimator();
+   * estimator.estimate({
+   *   gender: Gender.Female, age: 45, height: 1.65, weight: 95,
+   *   resistance: 500, // ohms
+   * }); // ≈ 52.21 (kg)
    */
   estimate({ gender, age, height, weight, resistance }: ResistanceParams): number {
     check.gender(gender);
@@ -186,6 +246,13 @@ export class FfmAdultObeseEstimator implements FatFreeMassEstimator {
  *
  * @see Women: Fornetti et al. (1999), J Appl Physiol 87:1114.
  * @see Men: Oppliger et al. (1991), Med Sci Sports Exerc 23:247-253.
+ *
+ * @example
+ * const estimator = new composition.mass.FfmAdultAthleteEstimator();
+ * estimator.estimate({
+ *   gender: Gender.Male, age: 24, height: 1.82, weight: 82,
+ *   resistance: 420, reactance: 55, // ohms
+ * }); // ≈ 74.1 (kg)
  */
 export class FfmAdultAthleteEstimator implements FatFreeMassEstimator<ReactanceParams> {
   /**
@@ -193,6 +260,13 @@ export class FfmAdultAthleteEstimator implements FatFreeMassEstimator<ReactanceP
    *
    * @param params - body measurements and resistance and reactance in ohms
    * @returns fat-free mass in kg
+   *
+   * @example
+   * const estimator = new composition.mass.FfmAdultAthleteEstimator();
+   * estimator.estimate({
+   *   gender: Gender.Male, age: 24, height: 1.82, weight: 82,
+   *   resistance: 420, reactance: 55, // ohms
+   * }); // ≈ 74.1 (kg)
    */
   estimate({ gender, height, weight, resistance, reactance }: ReactanceParams): number {
     check.gender(gender);
@@ -211,6 +285,10 @@ export class FfmAdultAthleteEstimator implements FatFreeMassEstimator<ReactanceP
 /**
  * estimates body composition (fat-free mass) using a
  * pluggable bioelectrical impedance analysis (BIA) Estimator
+ *
+ * @example
+ * const mass = new composition.mass.Mass(Gender.Male, 24, 1.82, 82);
+ * mass.estimateFfm(new composition.mass.FfmAdultLeanEstimator(), 420); // ≈ 70.99 (kg)
  */
 export class Mass {
   private gender: Gender;
@@ -223,6 +301,10 @@ export class Mass {
    * @param age - age in years
    * @param height - height in meters
    * @param weight - weight in kg
+   *
+   * @example
+   * // gender, age in years, height in meters, weight in kg
+   * const mass = new composition.mass.Mass(Gender.Male, 24, 1.82, 82);
    */
   constructor(gender: Gender, age: number, height: number, weight: number) {
     this.gender = check.gender(gender);
@@ -251,6 +333,11 @@ export class Mass {
    * @param Estimator - the FFM formula to apply
    * @param resistance - bioelectrical resistance in ohms
    * @returns Fat Free Mass in kg
+   *
+   * @example
+   * const mass = new composition.mass.Mass(Gender.Male, 24, 1.82, 82);
+   * // formula, resistance in ohms
+   * mass.estimateFfm(new composition.mass.FfmAdultLeanEstimator(), 420); // ≈ 70.99 (kg)
    */
   estimateFfm(Estimator: FatFreeMassEstimator<ResistanceParams>, resistance: number): number {
     return Estimator.estimate({ ...this.baseParams, resistance });
@@ -262,6 +349,11 @@ export class Mass {
    * @param resistance - bioelectrical resistance in ohms
    * @param reactance - bioelectrical reactance in ohms
    * @returns Fat Free Mass in kg
+   *
+   * @example
+   * const mass = new composition.mass.Mass(Gender.Male, 24, 1.82, 82);
+   * // formula, resistance and reactance in ohms
+   * mass.estimateFfmWithReactance(new composition.mass.FfmAdultAthleteEstimator(), 420, 55); // ≈ 74.1 (kg)
    */
   estimateFfmWithReactance(
     Estimator: FatFreeMassEstimator<ReactanceParams>,
