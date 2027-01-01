@@ -1,10 +1,22 @@
 import * as check from '../validation.js';
 
 export interface DistanceEstimatable {
+    /**
+     * Estimates the distance covered in a given time.
+     *
+     * @param t2 - target time
+     * @returns estimated distance
+     */
     distance(t2: number): number;
 }
 
 export interface TimeEstimatable {
+    /**
+     * Estimates the time needed to cover a given distance.
+     *
+     * @param d2 - target distance
+     * @returns estimated time
+     */
     time(d2: number): number;
 }
 
@@ -142,6 +154,10 @@ export class Cameron extends PerformanceModel implements TimeEstimatable {
 }
 
 
+/**
+ * Vickers-Vertosick running model, which predicts race time from previous
+ * performances and weekly mileage.
+ */
 export class VV implements TimeEstimatable {
   protected t1;
   protected d1;
@@ -156,6 +172,13 @@ export class VV implements TimeEstimatable {
     this.t1 = check.positive(t1, 't1 (s)');
   }
 
+  /**
+   * Average velocity over a distance as predicted by Riegel's model with a
+   *
+   * fatigue factor of 1.07.
+   * @param distance - target distance in meters
+   * @returns velocity in meters/second
+   */
   protected riegel_velocity(distance: number): number {
     return distance/(this.t1 * Math.pow(distance/this.d1,1.07) );
   }

@@ -1,9 +1,12 @@
 import * as check from '../../validation.js';
-/*
-@param {Number} time of performance (seconds)
-@param {Number} current temperature (Fahrenheit), at most 100
-@return {Number} temperature-adjusted time (seconds)
-*/
+/**
+ * Adjusts a performance time for heat, adding 0.15% per degree above 60F.
+ *
+ * @param seconds - time of the performance in seconds
+ * @param fahrenheit - air temperature in Fahrenheit, at most 100
+ * @returns temperature-adjusted time in seconds
+ * @throws {RangeError} if the temperature is above 100F
+ */
 export function temperature(seconds: number, fahrenheit: number): number {
   check.positive(seconds, 'seconds');
   check.finite(fahrenheit, 'fahrenheit');

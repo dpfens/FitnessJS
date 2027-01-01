@@ -832,20 +832,23 @@ export const activities = [
 
 const byCodeIndex = new Map<string, Readonly<MET>>(activities.map((entry) => [entry.code, entry]));
 
-/*
-@description get METs from 2011 Compendium of Physical Activities
-@param {string} code of MET
-@return {MET} MET instance of selected code, or null if there is no such code
-*/
+/**
+ * Looks up an activity in the 2011 Compendium of Physical Activities.
+ *
+ * @param code - compendium activity code
+ * @returns the activity, or `null` if there is no such code
+ */
 export function byCode(code: string): Readonly<MET> | null {
 	return byCodeIndex.get(code) ?? null;
 }
 
-/*
-@description find activities whose description contains every word of the query
-@param {string} query, e.g. "bicycling mountain" (case-insensitive)
-@return {MET[]} matching activities, in compendium order
-*/
+/**
+ * Finds activities whose description contains every word of the query,
+ *
+ * ignoring case.
+ * @param query - e.g. `"bicycling mountain"`
+ * @returns matching activities in compendium order
+ */
 export function search(query: string): Readonly<MET>[] {
 	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 	if (words.length === 0) return [];
@@ -855,13 +858,14 @@ export function search(query: string): Readonly<MET>[] {
 	});
 }
 
-/*
-@description estimate METs from energy expended
-@param {Number} kcal expended in exercise
-@param {Number} body mass prior to exercise in kg
-@param {Number} hours spent performing exercise
-@returns {Number} MET value
-*/
+/**
+ * Estimates METs from energy expended.
+ *
+ * @param kcal - energy expended in kcal
+ * @param kg - body mass before exercise in kg
+ * @param hours - duration in hours
+ * @returns MET value
+ */
 export function estimateMETs(kcal: number, kg: number, hours: number): number {
 	check.nonNegative(kcal, 'kcal');
 	check.positive(kg, 'kg');
@@ -869,13 +873,14 @@ export function estimateMETs(kcal: number, kg: number, hours: number): number {
 	return kcal / (KCAL_PER_KG_HOUR_PER_MET * kg * hours);
 }
 
-/*
-@description estimate weight of individual in exercise
-@param {Number} kcals expended in exercise
-@param {Number} mets MET value of exercise
-@param {Number} hours spent performing exercise
-@returns {Number} body mass prior to exercise in kg
-*/
+/**
+ * Estimates body mass from energy expended.
+ *
+ * @param kcal - energy expended in kcal
+ * @param mets - MET value of the exercise
+ * @param hours - duration in hours
+ * @returns body mass in kg
+ */
 export function estimateKg(kcal: number, mets: number, hours: number): number {
 	check.nonNegative(kcal, 'kcal');
 	check.positive(mets, 'mets');
@@ -883,13 +888,14 @@ export function estimateKg(kcal: number, mets: number, hours: number): number {
 	return kcal / (KCAL_PER_KG_HOUR_PER_MET * mets * hours);
 }
 
-/*
-@description estimate time spent exercising in hours
-@param {Number} kcals expended in exercise
-@param {Number} mets MET value of exercise
-@param {Number} body mass prior to exercise in kg
-@returns {Number} hours spent performing exercise
-*/
+/**
+ * Estimates exercise duration from energy expended.
+ *
+ * @param kcal - energy expended in kcal
+ * @param mets - MET value of the exercise
+ * @param kg - body mass in kg
+ * @returns duration in hours
+ */
 export function estimateHours(kcal: number, mets: number, kg: number): number {
 	check.nonNegative(kcal, 'kcal');
 	check.positive(mets, 'mets');
@@ -897,27 +903,49 @@ export function estimateHours(kcal: number, mets: number, kg: number): number {
 	return kcal / (KCAL_PER_KG_HOUR_PER_MET * mets * kg);
 }
 
-/*
-@param {Number} mets MET value of exercise
-@param {Number} weight body mass in kg
-@returns {Number} energy expenditure in kcal/minute
-*/
+/**
+ * Converts a MET value to a rate of energy expenditure.
+ *
+ * @param mets - MET value of the exercise
+ * @param weight - body mass in kg
+ * @returns energy expenditure in kcal/minute
+ */
 export function toKCal(mets: number, weight: number): number {
 	check.positive(mets, 'mets');
 	check.positive(weight, 'weight (kg)');
 	return (KCAL_PER_KG_HOUR_PER_MET * mets * weight) / 60;
 }
 
+/**
+ * Converts oxygen uptake to METs (1 MET = 3.5 mL/kg/min).
+ *
+ * @param vO2 - oxygen uptake in mL/kg/min
+ * @returns MET value
+ */
 export function fromVO2(vO2: number): number {
 	return check.nonNegative(vO2, 'vO2') / 3.5;
 }
 
+/**
+ * Target METs at a given fraction of the MET reserve (Karvonen method).
+ *
+ * @param mets - maximum MET value
+ * @param intensity - target intensity as a decimal
+ * @returns target MET value
+ */
 export function karvonen(mets: number, intensity: number): number {
 	check.inRange(mets, 1, 30, 'mets');
 	check.fraction(intensity, 'intensity');
 	return intensity * (mets - 1) + 1;
 }
 
+/**
+ * Target METs at a given intensity, from VO2max.
+ *
+ * @param vO2Max - maximum oxygen uptake in mL/kg/min
+ * @param intensity - target intensity as a decimal
+ * @returns target MET value
+ */
 export function target(vO2Max: number, intensity: number): number {
 	return karvonen(fromVO2(vO2Max), intensity);
 }

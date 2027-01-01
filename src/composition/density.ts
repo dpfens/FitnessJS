@@ -172,6 +172,12 @@ export class Density {
   private weight: number;
   private skinfoldEstimator?: SkinfoldDensityEstimator;
 
+  /**
+   * @param gender - biological sex
+   * @param age - age in years
+   * @param weight - weight in kg
+   * @param skinfoldEstimator - formula used by {@link Density.skinfoldDb}
+   */
   constructor(
     gender: Gender,
     age: number,
@@ -184,6 +190,11 @@ export class Density {
     this.skinfoldEstimator = skinfoldEstimator;
   }
 
+  /**
+   * Replaces the skinfold density formula.
+   *
+   * @param Estimator - formula to use from now on
+   */
   setSkinfoldEstimator(Estimator: SkinfoldDensityEstimator): void {
     this.skinfoldEstimator = Estimator;
   }

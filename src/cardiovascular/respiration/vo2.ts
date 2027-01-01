@@ -18,6 +18,12 @@ export class VO2MaxEstimation {
   private weight: number;
   private height: number;
 
+  /**
+   * @param gender - biological sex used to select the regression coefficients
+   * @param age - age in years
+   * @param weight - weight in kg
+   * @param height - height in meters
+   */
   constructor(gender: Gender, age: number, weight: number, height: number) {
     this.gender = check.gender(gender);
     this.age = check.age(age);
@@ -25,6 +31,12 @@ export class VO2MaxEstimation {
     this.height = check.height(height);
   }
 
+  /**
+   * Normalizes an absolute VO2 by body weight.
+   *
+   * @param millilitersPerMinute - VO2 in mL/min
+   * @returns VO2 in mL/kg/min
+   */
   private perKg(millilitersPerMinute: number): number {
     return millilitersPerMinute / this.weight;
   }

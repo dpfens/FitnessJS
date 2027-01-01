@@ -19,10 +19,19 @@ export interface BMREstimator {
 export abstract class BaseBMREstimator implements BMREstimator {
   public gender: Gender;
 
+  /** @param gender - biological sex used to select the regression coefficients */
   constructor(gender: Gender) {
   this.gender = check.gender(gender);
   }
 
+  /**
+   * Predicts basal metabolic rate.
+   *
+   * @param age - age in years
+   * @param weight - weight in kg
+   * @param height - height in meters
+   * @returns BMR in kcal/day
+   */
   abstract predict(age: number, weight: number, height: number): number;
 }
 

@@ -23,6 +23,12 @@ export interface ReactanceParams extends ResistanceParams {
  * resistance+reactance formulas can implement the same interface.
  */
 export interface FatFreeMassEstimator<T extends ResistanceParams = ResistanceParams> {
+  /**
+   * Estimates fat-free mass.
+   *
+   * @param params - inputs required by the formula
+   * @returns fat-free mass in kg
+   */
   estimate(params: T): number;
 }
 
@@ -31,6 +37,12 @@ export interface FatFreeMassEstimator<T extends ResistanceParams = ResistancePar
  * @returns Fat Free Mass in kg
  */
 export class FfmChildEstimator implements FatFreeMassEstimator<ReactanceParams> {
+  /**
+   * Estimates fat-free mass of children from bioelectrical impedance.
+   *
+   * @param params - body measurements and resistance and reactance in ohms
+   * @returns fat-free mass in kg
+   */
   estimate({ height, weight, resistance, reactance }: ReactanceParams): number {
     check.nonNegative(reactance, 'reactance (ohms)');
     check.height(height);
@@ -51,6 +63,12 @@ export class FfmChildEstimator implements FatFreeMassEstimator<ReactanceParams> 
  * @returns Fat Free Mass in kg
  */
 export class FfmAdolescentEstimator implements FatFreeMassEstimator {
+  /**
+   * Estimates fat-free mass of children and adolescents from bioelectrical impedance.
+   *
+   * @param params - body measurements and resistance in ohms
+   * @returns fat-free mass in kg
+   */
   estimate({ height, weight, resistance }: ResistanceParams): number {
     check.height(height);
     check.positive(weight, 'weight (kg)');
@@ -67,6 +85,12 @@ export class FfmAdolescentEstimator implements FatFreeMassEstimator {
  * @returns Fat Free Mass in kg
  */
 export class FfmAdultLeanEstimator implements FatFreeMassEstimator {
+  /**
+   * Estimates fat-free mass of lean adults from bioelectrical impedance.
+   *
+   * @param params - body measurements and resistance in ohms
+   * @returns fat-free mass in kg
+   */
   estimate({ gender, age, height, weight, resistance }: ResistanceParams): number {
     check.gender(gender);
     check.age(age);
@@ -99,6 +123,12 @@ export class FfmAdultLeanEstimator implements FatFreeMassEstimator {
  * @returns Fat Free Mass in kg
  */
 export class FfmAdultObeseEstimator implements FatFreeMassEstimator {
+  /**
+   * Estimates fat-free mass of obese adults from bioelectrical impedance.
+   *
+   * @param params - body measurements and resistance in ohms
+   * @returns fat-free mass in kg
+   */
   estimate({ gender, age, height, weight, resistance }: ResistanceParams): number {
     check.gender(gender);
     check.age(age);
@@ -131,6 +161,12 @@ export class FfmAdultObeseEstimator implements FatFreeMassEstimator {
  * @returns Fat Free Mass in kg
  */
 export class FfmAdultAthleteEstimator implements FatFreeMassEstimator<ReactanceParams> {
+  /**
+   * Estimates fat-free mass of adult athletes from bioelectrical impedance.
+   *
+   * @param params - body measurements and resistance and reactance in ohms
+   * @returns fat-free mass in kg
+   */
   estimate({ gender, height, weight, resistance, reactance }: ReactanceParams): number {
     check.gender(gender);
     check.nonNegative(reactance, 'reactance (ohms)');
@@ -156,6 +192,12 @@ export class Mass {
   private height: number; // in meters
   private weight: number; // in kg
 
+  /**
+   * @param gender - biological sex
+   * @param age - age in years
+   * @param height - height in meters
+   * @param weight - weight in kg
+   */
   constructor(gender: Gender, age: number, height: number, weight: number) {
     this.gender = check.gender(gender);
     this.age = check.age(age);
@@ -163,6 +205,11 @@ export class Mass {
     this.weight = check.positive(weight, 'weight (kg)');
   }
 
+  /**
+   * The stored measurements as estimator input. `resistance` is `NaN` until
+   *
+   * the caller overrides it.
+   */
   private get baseParams(): ResistanceParams {
     return {
       gender: this.gender,

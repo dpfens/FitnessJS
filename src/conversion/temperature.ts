@@ -5,42 +5,78 @@ type ConversionFn = (value: number) => number;
 
 const temperatureTable: Record<TemperatureUnit, Partial<Record<TemperatureUnit, ConversionFn>>> = {
   C: {
+    /** Celsius to Fahrenheit. */
     F: (c) => c * 9 / 5 + 32,
+    /** Celsius to Kelvin. */
     K: (c) => c + 273.15,
+    /** Celsius to Rankine. */
     R: (c) => c * 9 / 5 + 491.67,
   },
   F: {
+    /** Fahrenheit to Celsius. */
     C: (f) => (f - 32) * 5 / 9,
+    /** Fahrenheit to Kelvin. */
     K: (f) => (f + 459.67) * 5 / 9,
+    /** Fahrenheit to Rankine. */
     R: (f) => f + 459.67,
   },
   K: {
+    /** Kelvin to Celsius. */
     C: (k) => k - 273.15,
+    /** Kelvin to Fahrenheit. */
     F: (k) => k * 9 / 5 - 459.67,
+    /** Kelvin to Rankine. */
     R: (k) => k * 9 / 5,
   },
   R: {
+    /** Rankine to Celsius. */
     C: (r) => r * 5 / 9 - 273.15,
+    /** Rankine to Fahrenheit. */
     F: (r) => r - 459.67,
+    /** Rankine to Kelvin. */
     K: (r) => r * 5 / 9,
   },
 };
 
+/**
+ * Converts temperatures between Celsius, Fahrenheit, Kelvin and Rankine.
+ *
+ * @example
+ * ```ts
+ * new TemperatureConverter(100, 'C').to('F').val(); // 212
+ * ```
+ */
 export class TemperatureConverter {
   private value: number;
   private currentUnit: TemperatureUnit;
   private targetUnit!: TemperatureUnit;
 
+  /**
+   * @param value - temperature to convert
+   * @param unit - scale the temperature is expressed in
+   */
   constructor(value: number, unit: TemperatureUnit) {
     this.value = value;
     this.currentUnit = unit;
   }
 
+  /**
+   * Sets the scale to convert to.
+   *
+   * @param targetUnit - target scale
+   * @returns this converter, for chaining
+   */
   to(targetUnit: TemperatureUnit): this {
     this.targetUnit = targetUnit;
     return this;
   }
 
+  /**
+   * Performs the conversion.
+   *
+   * @returns the temperature on the target scale
+   * @throws {Error} if a scale is unknown
+   */
   val(): number {
     check.finite(this.value, 'temperature');
     if (!temperatureTable[this.currentUnit] || !temperatureTable[this.targetUnit]) {

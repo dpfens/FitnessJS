@@ -21,11 +21,23 @@ export interface OBrienResidualVolumeParams extends ResidualVolumeParams {
 export interface ResidualVolumeEstimator<
   T extends ResidualVolumeParams = ResidualVolumeParams
 > {
+  /**
+   * Estimates residual lung volume.
+   *
+   * @param params - inputs required by the formula
+   * @returns residual volume in litres
+   */
   estimate(params: T): number;
 }
 
 /** Normal-weight population regression */
 export class NormalResidualVolumeEstimator implements ResidualVolumeEstimator {
+  /**
+   * Estimates residual volume from age and height.
+   *
+   * @param params - age in years, height in meters
+   * @returns residual volume in litres
+   */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
     check.height(height);
@@ -36,6 +48,12 @@ export class NormalResidualVolumeEstimator implements ResidualVolumeEstimator {
 
 /** Overweight population regression */
 export class OverweightResidualVolumeEstimator implements ResidualVolumeEstimator {
+  /**
+   * Estimates residual volume from age and height.
+   *
+   * @param params - age in years, height in meters
+   * @returns residual volume in litres
+   */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
     check.height(height);
@@ -46,6 +64,12 @@ export class OverweightResidualVolumeEstimator implements ResidualVolumeEstimato
 
 /** Berglund regression */
 export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator {
+  /**
+   * Estimates residual volume from gender, age, height and weight.
+   *
+   * @param params - age in years, height in meters, weight in kg
+   * @returns residual volume in litres
+   */
   estimate({ gender, age, height, weight }: ResidualVolumeParams): number {
     check.gender(gender);
     check.age(age);
@@ -61,6 +85,12 @@ export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator 
 
 /** Black regression */
 export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
+  /**
+   * Estimates residual volume from age and height.
+   *
+   * @param params - age in years, height in meters
+   * @returns residual volume in litres
+   */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
     check.height(height);
@@ -71,6 +101,12 @@ export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
 
 /** Boren regression */
 export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
+  /**
+   * Estimates residual volume from age and height.
+   *
+   * @param params - age in years, height in meters
+   * @returns residual volume in litres
+   */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
     check.height(height);
@@ -81,6 +117,12 @@ export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
 
 /** Goldman regression */
 export class GoldmanResidualVolumeEstimator implements ResidualVolumeEstimator {
+  /**
+   * Estimates residual volume from gender, age and height.
+   *
+   * @param params - age in years, height in meters
+   * @returns residual volume in litres
+   */
   estimate({ gender, age, height }: ResidualVolumeParams): number {
     check.gender(gender);
     check.age(age);
@@ -97,6 +139,12 @@ export class GoldmanResidualVolumeEstimator implements ResidualVolumeEstimator {
 export class OBrienResidualVolumeEstimator
   implements ResidualVolumeEstimator<OBrienResidualVolumeParams>
 {
+  /**
+   * Estimates residual volume from age, height and body surface area.
+   *
+   * @param params - age in years, height in meters, bsa in m^2
+   * @returns residual volume in litres
+   */
   estimate({ age, height, bsa }: OBrienResidualVolumeParams): number {
     check.age(age);
     check.height(height);
@@ -114,15 +162,29 @@ export class ResidualVolume<T extends ResidualVolumeParams = ResidualVolumeParam
   private strategy: ResidualVolumeEstimator<T>;
   private params: T;
 
+  /**
+   * @param strategy - regression formula to apply
+   * @param params - inputs passed to the strategy
+   */
   constructor(strategy: ResidualVolumeEstimator<T>, params: T) {
     this.strategy = strategy;
     this.params = params;
   }
 
+  /**
+   * Replaces the regression formula.
+   *
+   * @param strategy - formula to use from now on
+   */
   setStrategy(strategy: ResidualVolumeEstimator<T>): void {
     this.strategy = strategy;
   }
 
+  /**
+   * Estimates residual volume with the current strategy.
+   *
+   * @returns residual volume in litres
+   */
   estimate(): number {
     return this.strategy.estimate(this.params);
   }

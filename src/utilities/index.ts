@@ -1,11 +1,14 @@
 import * as check from '../validation.js';
 export type UnitTime = 'years' | 'days' | 'hours' | 'minutes' | 'seconds' | 'milliseconds'
 
-/*
-  @param {string} unit type to be returned
-  @param {Date} subtrahend
-  @returns {Number} difference in units specified in the unit parameter
-*/
+/**
+ * Absolute difference between two dates. A year is counted as 365 days.
+ *
+ * @param a - first date
+ * @param b - second date
+ * @param unit - unit of the result
+ * @returns the difference in `unit`, possibly fractional
+ */
 export function dateDelta(a: Date, b: Date, unit: UnitTime) {
   check.finite(a.getTime(), 'date a');
   check.finite(b.getTime(), 'date b');

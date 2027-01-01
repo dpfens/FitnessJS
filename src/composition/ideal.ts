@@ -15,6 +15,12 @@ export interface IdealWeightParams {
  * Estimator interface for ideal body weight estimation formulas.
  */
 export interface IdealWeightEstimator {
+  /**
+   * Estimates ideal body weight.
+   *
+   * @param params - gender and height in meters
+   * @returns ideal weight in kg
+   */
   estimate(params: IdealWeightParams): number;
 }
 
@@ -116,11 +122,21 @@ export class Ideal {
   private Estimator: IdealWeightEstimator;
   private params: IdealWeightParams;
 
+  /**
+   * @param Estimator - ideal weight formula to apply
+   * @param gender - biological sex
+   * @param height - height in meters
+   */
   constructor(Estimator: IdealWeightEstimator, gender: Gender, height: number) {
     this.Estimator = Estimator;
     this.params = { gender, height };
   }
 
+  /**
+   * Replaces the ideal weight formula.
+   *
+   * @param Estimator - formula to use from now on
+   */
   setEstimator(Estimator: IdealWeightEstimator): void {
     this.Estimator = Estimator;
   }

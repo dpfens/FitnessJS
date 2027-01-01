@@ -1,9 +1,10 @@
 import * as check from '../validation.js';
-/*
-Swain Equation for converting %HRmax to %VO2Max
-hrPercentage is the percentage of maximum heart rate
-returns percentage of VO2Max as decimal
-*/
+/**
+ * Converts %HRmax to %VO2max with the Swain equation.
+ *
+ * @param hrPercentage - fraction of maximum heart rate, as a decimal
+ * @returns fraction of VO2max, as a decimal
+ */
 export function percentVO2Max(hrPercentage: number): number {
   check.inRange(hrPercentage, 0, 1.1, 'hrPercentage (decimal)');
   const convertedPercentage = hrPercentage * 100;
@@ -11,11 +12,12 @@ export function percentVO2Max(hrPercentage: number): number {
   return formulaResult / 100;
 }
 
-/*
-Swain Equation for converting %VO2Max to %HRMax
-vO2MaxPercentage is the percentage of VO2Max
-returns percentage of HRMax as decimal
-*/
+/**
+ * Converts %VO2max to %HRmax with the Swain equation.
+ *
+ * @param vO2MaxPercentage - fraction of VO2max, as a decimal
+ * @returns fraction of maximum heart rate, as a decimal
+ */
 export function percentHrMax(vO2MaxPercentage: number): number {
   check.fraction(vO2MaxPercentage, 'vO2MaxPercentage (decimal)');
   const convertedPercentage = vO2MaxPercentage * 100;

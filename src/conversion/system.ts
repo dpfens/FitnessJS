@@ -5,6 +5,14 @@ interface UnitEntry {
   multiplier: number;
 }
 
+/**
+ * Converts values between units that share a base unit.
+ *
+ * @example
+ * ```ts
+ * new UnitConverter(5, 'miles').to('km').val();
+ * ```
+ */
 export class UnitConverter {
   private static unitTable: Record<string, UnitEntry> = {};
 
@@ -12,16 +20,32 @@ export class UnitConverter {
   private currentUnit: string;
   private targetUnit!: string;
 
+  /**
+   * @param value - quantity to convert
+   * @param unit - unit the quantity is expressed in
+   */
   constructor(value: number, unit: string) {
     this.value = value;
     this.currentUnit = unit;
   }
 
+  /**
+   * Sets the unit to convert to.
+   *
+   * @param targetUnit - registered unit name
+   * @returns this converter, for chaining
+   */
   to(targetUnit: string): this {
     this.targetUnit = targetUnit;
     return this;
   }
 
+  /**
+   * Performs the conversion.
+   *
+   * @returns the value in the target unit
+   * @throws {Error} if a unit is unknown or the two units have different bases
+   */
   val(): number {
     const target = UnitConverter.unitTable[this.targetUnit];
     const current = UnitConverter.unitTable[this.currentUnit];
@@ -39,6 +63,15 @@ export class UnitConverter {
     return this.value * (current.multiplier / target.multiplier);
   }
 
+  /**
+   * Registers a unit for all converters.
+   *
+   * @param base - base unit it converts through
+   * @param prefixed - name of the unit being registered
+   * @param multiplier - number of base units in one of this unit
+   * @param overwrite - whether to replace an existing registration
+   * @throws {Error} if the unit exists and `overwrite` is false
+   */
   static addUnit(base: string, prefixed: string, multiplier: number, overwrite = false): void {
     if (!overwrite && UnitConverter.unitTable[prefixed]) {
       throw new Error(`Unit "${prefixed}" is already registered`);
@@ -46,6 +79,13 @@ export class UnitConverter {
     UnitConverter.unitTable[prefixed] = { base, actual: prefixed, multiplier };
   }
 
+  /**
+   * Registers another name for an existing unit.
+   *
+   * @param existing - unit already registered
+   * @param alias - new name for it
+   * @throws {Error} if `existing` is unknown or `alias` is taken
+   */
   static addAlias(existing: string, alias: string): void {
     const entry = UnitConverter.unitTable[existing];
     if (!entry) {

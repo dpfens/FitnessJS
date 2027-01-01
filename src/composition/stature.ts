@@ -11,11 +11,23 @@ export interface FemurStatureParams {
  * from femur length (Trotter and Gleser 1952, 1958).
  */
 export interface FemurStatureEstimator {
+  /**
+   * Estimates stature from femur length.
+   *
+   * @param params - gender and femur length in meters
+   * @returns stature in meters
+   */
   estimate(params: FemurStatureParams): number;
 }
 
 /** Trotter & Gleser regression for American White population */
 export class AmericanWhiteStatureEstimator implements FemurStatureEstimator {
+  /**
+   * Estimates stature from femur length for the American White population.
+   *
+   * @param params - gender and femur length in meters
+   * @returns stature in meters
+   */
   estimate({ gender, femurLength }: FemurStatureParams): number {
     check.gender(gender);
     const femurCm = check.inRange(femurLength, 0.1, 0.8, 'femurLength (m)') * 100;
@@ -28,6 +40,12 @@ export class AmericanWhiteStatureEstimator implements FemurStatureEstimator {
 
 /** Trotter & Gleser regression for American Black population */
 export class AmericanBlackStatureEstimator implements FemurStatureEstimator {
+  /**
+   * Estimates stature from femur length for the American Black population.
+   *
+   * @param params - gender and femur length in meters
+   * @returns stature in meters
+   */
   estimate({ gender, femurLength }: FemurStatureParams): number {
     check.gender(gender);
     const femurCm = check.inRange(femurLength, 0.1, 0.8, 'femurLength (m)') * 100;

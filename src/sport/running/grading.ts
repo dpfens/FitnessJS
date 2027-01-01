@@ -6,6 +6,7 @@ import { ageGradeTable } from './age-grade-table.js'
 export const MIN_AGE = 5;
 export const MAX_AGE = 100;
 
+/** Age grading of running and field performances for one athlete. */
 export class RunningAgeGrade {
   // Imported as JSON (see extract-table.mjs) rather than embedded as a huge
   // inline literal, so the class body stays readable and the data can be
@@ -15,6 +16,10 @@ export class RunningAgeGrade {
   public readonly gender: Gender;
   public readonly age: number;
 
+  /**
+   * @param gender - biological sex of the athlete
+   * @param age - age in years
+   */
   constructor(gender: Gender, age: number) {
     this.gender = check.gender(gender);
     this.age = check.age(age);
@@ -73,6 +78,13 @@ export class RunningAgeGrade {
     return Boolean(RunningAgeGrade.table[gender]?.[event]);
   }
 
+  /**
+   * Looks up the age-grading data for an event.
+   *
+   * @param gender - biological sex
+   * @param event - official event key
+   * @returns the event data, or `undefined` if there is none
+   */
   private static getEventData(
     gender: Gender,
     event: string

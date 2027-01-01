@@ -6,341 +6,456 @@ Segment lengths are proportional to body height, so any length unit works;
 results are in the same unit as the input.
 */
 
+/**
+ * Estimates body height from the height of the eyes from the ground (Winter, 2009).
+ *
+ * @param segment_length - height of the eyes from the ground, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_height_eyes(segment_length: number): number {
-  /*
-  Calculates the height of the eyes from the ground based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.936;
 }
 
+/**
+ * Estimates body height from the height of the bottom of the chin from the ground (Winter, 2009).
+ *
+ * @param segment_length - height of the bottom of the chin from the ground, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_height_head(segment_length: number): number {
-  /*
-  Calculates the height of the head (up to the bottom of the chin) from the ground based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.870;
 }
 
+/**
+ * Estimates body height from the height of the shoulders from the ground (Winter, 2009).
+ *
+ * @param segment_length - height of the shoulders from the ground, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_height_shoulders(segment_length: number): number {
-  /*
-  Calculates the height of the shoulders from the ground based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.818;
 }
 
+/**
+ * Estimates body height from the height of the chest (nipple level) from the ground (Winter, 2009).
+ *
+ * @param segment_length - height of the chest (nipple level) from the ground, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_height_chest(segment_length: number): number {
-  /*
-  Calculates the height of the chest (equal to the nipples) from the ground based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.720;
 }
 
+/**
+ * Estimates body height from the height of the elbows from the ground (Winter, 2009).
+ *
+ * @param segment_length - height of the elbows from the ground, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_height_elbow(segment_length: number): number {
-  /*
-  Calculates the height of the elbows from the ground based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.630;
 }
 
+/**
+ * Estimates body height from the height of the wrists from the ground (Winter, 2009).
+ *
+ * @param segment_length - height of the wrists from the ground, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_height_wrist(segment_length: number): number {
-  /*
-  Calculates the height of the elbows from the ground based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.485;
 }
 
+/**
+ * Estimates body height from the height of the fingertips from the ground (Winter, 2009).
+ *
+ * @param segment_length - height of the fingertips from the ground, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_height_fingertip(segment_length: number): number {
-  /*
-  Calculates the height of the fingertips from the ground based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.377;
 }
 
+/**
+ * Estimates body height from the height of the hips from the ground (Winter, 2009).
+ *
+ * @param segment_length - height of the hips from the ground, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_height_hips(segment_length: number): number {
-  /*
-  Calculates the height of the hips from the ground based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.530;
 }
 
+/**
+ * Estimates body height from the height of the buttocks from the ground (Winter, 2009).
+ *
+ * @param segment_length - height of the buttocks from the ground, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_height_buttocks(segment_length: number): number {
-  /*
-  Calculates the height of the buttocks from the ground based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.485;
 }
 
+/**
+ * Estimates body height from the height of the knees from the ground (Winter, 2009).
+ *
+ * @param segment_length - height of the knees from the ground, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_height_knee(segment_length: number): number {
-  /*
-  Calculates the height of the knees from the ground based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.285;
 }
 
+/**
+ * Estimates body height from the height of the ankles from the ground (Winter, 2009).
+ *
+ * @param segment_length - height of the ankles from the ground, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_height_ankle(segment_length: number): number {
-  /*
-  Calculates the height of the ankles from the ground based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.039;
 }
 
+/**
+ * Estimates body height from the height of the head (Winter, 2009).
+ *
+ * @param segment_length - height of the head, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_head_height(segment_length: number): number {
-  /*
-  Calculates the height of the head based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.130;
 }
 
+/**
+ * Estimates body height from the horizontal distance from the center of the chest to the shoulder (Winter, 2009).
+ *
+ * @param segment_length - horizontal distance from the center of the chest to the shoulder, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_shoulder_distance(segment_length: number): number {
-  /*
-  Calculates the horizontal distance from the center of the chest to the shoulder based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.129;
 }
 
+/**
+ * Estimates body height from the width of the shoulders (Winter, 2009).
+ *
+ * @param segment_length - width of the shoulders, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_shoulder_width(segment_length: number): number {
-  /*
-  Calculates the width of the shoulders based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.259;
 }
 
+/**
+ * Estimates body height from the width of the hips (Winter, 2009).
+ *
+ * @param segment_length - width of the hips, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_hips_width(segment_length: number): number {
-  /*
-  Calculates the horizontal width of the hips based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.191;
 }
 
+/**
+ * Estimates body height from the horizontal distance between the nipples (Winter, 2009).
+ *
+ * @param segment_length - horizontal distance between the nipples, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_nipple_width(segment_length: number): number {
-  /*
-  Calculates the horizontal distance between nipples based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.174;
 }
 
+/**
+ * Estimates body height from the breadth of the foot (Winter, 2009).
+ *
+ * @param segment_length - breadth of the foot, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_foot_width(segment_length: number): number {
-  /*
-  Calculates the foot breadth based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.055;
 }
 
+/**
+ * Estimates body height from the length of the foot (Winter, 2009).
+ *
+ * @param segment_length - length of the foot, in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_foot_length(segment_length: number): number {
-  /*
-  Calculates the foot length based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.152;
 }
 
+/**
+ * Estimates body height from the length of the humerus (shoulder to elbow) (Winter, 2009).
+ *
+ * @param segment_length - length of the humerus (shoulder to elbow), in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_humerus_length(segment_length: number): number {
-  /*
-  Calculates the humerus (shoulder to elbow) length based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.186;
 }
 
+/**
+ * Estimates body height from the length of the forearm (elbow to wrist) (Winter, 2009).
+ *
+ * @param segment_length - length of the forearm (elbow to wrist), in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_forearm_length(segment_length: number): number {
-  /*
-  Calculates the forearm length (elbow to wrist) based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.146;
 }
 
+/**
+ * Estimates body height from the length of the hand (wrist to fingertips) (Winter, 2009).
+ *
+ * @param segment_length - length of the hand (wrist to fingertips), in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_hand_length(segment_length: number): number {
-  /*
-  Calculates the hand length (wrist to fingertips) based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.108;
 }
 
+/**
+ * Estimates body height from the length of the upper body (top of head to bottom of torso) (Winter, 2009).
+ *
+ * @param segment_length - length of the upper body (top of head to bottom of torso), in any length unit
+ * @returns body height in the same unit
+ */
 export function height_from_upperbody_length(segment_length: number): number {
-  /*
-  Calculates the upper body length (top of head to bottom of torso) based on the body height
-  */
   check.positive(segment_length, 'segment_length');
   return segment_length/0.520;
 }
 
+/**
+ * Estimates body segment lengths as fixed proportions of body height (Winter,
+ * 2009). Any length unit works.
+ */
 export class Segment {
   private body_height;
 
+  /** @param body_height - standing body height, in any length unit */
   constructor(body_height: number) {
       check.positive(body_height, 'body_height');
       this.body_height = body_height
   }
 
+  /**
+   * Estimates the height of the eyes from the ground.
+   *
+   * @returns length in the same unit as the body height
+   */
   height_eyes(): number {
-    /*
-    Calculates the height of the eyes from the ground based on the body height
-    */
     return 0.936 * this.body_height;
   }
 
+  /**
+   * Estimates the height of the bottom of the chin from the ground.
+   *
+   * @returns length in the same unit as the body height
+   */
   height_head(): number {
-    /*
-    Calculates the height of the head (up to the bottom of the chin) from the ground based on the body height
-    */
     return 0.870 * this.body_height;
   }
 
+  /**
+   * Estimates the height of the shoulders from the ground.
+   *
+   * @returns length in the same unit as the body height
+   */
   height_shoulders(): number {
-    /*
-    Calculates the height of the shoulders from the ground based on the body height
-    */
     return 0.818 * this.body_height;
   }
 
+  /**
+   * Estimates the height of the chest (nipple level) from the ground.
+   *
+   * @returns length in the same unit as the body height
+   */
   height_chest(): number {
-    /*
-    Calculates the height of the chest (equal to the nipples) from the ground based on the body height
-    */
     return 0.720 * this.body_height;
   }
 
+  /**
+   * Estimates the height of the elbows from the ground.
+   *
+   * @returns length in the same unit as the body height
+   */
   height_elbow(): number {
-    /*
-    Calculates the height of the elbows from the ground based on the body height
-    */
     return 0.630 * this.body_height;
   }
 
+  /**
+   * Estimates the height of the wrists from the ground.
+   *
+   * @returns length in the same unit as the body height
+   */
   height_wrist(): number {
-    /*
-    Calculates the height of the elbows from the ground based on the body height
-    */
     return 0.485 * this.body_height;
   }
 
+  /**
+   * Estimates the height of the fingertips from the ground.
+   *
+   * @returns length in the same unit as the body height
+   */
   height_fingertip(): number {
-    /*
-    Calculates the height of the fingertips from the ground based on the body height
-    */
     return 0.377 * this.body_height;
   }
 
+  /**
+   * Estimates the height of the hips from the ground.
+   *
+   * @returns length in the same unit as the body height
+   */
   height_hips(): number {
-    /*
-    Calculates the height of the hips from the ground based on the body height
-    */
     return 0.530 * this.body_height;
   }
 
+  /**
+   * Estimates the height of the buttocks from the ground.
+   *
+   * @returns length in the same unit as the body height
+   */
   height_buttocks(): number {
-    /*
-    Calculates the height of the buttocks from the ground based on the body height
-    */
     return 0.485 * this.body_height;
   }
 
+  /**
+   * Estimates the height of the knees from the ground.
+   *
+   * @returns length in the same unit as the body height
+   */
   height_knee(): number {
-    /*
-    Calculates the height of the knees from the ground based on the body height
-    */
     return 0.285 * this.body_height;
   }
 
+  /**
+   * Estimates the height of the ankles from the ground.
+   *
+   * @returns length in the same unit as the body height
+   */
   height_ankle(): number {
-    /*
-    Calculates the height of the ankles from the ground based on the body height
-    */
     return 0.039 * this.body_height;
   }
 
+  /**
+   * Estimates the height of the head.
+   *
+   * @returns length in the same unit as the body height
+   */
   head_height(): number {
-    /*
-    Calculates the height of the head based on the body height
-    */
     return 0.130 * this.body_height;
   }
 
+  /**
+   * Estimates the horizontal distance from the center of the chest to the shoulder.
+   *
+   * @returns length in the same unit as the body height
+   */
   shoulder_distance(): number {
-    /*
-    Calculates the horizontal distance from the center of the chest to the shoulder based on the body height
-    */
     return 0.129 * this.body_height;
   }
 
+  /**
+   * Estimates the width of the shoulders.
+   *
+   * @returns length in the same unit as the body height
+   */
   shoulder_width(): number {
-    /*
-    Calculates the width of the shoulders based on the body height
-    */
     return 0.259 * this.body_height;
   }
 
+  /**
+   * Estimates the width of the hips.
+   *
+   * @returns length in the same unit as the body height
+   */
   hips_width(): number {
-    /*
-    Calculates the horizontal width of the hips based on the body height
-    */
     return 0.191 * this.body_height;
   }
 
+  /**
+   * Estimates the horizontal distance between the nipples.
+   *
+   * @returns length in the same unit as the body height
+   */
   nipple_width(): number {
-    /*
-    Calculates the horizontal distance between nipples based on the body height
-    */
     return 0.174 * this.body_height;
   }
 
+  /**
+   * Estimates the breadth of the foot.
+   *
+   * @returns length in the same unit as the body height
+   */
   foot_width(): number {
-    /*
-    Calculates the foot breadth based on the body height
-    */
     return 0.055 * this.body_height;
   }
 
+  /**
+   * Estimates the length of the foot.
+   *
+   * @returns length in the same unit as the body height
+   */
   foot_length(): number {
-    /*
-    Calculates the foot length based on the body height
-    */
     return 0.152 * this.body_height;
   }
 
+  /**
+   * Estimates the length of the humerus (shoulder to elbow).
+   *
+   * @returns length in the same unit as the body height
+   */
   humerus_length(): number {
-    /*
-    Calculates the humerus (shoulder to elbow) length based on the body height
-    */
     return 0.186 * this.body_height;
   }
 
+  /**
+   * Estimates the length of the forearm (elbow to wrist).
+   *
+   * @returns length in the same unit as the body height
+   */
   forearm_length(): number {
-    /*
-    Calculates the forearm length (elbow to wrist) based on the body height
-    */
     return 0.146 * this.body_height;
   }
 
+  /**
+   * Estimates the length of the hand (wrist to fingertips).
+   *
+   * @returns length in the same unit as the body height
+   */
   hand_length(): number {
-    /*
-    Calculates the hand length (wrist to fingertips) based on the body height
-    */
     return 0.108 * this.body_height;
   }
 
+  /**
+   * Estimates the length of the upper body (top of head to bottom of torso).
+   *
+   * @returns length in the same unit as the body height
+   */
   upperbody_length(): number {
-    /*
-    Calculates the upper body length (top of head to bottom of torso) based on the body height
-    */
     return 0.520 * this.body_height;
   }
 }
