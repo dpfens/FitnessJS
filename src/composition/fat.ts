@@ -6,7 +6,11 @@
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
-/** Common input for formulas that convert body density to body fat percentage. */
+/**
+ * Common input for formulas that convert body density to body fat percentage.
+ *
+ * @group From body density
+ */
 export interface BodyDensityFatParams {
   /** body density in g/cc */
   bd: number;
@@ -15,6 +19,8 @@ export interface BodyDensityFatParams {
 /**
  * Estimator interface for population-specific formulas converting
  * Body Density (Db) to Percent Body Fat (%BF).
+ *
+ * @group From body density
  */
 export interface BodyDensityFatEstimator {
   /** @returns body fat percentage as a decimal */
@@ -27,6 +33,8 @@ export interface BodyDensityFatEstimator {
  * @remarks
  * Body density in g/cc; result is a decimal fraction.
  * @see Brožek et al. (1963), Ann N Y Acad Sci 110:113-140. {@link https://doi.org/10.1111/j.1749-6632.1963.tb17079.x | doi:10.1111/j.1749-6632.1963.tb17079.x}
+ *
+ * @group From body density
  */
 export class BrozekFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -47,6 +55,8 @@ export class BrozekFatEstimator implements BodyDensityFatEstimator {
  * @remarks
  * Body density in g/cc; result is a decimal fraction.
  * @see Ortiz et al. (1992), Am J Clin Nutr 55:8-13.
+ *
+ * @group From body density
  */
 export class OrtizFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -67,6 +77,8 @@ export class OrtizFatEstimator implements BodyDensityFatEstimator {
  * @remarks
  * Body density in g/cc; result is a decimal fraction.
  * @see Schutte et al. (1984), J Appl Physiol 56(6).
+ *
+ * @group From body density
  */
 export class SchutteFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -87,6 +99,8 @@ export class SchutteFatEstimator implements BodyDensityFatEstimator {
  * @remarks
  * Body density in g/cc; result is a decimal fraction.
  * @see Siri (1961), in Techniques for Measuring Body Composition, pp. 224-244.
+ *
+ * @group From body density
  */
 export class SiriFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -107,6 +121,8 @@ export class SiriFatEstimator implements BodyDensityFatEstimator {
  * @remarks
  * Body density in g/cc; result is a decimal fraction.
  * @see Wagner and Heyward (2001), J Appl Physiol 90:649-656.
+ *
+ * @group From body density
  */
 export class WagnerFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -121,7 +137,11 @@ export class WagnerFatEstimator implements BodyDensityFatEstimator {
   }
 }
 
-/** Common input for formulas that estimate body fat percentage from BMI. */
+/**
+ * Common input for formulas that estimate body fat percentage from BMI.
+ *
+ * @group From BMI
+ */
 export interface BmiFatParams {
   /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
@@ -136,6 +156,8 @@ export interface BmiFatParams {
 /**
  * Estimator interface for age-group-specific formulas estimating
  * body fat percentage from BMI.
+ *
+ * @group From BMI
  */
 export interface BmiFatEstimator {
   /** @returns body fat percentage as a decimal */
@@ -146,6 +168,8 @@ export interface BmiFatEstimator {
  * Estimates body fat percentage from BMI in children.
  *
  * @see Deurenberg, Weststrate and Seidell (1991), Br J Nutr 65(2):105-114. {@link https://doi.org/10.1079/BJN19910073 | doi:10.1079/BJN19910073}
+ *
+ * @group From BMI
  */
 export class ChildBmiFatEstimator implements BmiFatEstimator {
   /**
@@ -171,6 +195,8 @@ export class ChildBmiFatEstimator implements BmiFatEstimator {
  * Estimates body fat percentage from BMI in adults.
  *
  * @see Deurenberg, Weststrate and Seidell (1991), Br J Nutr 65(2):105-114. {@link https://doi.org/10.1079/BJN19910073 | doi:10.1079/BJN19910073}
+ *
+ * @group From BMI
  */
 export class AdultBmiFatEstimator implements BmiFatEstimator {
   /**
@@ -199,6 +225,8 @@ export class AdultBmiFatEstimator implements BmiFatEstimator {
  * @param weight - weight in kg
  * @param waistCircumference - waist circumference in meters
  * @returns body fat percentage as a decimal
+ *
+ * @group From waist circumference
  */
 export function waistFat(
   gender: Gender,

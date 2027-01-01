@@ -5,7 +5,7 @@
     "moduleResolution": "Node10",
     "ignoreDeprecations": "6.0",
     "verbatimModuleSyntax": false,
-    "types": ["jest"]
+    "types": ["jest", "node"]
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]

@@ -1,9 +1,21 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "entryPoints": ["src/index.ts"],
+  "entryPoints": [
+    "src/enums.ts",
+    "src/anthropometry/index.ts",
+    "src/cardiovascular/index.ts",
+    "src/composition/index.ts",
+    "src/conversion/index.ts",
+    "src/mets.ts",
+    "src/models/index.ts",
+    "src/sport/index.ts",
+    "src/strength/index.ts",
+    "src/utilities/index.ts"
+  ],
   "out": "docs",
   "readme": "README.md",
   "includeVersion": true,
+  "searchInComments": true,
   "hostedBaseUrl": "https://dpfens.github.io/FitnessJS/",
   "navigationLinks": {
     "GitHub": "https://github.com/dpfens/FitnessJS",

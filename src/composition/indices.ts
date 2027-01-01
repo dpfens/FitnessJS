@@ -17,7 +17,11 @@ import * as check from '../validation.js';
  * algorithm" scenario for them, so they're just plain functions.
  */
 
-/** Core metrics needed by the mass-index family. */
+/**
+ * Core metrics needed by the mass-index family.
+ *
+ * @group Mass indices
+ */
 export interface BodyMetrics {
   /** Height in meters. */
   height: number;
@@ -33,6 +37,8 @@ export interface BodyMetrics {
  * Common contract for the mass-index family. All three take just
  * height/weight (plus optional formula-specific tuning) and return a
  * single adiposity score, so they're safe to swap for one another.
+ *
+ * @group Mass indices
  */
 export interface MassIndexStrategy {
   /** Human-readable name of the formula, e.g. `"BMI"`. */
@@ -55,6 +61,8 @@ export interface MassIndexStrategy {
  * @remarks
  * Result in kg/m^2. Below 18.5 is underweight, 18.5 to 25 normal, 25 to 30 overweight and over 30 obese. A screening measure, not a diagnosis.
  * @see {@link https://www.cdc.gov/healthyweight/assessing/bmi/ | CDC: Body Mass Index}
+ *
+ * @group Mass indices
  */
 export class BmiStrategy implements MassIndexStrategy {
   readonly name = "BMI";
@@ -79,6 +87,8 @@ export class BmiStrategy implements MassIndexStrategy {
  * @remarks
  * Unitless. Below 0.74 is underweight, 0.74 to 1.00 optimal, 1.00 or more overweight.
  * @see Gadzik (2006), Connecticut Medicine 70(2):81-88. {@link https://pubmed.ncbi.nlm.nih.gov/16768059/ | PMID 16768059}
+ *
+ * @group Mass indices
  */
 export class BmiPrimeStrategy implements MassIndexStrategy {
   readonly name = "BMI Prime";
@@ -107,6 +117,8 @@ export class BmiPrimeStrategy implements MassIndexStrategy {
  * @remarks
  * Result in kg/m^3.
  * @see Babar (2015), Clin J Sport Med 25(2):183.
+ *
+ * @group Mass indices
  */
 export class CorpulenceStrategy implements MassIndexStrategy {
   readonly name = "Corpulence";
@@ -134,6 +146,8 @@ export class CorpulenceStrategy implements MassIndexStrategy {
  * calculator.calculate(new BmiStrategy());
  * calculator.calculate(new CorpulenceStrategy());
  * ```
+ *
+ * @group Mass indices
  */
 export class MassIndexCalculator {
   /**
@@ -170,6 +184,8 @@ export class MassIndexCalculator {
  * @remarks
  * Approximates body fat percentage in adults (a percentage, not a decimal).
  * @see "A Better Index of Body Adiposity", Obesity.
+ *
+ * @group Shape and girth indices
  */
 export function bai(height: number, hipCircumference: number): number {
   check.height(height);
@@ -192,6 +208,8 @@ export function bai(height: number, hipCircumference: number): number {
  * @remarks
  * Height and waist in meters, BMI in kg/m^2.
  * @see Krakauer and Krakauer (2012), PLoS ONE 7:e39504. {@link https://doi.org/10.1371/journal.pone.0039504 | doi:10.1371/journal.pone.0039504}
+ *
+ * @group Shape and girth indices
  */
 export function bsi(height: number, bmi: number, waistCircumference: number): number {
   check.height(height);
@@ -200,7 +218,11 @@ export function bsi(height: number, bmi: number, waistCircumference: number): nu
   return waistCircumference / (Math.pow(bmi, 2 / 3) * Math.sqrt(height));
 }
 
-/** Inputs required to compute the {@link sbsi | Surface-based Body Shape Index}. */
+/**
+ * Inputs required to compute the {@link sbsi | Surface-based Body Shape Index}.
+ *
+ * @group Shape and girth indices
+ */
 export interface SbsiParams {
   /** Height in meters. */
   height: number;
@@ -225,6 +247,8 @@ export interface SbsiParams {
  * @remarks
  * Height, waist and trunk circumference in meters, surface area in m^2.
  * @see Rahman and Adjeroh (2015), PLoS ONE 10(12):e0144639. {@link https://doi.org/10.1371/journal.pone.0144639 | doi:10.1371/journal.pone.0144639}
+ *
+ * @group Shape and girth indices
  */
 export function sbsi({
   height,
@@ -255,6 +279,8 @@ export function sbsi({
  * @remarks
  * Any length unit, the same for both. The WHO defines abdominal obesity as above 0.90 for men and 0.85 for women.
  * @see {@link http://apps.who.int/iris/bitstream/10665/44583/1/9789241501491_eng.pdf | WHO expert consultation on waist circumference and waist-hip ratio (2008)}
+ *
+ * @group Shape and girth indices
  */
 export function whr(waistCircumference: number, hipCircumference: number): number {
   check.circumference(waistCircumference, 'waistCircumference (m)');
@@ -272,6 +298,8 @@ export function whr(waistCircumference: number, hipCircumference: number): numbe
  * @remarks
  * Any length unit, the same for both.
  * @see Lee et al. (2008), J Clin Epidemiol 61(7):646-653. {@link https://doi.org/10.1016/j.jclinepi.2007.08.012 | doi:10.1016/j.jclinepi.2007.08.012}
+ *
+ * @group Shape and girth indices
  */
 export function whtr(waistCircumference: number, height: number): number {
   check.circumference(waistCircumference, 'waistCircumference (m)');

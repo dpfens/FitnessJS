@@ -10,6 +10,8 @@ import { Gender } from "../../enums.js";
  * Strategy interface for gender-based Resting Metabolic Rate (RMR)
  * estimation algorithms. Implement this to add new equations without
  * modifying existing code.
+ *
+ * @group From body size
  */
 export interface GenderRMREstimator {
   /**
@@ -27,6 +29,8 @@ export interface GenderRMREstimator {
  *
  * When to use: For a rapid, rough estimate of RMR when precise
  * calculations are not necessary.
+ *
+ * @group From body size
  */
 export class QuickRMREstimator implements GenderRMREstimator {
   /**
@@ -54,6 +58,8 @@ export class QuickRMREstimator implements GenderRMREstimator {
  *
  * When to use: When a more accurate RMR estimate is needed, especially
  * for individuals with unusual body compositions.
+ *
+ * @group From body size
  */
 export class BSARMREstimator implements GenderRMREstimator {
   /**
@@ -81,6 +87,8 @@ export class BSARMREstimator implements GenderRMREstimator {
  * Delegates the actual calculation to a pluggable {@link GenderRMREstimator}.
  *
  * @class RMR
+ *
+ * @group From body size
  */
 export class RMR {
   /** Biological sex passed to the estimation strategy. */
@@ -130,6 +138,8 @@ export class RMR {
 /**
  * Strategy interface for Resting Metabolic Rate (RMR) estimation algorithms.
  * Implement this to add new equations without modifying existing code.
+ *
+ * @group From lean body mass
  */
 export interface RMRLBMEstimator {
   /**
@@ -147,6 +157,8 @@ export interface RMRLBMEstimator {
  * estimate for athletes or individuals with higher muscle mass.
  *
  * @see McArdle (2006), Essentials of Exercise Physiology, p. 266.
+ *
+ * @group From lean body mass
  */
 export class KatchMcArdleEstimator implements RMRLBMEstimator {
   /**
@@ -170,6 +182,8 @@ export class KatchMcArdleEstimator implements RMRLBMEstimator {
  *
  * When to use: Similar to Katch-McArdle, use when lean body mass is known.
  * Often preferred for athletes due to its accuracy in this population.
+ *
+ * @group From lean body mass
  */
 export class CunninghamEstimator implements RMRLBMEstimator {
   /**
@@ -194,6 +208,8 @@ export class CunninghamEstimator implements RMRLBMEstimator {
  * {@link RMRLBMEstimator}.
  *
  * @class RestingMetabolicRate
+ *
+ * @group From lean body mass
  */
 export class RestingMetabolicRate {
   private estimator: RMRLBMEstimator;

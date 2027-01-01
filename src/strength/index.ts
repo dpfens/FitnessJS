@@ -10,6 +10,8 @@ import { Gender } from "../enums.js";
    * Represents a class for comparing and calculating various exercise physiology metrics.
    * This class is useful for researchers, trainers, and athletes to evaluate performance
    * across different weight classes and genders.
+ *
+ * @group Strength scoring
    */
 export class Compare {
   private gender: Gender;
@@ -192,6 +194,8 @@ export class Compare {
  * Represents a Jump class for various exercise physiology calculations.
  * This class provides methods to calculate power output and force production
  * during vertical jumps using different formulas from exercise science literature.
+ *
+ * @group Jump power
  */
 export class Jump {
   /** Body weight in kg. */
@@ -211,6 +215,9 @@ export class Jump {
 
     /**
    * Calculates power output using the Bosco formula.
+   *
+   * Use this method for repeated jump tests to assess anaerobic power.
+   *
    * @param duration - Total duration of the test in seconds.
    * @param jump_count - Number of jumps performed during the test.
    * @param total_flight_time - Total flight time of all jumps in seconds.
@@ -221,7 +228,6 @@ export class Jump {
    * const power = jump.bosco(60, 30, 25);
    * console.log(power); // Output: Power in W/kg
    * 
-   * Use this method for repeated jump tests to assess anaerobic power.
      *
      * @remarks
      * Result is in W/kg, unlike the other jump formulas.
@@ -239,6 +245,9 @@ export class Jump {
 
     /**
    * Calculates power output using the Lewis formula.
+   *
+   * Use this method for quick power assessments based on vertical jump height.
+   *
    * @param vJumpHeight - Vertical jump height in meters.
    * @returns Power output in watts.
    * 
@@ -247,7 +256,6 @@ export class Jump {
    * const power = jump.lewis(0.5);
    * console.log(power); // Output: Power in watts
    * 
-   * Use this method for quick power assessments based on vertical jump height.
      *
      * @see Fox and Mathews (1974), The Interval Training, pp. 257-258.
    */
@@ -258,6 +266,9 @@ export class Jump {
 
     /**
    * Calculates power output using the Harman formula.
+   *
+   * Use this method when you need to differentiate between peak and average power.
+   *
    * @param vJumpHeight - Vertical jump height in meters.
    * @param peak - If true, calculates peak power; if false, calculates average power.
    * @returns Power output in watts.
@@ -268,7 +279,6 @@ export class Jump {
    * const avgPower = jump.harman(0.5);
    * console.log(peakPower, avgPower);
    * 
-   * Use this method when you need to differentiate between peak and average power.
      *
      * @see Harman et al. (1991), J Appl Sport Sci Res 5(3):116-120.
    */
@@ -283,6 +293,9 @@ export class Jump {
 
     /**
    * Calculates power output using the Johnson & Bahamonde (JB) formula.
+   *
+   * Use this method when you need to account for body height in power calculations.
+   *
    * @param vJumpHeight - Vertical jump height in meters.
    * @param peak - If true, calculates peak power; if false, calculates average power.
    * @returns Power output in watts.
@@ -293,7 +306,6 @@ export class Jump {
    * const avgPower = jump.jb(0.5);
    * console.log(peakPower, avgPower);
    * 
-   * Use this method when you need to account for body height in power calculations.
      *
      * @see Johnson and Bahamonde (1996), J Strength Cond Res 10(3):161-166.
    */
@@ -309,6 +321,9 @@ export class Jump {
 
     /**
    * Calculates power output using the Sayer formula.
+   *
+   * Use this method as an alternative to other power calculation formulas.
+   *
    * @param vJumpHeight - Vertical jump height in meters.
    * @returns Power output in watts.
    * 
@@ -317,7 +332,6 @@ export class Jump {
    * const power = jump.sayer(0.5);
    * console.log(power); // Output: Power in watts
    * 
-   * Use this method as an alternative to other power calculation formulas.
      *
      * @see Sayers et al. (1999), Med Sci Sports Exerc 31:572.
    */
@@ -329,6 +343,9 @@ export class Jump {
 
     /**
    * Calculates power output using the MK formula.
+   *
+   * Use this method when you have data on the time taken to reach maximum jump height.
+   *
    * @param vJumpHeight - Vertical jump height in meters.
    * @param time - Time to reach the maximum height in seconds.
    * @returns Power output in watts.
@@ -338,7 +355,6 @@ export class Jump {
    * const power = jump.mk(0.5, 0.3);
    * console.log(power); // Output: Power in watts
    * 
-   * Use this method when you have data on the time taken to reach maximum jump height.
      *
      * @remarks
      * Margaria-Kalamen test. Height in meters, time in seconds.
@@ -357,6 +373,8 @@ export class Jump {
  * Contract every 1RM estimator must satisfy on the *instance* side.
  * Pure/stateless — an instance holds no data of its own, it's just a
  * vehicle for the strategy's `estimate1RM` implementation.
+ *
+ * @group 1RM formulas
  */
 export interface OneRMEstimator {
   /**
@@ -379,6 +397,8 @@ export interface OneRMEstimator {
  * algebraic inverse (Brzycki, Epley, Mayhew, and the Reynolds formulas
  * don't), so this is a separate interface rather than a required part of
  * `OneRMEstimator`
+ *
+ * @group 1RM formulas
  */
 export interface WeightEstimator {
   /**
@@ -400,6 +420,8 @@ export interface WeightEstimator {
  * `implements` in TypeScript only checks the instance side of a class, so
  * static members like `isValid` have to be verified separately — see
  * `checkEstimators` below.
+ *
+ * @group 1RM formulas
  */
 export interface OneRMEstimatorClass<T extends OneRMEstimator = OneRMEstimator> {
   new (): T;
@@ -445,6 +467,8 @@ function checkEstimators<T extends readonly OneRMEstimatorClass[]>(classes: T): 
  * @remarks
  * Weights in kg. Studied in 30 college-aged women.
  * @see {@link http://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf | 1RM strength prediction equations (University of New Mexico)}
+ *
+ * @group 1RM formulas
  */
 export class Abadie implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -483,6 +507,8 @@ export class Abadie implements OneRMEstimator, WeightEstimator {
  * @remarks
  * Weights in kg.
  * @see Baechle, Earle and Wathen (2000), in Essentials of Strength Training and Conditioning, 2nd ed., pp. 395-425.
+ *
+ * @group 1RM formulas
  */
 export class Baechle implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -522,6 +548,8 @@ export class Baechle implements OneRMEstimator, WeightEstimator {
  * Weights in kg. Below 10 repetitions it estimates slightly higher than Epley.
  * @see Brzycki (1995), A Practical Approach to Strength Training.
  * @see Two-set method: Brzycki (2000), Fitness Management 16(7):34-37.
+ *
+ * @group 1RM formulas
  */
 export class Brzycki implements OneRMEstimator {
   /** Name used to look the formula up. */
@@ -578,6 +606,8 @@ export class Brzycki implements OneRMEstimator {
  * @remarks
  * Weights in kg. Below 10 repetitions it estimates slightly lower than Brzycki.
  * @see Epley (1985), Poundage Chart. Boyd Epley Workout.
+ *
+ * @group 1RM formulas
  */
 export class Epley implements OneRMEstimator {
   /** Name used to look the formula up. */
@@ -609,6 +639,8 @@ export class Epley implements OneRMEstimator {
  * @remarks
  * Weights in kg.
  * @see Landers (1985), National Strength and Conditioning Association Journal 6:60-61.
+ *
+ * @group 1RM formulas
  */
 export class Landers implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -662,6 +694,8 @@ export class Landers implements OneRMEstimator, WeightEstimator {
  * @remarks
  * Weights in kg. Intended for fewer than 11 repetitions.
  * @see Compared in LeSuer et al. (1997), J Strength Cond Res 11(4):211-213. {@link https://doi.org/10.1519/00124278-199711000-00001 | doi:10.1519/00124278-199711000-00001}
+ *
+ * @group 1RM formulas
  */
 export class Lombardi implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -702,6 +736,8 @@ export class Lombardi implements OneRMEstimator, WeightEstimator {
  * Weights in kg. Studied in 434 college students; intended for fewer than 15 repetitions.
  * @see Mayhew et al. (1992), J Appl Sport Sci Res 6:200-206.
  * @see Football variant (NFL-225 test): Mayhew et al. (1999), J Strength Cond Res 13(2):130-134.
+ *
+ * @group 1RM formulas
  */
 export class Mayhew implements OneRMEstimator {
   /** Name used to look the formula up. */
@@ -756,6 +792,8 @@ export class Mayhew implements OneRMEstimator {
  * @remarks
  * Weights in kg.
  * @see Compared in LeSuer et al. (1997), J Strength Cond Res 11(4):211-213. {@link https://doi.org/10.1519/00124278-199711000-00001 | doi:10.1519/00124278-199711000-00001}
+ *
+ * @group 1RM formulas
  */
 export class McGlothin implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -794,6 +832,8 @@ export class McGlothin implements OneRMEstimator, WeightEstimator {
  * @remarks
  * Weights in kg.
  * @see Compared in LeSuer et al. (1997), J Strength Cond Res 11(4):211-213. {@link https://doi.org/10.1519/00124278-199711000-00001 | doi:10.1519/00124278-199711000-00001}
+ *
+ * @group 1RM formulas
  */
 export class OConnor implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -832,6 +872,8 @@ export class OConnor implements OneRMEstimator, WeightEstimator {
  * @remarks
  * Weights in kg. Chest press only. The input weight is a 5-repetition maximum.
  * @see {@link http://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf | 1RM strength prediction equations (University of New Mexico)}
+ *
+ * @group 1RM formulas
  */
 export class ReynoldsCP implements OneRMEstimator {
   /** Name used to look the formula up. */
@@ -863,6 +905,8 @@ export class ReynoldsCP implements OneRMEstimator {
  * @remarks
  * Weights in kg. Leg press only. The input weight is a 5-repetition maximum.
  * @see {@link http://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf | 1RM strength prediction equations (University of New Mexico)}
+ *
+ * @group 1RM formulas
  */
 export class ReynoldsLP implements OneRMEstimator {
   /** Name used to look the formula up. */
@@ -894,6 +938,8 @@ export class ReynoldsLP implements OneRMEstimator {
  * @remarks
  * Weights in kg. Suited to upper body exercises and the leg press, and to older adults.
  * @see Compared in LeSuer et al. (1997), J Strength Cond Res 11(4):211-213. {@link https://doi.org/10.1519/00124278-199711000-00001 | doi:10.1519/00124278-199711000-00001}
+ *
+ * @group 1RM formulas
  */
 export class Wathan implements OneRMEstimator, WeightEstimator {
   /** Name used to look the formula up. */
@@ -921,7 +967,11 @@ export class Wathan implements OneRMEstimator, WeightEstimator {
   }
 }
 
-/** Registry of all known strategies, type-checked as a whole by `checkEstimators`. */
+/**
+ * Registry of all known strategies, type-checked as a whole by `checkEstimators`.
+ *
+ * @group 1RM selection and estimation
+ */
 export const estimators = checkEstimators([
   Abadie,
   Baechle,
@@ -937,7 +987,11 @@ export const estimators = checkEstimators([
   Wathan,
 ] as const);
 
-/** Union of every registered strategy's `formulaName`, e.g. `"Epley" | "Brzycki" | ...`. */
+/**
+ * Union of every registered strategy's `formulaName`, e.g. `"Epley" | "Brzycki" | ...`.
+ *
+ * @group 1RM selection and estimation
+ */
 export type FormulaName = (typeof estimators)[number]["formulaName"];
 
 /**
@@ -952,6 +1006,8 @@ export type FormulaName = (typeof estimators)[number]["formulaName"];
  * @example
  * const options = applicableEstimators(Gender.Male, 30, 8, 100);
  * options.map((e) => e.formulaName); // e.g. ["Baechle", "Brzycki", "Epley", ...]
+ *
+ * @group 1RM selection and estimation
  */
 export function applicableEstimators(
   gender: Gender,
@@ -976,6 +1032,8 @@ export function applicableEstimators(
  * @example
  * const Epley = getEstimator("Epley");
  * new Epley().estimate1RM(100, 8);
+ *
+ * @group 1RM selection and estimation
  */
 export function getEstimator(name: FormulaName): OneRMEstimatorClass {
   const found = estimators.find((e) => e.formulaName === name);
@@ -997,6 +1055,8 @@ export function getEstimator(name: FormulaName): OneRMEstimatorClass {
  *
  * @example
  * const oneRM = estimate1RM("Epley", Gender.Male, 30, 8, 100);
+ *
+ * @group 1RM selection and estimation
  */
 export function estimate1RM(
   name: FormulaName,
@@ -1018,6 +1078,8 @@ export function estimate1RM(
 /**
  * Represents various One Repetition Maximum (1RM) estimation methods.
  * Use this class to perform 1RM calculations based on gender and age.
+ *
+ * @group 1RM selection and estimation
  */
 export class RM {
   /** Biological sex of the lifter. */

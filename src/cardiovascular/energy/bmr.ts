@@ -52,17 +52,19 @@ export abstract class BaseBMREstimator implements BMREstimator {
 export class HB extends BaseBMREstimator {
   /**
    * Predicts BMR using the Harris-Benedict equation
+   *
+   * When to use: For general population BMR estimation, widely used but may overestimate in some cases
+   *
    * @param age Age in years
    * @param weight Weight in kg
    * @param height Height in meters
    * @returns Estimated BMR in kcal/day
    * 
    * @example
-   * const hbEstimator = new Fit.cardio.energy.HB(Gender.Female);
+   * const hbEstimator = new cardiovascular.energy.bmr.HB(Gender.Female);
    * const bmr = hbEstimator.predict(35, 65, 1.70);
    * console.log(bmr); // Outputs the estimated BMR
    * 
-   * When to use: For general population BMR estimation, widely used but may overestimate in some cases
    */
   predict(age: number, weight: number, height: number): number {
     check.age(age);
@@ -87,17 +89,19 @@ export class HB extends BaseBMREstimator {
 export class RevisedHB extends BaseBMREstimator {
   /**
    * Predicts BMR using the Revised Harris-Benedict equation
+   *
+   * When to use: For a more accurate BMR estimation compared to the original Harris-Benedict equation, especially for individuals with higher body mass
+   *
    * @param age Age in years
    * @param weight Weight in kg
    * @param height Height in meters
    * @returns Estimated BMR in kcal/day
    * 
    * @example
-   * const revisedHBEstimator = new Fit.cardio.energy.RevisedHB(Gender.Male);
+   * const revisedHBEstimator = new cardiovascular.energy.bmr.RevisedHB(Gender.Male);
    * const bmr = revisedHBEstimator.predict(38, 80, 1.80);
    * console.log(bmr); // Outputs the estimated BMR
    * 
-   * When to use: For a more accurate BMR estimation compared to the original Harris-Benedict equation, especially for individuals with higher body mass
    */
   predict(age: number, weight: number, height: number): number {
     check.age(age);
@@ -120,17 +124,19 @@ export class RevisedHB extends BaseBMREstimator {
 export class MSJ extends BaseBMREstimator {
   /**
    * Predicts BMR using the Mifflin-St Jeor equation
+   *
+   * When to use: Considered one of the most accurate equations for estimating BMR in non-obese individuals
+   *
    * @param age Age in years
    * @param weight Weight in kg
    * @param height Height in meters
    * @returns Estimated BMR in kcal/day
    * 
    * @example
-   * const msjEstimator = new Fit.cardio.energy.MSJ(Gender.Female);
+   * const msjEstimator = new cardiovascular.energy.bmr.MSJ(Gender.Female);
    * const bmr = msjEstimator.predict(35, 65, 1.70);
    * console.log(bmr); // Outputs the estimated BMR
    * 
-   * When to use: Considered one of the most accurate equations for estimating BMR in non-obese individuals
    */
   predict(age: number, weight: number, height: number): number {
     check.age(age);

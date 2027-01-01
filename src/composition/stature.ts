@@ -6,7 +6,11 @@
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
-/** Inputs for estimating stature from femur length. */
+/**
+ * Inputs for estimating stature from femur length.
+ *
+ * @group Stature
+ */
 export interface FemurStatureParams {
   /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
@@ -17,6 +21,8 @@ export interface FemurStatureParams {
 /**
  * Estimator interface for ancestry-specific stature estimation
  * from femur length (Trotter and Gleser 1952, 1958).
+ *
+ * @group Stature
  */
 export interface FemurStatureEstimator {
   /**
@@ -33,6 +39,8 @@ export interface FemurStatureEstimator {
  *
  * @see Trotter and Gleser (1952), Am J Phys Anthropol 10(4):463-514.
  * @see Trotter and Gleser (1958), Am J Phys Anthropol 16(1):79-123.
+ *
+ * @group Stature
  */
 export class AmericanWhiteStatureEstimator implements FemurStatureEstimator {
   /**
@@ -56,6 +64,8 @@ export class AmericanWhiteStatureEstimator implements FemurStatureEstimator {
  *
  * @see Trotter and Gleser (1952), Am J Phys Anthropol 10(4):463-514.
  * @see Trotter and Gleser (1958), Am J Phys Anthropol 16(1):79-123.
+ *
+ * @group Stature
  */
 export class AmericanBlackStatureEstimator implements FemurStatureEstimator {
   /**
@@ -88,6 +98,8 @@ export class AmericanBlackStatureEstimator implements FemurStatureEstimator {
  * @returns estimated living stature in meters
  *
  * @see Raxter, Auerbach and Ruff (2006), Am J Phys Anthropol 130(3):374-384.
+ *
+ * @group Stature
  */
 export function universalStature(height: number, age: number): number {
   check.height(height, 'skeletal height (m)');
@@ -101,6 +113,8 @@ export function universalStature(height: number, age: number): number {
  * @param gender - biological sex used to select the stride factor
  * @param height - height in meters
  * @returns estimated stride length in meters
+ *
+ * @group Stride length
  */
 export function strideLength(gender: Gender, height: number): number {
   check.gender(gender);

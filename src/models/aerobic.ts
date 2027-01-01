@@ -72,7 +72,7 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
     @static
     @param {Number} t1 = time
     @param {Number} d1 = old distance
-    @param {Number} d2 = new Fit.models.aerobic.distance
+    @param {Number} d2 = new models.aerobic.distance
     @param {Number} factor = fatigue factor in a given competition, defaults to model default: 1.06
     d1 & d2 must be in the same unit
     @returns {Number} t2 = estimated time to travel d2 in same unit as t1
@@ -125,7 +125,7 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
    * @param {number} d2 - Target distance
    * @returns {number} Estimated time
    * @example
-   * const riegel = new Fit.models.aerobic.Riegel(10000, 3600, Riegel.RUNNINGMEN);
+   * const riegel = new models.aerobic.Riegel(10000, 3600, models.aerobic.Riegel.RUNNINGMEN);
    * const estimatedTime = riegel.time(21097); // Estimate half-marathon time based on 10K performance
    */
   time(d2: number): number {
@@ -138,7 +138,7 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
    * @param {number} t2 - Target time
    * @returns {number} Estimated distance
    * @example
-   * const riegel = new Fit.models.aerobic.Riegel(5000, 1200, Riegel.RUNNINGWOMEN);
+   * const riegel = new models.aerobic.Riegel(5000, 1200, models.aerobic.Riegel.RUNNINGWOMEN);
    * const estimatedDistance = riegel.distance(3600); // Estimate distance covered in 1 hour based on 5K performance
    */
   distance(t2: number): number {
@@ -168,7 +168,7 @@ export class Cameron extends PerformanceModel implements TimeEstimatable {
     * @param {number} d2 - Target distance in miles
     * @returns {number} Estimated time in seconds
     * @example
-    * const cameron = new Fit.models.aerobic.Cameron(5, 1200); // 5 miles in 1200 seconds
+    * const cameron = new models.aerobic.Cameron(5, 1200); // 5 miles in 1200 seconds
     * const marathonTime = cameron.time(26.2); // Estimate marathon time
     */
   time(d2: number): number {
@@ -221,7 +221,7 @@ export class VV implements TimeEstimatable {
    * @param {number} [d2=42195.0] - Target distance (default is marathon distance in meters)
    * @returns {number} Estimated time in seconds
    * @example
-   * const vv = new Fit.models.aerobic.VV(10000, 2400); // 10K in 40 minutes
+   * const vv = new models.aerobic.VV(10000, 2400); // 10K in 40 minutes
    * const marathonTime = vv.time(50); // Estimate marathon time for 50 miles per week
    */
   time(mileage: number, d2=42195.0): number {
@@ -242,7 +242,7 @@ export class VV implements TimeEstimatable {
    * @param {number} [distance=42195.0] - Target distance (default is marathon distance in meters)
    * @returns {number} Estimated time in seconds
    * @example
-   * const vv = new Fit.models.aerobic.VV(5000, 1200); // 5K in 20 minutes
+   * const vv = new models.aerobic.VV(5000, 1200); // 5K in 20 minutes
    * const marathonTime = vv.time2(60, 10000, 2520, 42195); // Estimate marathon time based on 5K, 10K, and 60 miles per week
    */
   time2(mileage: number, d2: number, t2: number, distance=42195.0): number {

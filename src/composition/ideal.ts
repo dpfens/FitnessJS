@@ -11,7 +11,11 @@ function inchesOverFt(height: number, baseline: number): number {
   return (height - baseline) * 39.3701;
 }
 
-/** Inputs for ideal body weight formulas. */
+/**
+ * Inputs for ideal body weight formulas.
+ *
+ * @group Ideal body weight
+ */
 export interface IdealWeightParams {
   /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
@@ -21,6 +25,8 @@ export interface IdealWeightParams {
 
 /**
  * Estimator interface for ideal body weight estimation formulas.
+ *
+ * @group Ideal body weight
  */
 export interface IdealWeightEstimator {
   /**
@@ -37,6 +43,8 @@ export interface IdealWeightEstimator {
  *
  * @remarks
  * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
+ *
+ * @group Ideal body weight
  */
 export class HamwiEstimator implements IdealWeightEstimator {
   /**
@@ -59,6 +67,8 @@ export class HamwiEstimator implements IdealWeightEstimator {
  *
  * @remarks
  * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
+ *
+ * @group Ideal body weight
  */
 export class DevineEstimator implements IdealWeightEstimator {
   /**
@@ -81,6 +91,8 @@ export class DevineEstimator implements IdealWeightEstimator {
  *
  * @remarks
  * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
+ *
+ * @group Ideal body weight
  */
 export class RobinsonEstimator implements IdealWeightEstimator {
   /**
@@ -103,6 +115,8 @@ export class RobinsonEstimator implements IdealWeightEstimator {
  *
  * @remarks
  * Height in meters, result in kg. Adjusts a base weight for each inch above 5 feet.
+ *
+ * @group Ideal body weight
  */
 export class MillerEstimator implements IdealWeightEstimator {
   /**
@@ -122,6 +136,8 @@ export class MillerEstimator implements IdealWeightEstimator {
 
 /**
  * H. Lemmens et al. (2005). Gender-independent; `gender` is ignored.
+ *
+ * @group Ideal body weight
  */
 export class LemmensEstimator implements IdealWeightEstimator {
   /**
@@ -137,6 +153,8 @@ export class LemmensEstimator implements IdealWeightEstimator {
 /**
  * Context class for ideal body weight calculations.
  * Delegates to a pluggable IdealWeightEstimator.
+ *
+ * @group Ideal body weight
  */
 export class Ideal {
   private Estimator: IdealWeightEstimator;
@@ -175,6 +193,8 @@ export class Ideal {
  *
  * @param height - height in meters
  * @returns estimated weight in lb
+ *
+ * @group Ideal proportions
  */
 export function willoughbyWeight(height: number): number {
   check.height(height);
@@ -189,6 +209,8 @@ export function willoughbyWeight(height: number): number {
  *
  * @param height - height in meters
  * @returns estimated waist in inches
+ *
+ * @group Ideal proportions
  */
 export function willoughbyWaist(height: number): number {
   check.height(height);
