@@ -89,7 +89,7 @@ UnitConverter.addUnit('m^2', 'inches^2', 0.00064516);
 UnitConverter.addUnit('m^2', 'feet^2', 0.0929);
 UnitConverter.addUnit('m^2', 'miles^2', 2.59e6);
 UnitConverter.addUnit('m^2', 'leagues^2', 3.087e7);
-UnitConverter.addUnit('m^2', 'yards^2', 2.590);
+UnitConverter.addUnit('m^2', 'yards^2', 0.83612736);
 UnitConverter.addUnit('m^2', 'acres', 4046.86);
 
 // ---- Volume (base = m^3) ----
@@ -149,22 +149,19 @@ UnitConverter.addUnit('W', 'ft-lbf/s', 1.35582);
 
 // ---- METs ----
 UnitConverter.addUnit('MET', 'MET', 1);
-UnitConverter.addUnit('MET', 'mL/kg/min', 3.5);
-UnitConverter.addAlias('mL/kg/min', 'kcal/kg/hr');
+UnitConverter.addUnit('MET', 'mL/kg/min', 1 / 3.5);
+UnitConverter.addAlias('MET', 'kcal/kg/hr');
 
 // ---- Pace (base = min/mile) ----
-// NOTE: these are inverse-rate quantities (time per distance). The linear
-// multiplier model below only produces correct results if each multiplier
-// is (base-unit-per-target-unit) consistently derived from a true rate
-// conversion — verify against known reference values before relying on this
-// table, several of the original constants looked inverted.
+// Each multiplier is the number of min/mile in one of the target unit.
+const METERS_PER_MILE = 1609.344;
 UnitConverter.addUnit('min/mile', 'min/mile', 1);
-UnitConverter.addUnit('min/mile', 'min/km', 0.621371);
-UnitConverter.addUnit('min/mile', 'hour/km', 0.0103562);
-UnitConverter.addUnit('min/mile', 's/m', 0.0372823);
-UnitConverter.addUnit('min/mile', 'min/m', 0.000621371);
-UnitConverter.addUnit('min/mile', 's/100m', 3.72822715);
-UnitConverter.addUnit('min/mile', 's/ft', 0.01136361);
-UnitConverter.addUnit('min/mile', 'min/ft', 0.000189394);
-UnitConverter.addUnit('min/mile', 's/yd', 0.0340909);
-UnitConverter.addUnit('min/mile', 's/100yd', 3.40909091);
+UnitConverter.addUnit('min/mile', 'min/km', METERS_PER_MILE / 1000);
+UnitConverter.addUnit('min/mile', 'hour/km', (60 * METERS_PER_MILE) / 1000);
+UnitConverter.addUnit('min/mile', 's/m', METERS_PER_MILE / 60);
+UnitConverter.addUnit('min/mile', 'min/m', METERS_PER_MILE);
+UnitConverter.addUnit('min/mile', 's/100m', METERS_PER_MILE / 6000);
+UnitConverter.addUnit('min/mile', 's/ft', 5280 / 60);
+UnitConverter.addUnit('min/mile', 'min/ft', 5280);
+UnitConverter.addUnit('min/mile', 's/yd', 1760 / 60);
+UnitConverter.addUnit('min/mile', 's/100yd', 1760 / 6000);

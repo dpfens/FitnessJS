@@ -1,4 +1,4 @@
-export type { SkinfoldDensityEstimator, SkinfoldDensityParams } from './density.js'
+export type { SkinfoldDensityEstimator, SkinfoldFatEstimator, SkinfoldDensityParams } from './density.js'
 export * as density from './density.js'
 export type { BmiFatEstimator, BmiFatParams } from './fat.js'
 export * as fat from './fat.js'

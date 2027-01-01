@@ -1,0 +1,99 @@
+import { describe, it, expect } from '@jest/globals';
+import { Gender } from '../enums.js';
+import * as density from './density.js';
+import * as fat from './fat.js';
+import * as ideal from './ideal.js';
+import { bai, bsi, whr, BmiStrategy } from './indices.js';
+import { MostellerStrategy, DuboisStrategy } from './surface-area.js';
+
+describe('indices', () => {
+  it('computes BMI and waist-to-hip ratio', () => {
+    expect(new BmiStrategy().calculate({ height: 1.8, weight: 80 })).toBeCloseTo(24.69);
+    expect(whr(80, 100)).toBeCloseTo(0.8);
+  });
+
+  it('BAI takes hip circumference in cm', () => {
+    expect(bai(1.7, 100)).toBeCloseTo(27.11, 1);
+  });
+
+  it('BSI matches the ABSI definition (waist in cm, height in m)', () => {
+    expect(bsi(1.75, 25, 85)).toBeCloseTo(0.85 / (25 ** (2 / 3) * Math.sqrt(1.75)), 6);
+  });
+});
+
+describe('surface area', () => {
+  const params = { gender: Gender.Male, height: 1.8, weight: 80 };
+
+  it('computes Mosteller and DuBois', () => {
+    expect(new MostellerStrategy().calculate(params)).toBeCloseTo(2.0);
+    expect(new DuboisStrategy().calculate(params)).toBeCloseTo(2.0, 1);
+  });
+});
+
+describe('body fat', () => {
+  it('converts density with Siri', () => {
+    expect(new fat.SiriFatEstimator().estimate({ bd: 1.06 })).toBeCloseTo(0.1698, 4);
+  });
+
+  it('adult BMI equation (Deurenberg) increases with age', () => {
+    const estimator = new fat.AdultBmiFatEstimator();
+    const params = { age: 30, weight: 81, height: 1.8 }; // BMI 25
+    expect(estimator.estimate({ ...params, gender: Gender.Male })).toBeCloseTo(0.207);
+    expect(estimator.estimate({ ...params, gender: Gender.Female })).toBeCloseTo(0.315);
+  });
+
+  it('waistFat returns a fraction like the other estimators', () => {
+    expect(fat.waistFat(Gender.Male, 80, 0.85)).toBeCloseTo(0.1479, 3);
+  });
+});
+
+describe('skinfolds', () => {
+  it('density estimators return g/cc', () => {
+    const d = new density.Density(
+      Gender.Male, 25, 80, new density.SkinfoldDensityWhiteMaleEstimator(),
+    );
+    expect(d.skinfoldDb(40)).toBeCloseTo(1.0724, 4);
+  });
+
+  it('child and collegiate estimators return a body fat fraction', () => {
+    const params = { gender: Gender.Male, age: 20, sum: 40 };
+    expect(new density.SkinfoldDensityChildEstimator().estimateFat(params)).toBeCloseTo(0.304);
+    expect(
+      new density.SkinfoldDensityCollegiateAthleteWhiteEstimator().estimateFat(params),
+    ).toBeCloseTo(0.12526);
+    expect(
+      new density.SkinfoldDensityCollegiateAthleteBlackEstimator().estimateFat(params),
+    ).toBeCloseTo(0.10528);
+  });
+
+  it('body volume is in litres, with residual and gut volume in mL', () => {
+    const d = new density.Density(Gender.Male, 30, 80);
+    expect(d.bodyVol(3, 1200, 100)).toBeCloseTo(75.7);
+    expect(d.bodyVol(3, 1200)).toBeCloseTo(75.7);
+  });
+});
+
+describe('ideal weight takes height in metres', () => {
+  const estimate = (e: ideal.IdealWeightEstimator, gender: Gender, height: number) =>
+    new ideal.Ideal(e, gender, height).estimate();
+  const fiveTen = 70 * 0.0254;
+
+  it.each([
+    ['Hamwi', new ideal.HamwiEstimator(), 75],
+    ['Devine', new ideal.DevineEstimator(), 73],
+    ['Robinson', new ideal.RobinsonEstimator(), 71],
+    ['Miller', new ideal.MillerEstimator(), 70.3],
+  ])('%s, 5 ft 10 in male', (_name, estimator, expected) => {
+    expect(estimate(estimator, Gender.Male, fiveTen)).toBeCloseTo(expected, 3);
+  });
+
+  it('subtracts below 5 ft instead of wrapping around', () => {
+    // 1.50 m is 0.945 in under 5 ft
+    expect(estimate(new ideal.DevineEstimator(), Gender.Female, 1.5)).toBeCloseTo(43.33, 1);
+  });
+
+  it('computes Willoughby weight (lb) and waist (in) from metres', () => {
+    expect(ideal.willoughbyWeight(fiveTen)).toBeCloseTo(179.96, 1);
+    expect(ideal.willoughbyWaist(fiveTen)).toBeCloseTo(32.09, 1);
+  });
+});

@@ -118,9 +118,9 @@ export class Compare {
           coefficientB = 148.026;
       }
       if(this.weight > coefficientB) {
-            return 1;
+            return obtainedTotal;
       }
-      const exponent: number = Math.pow( coefficientA * Math.log10(this.weight/coefficientB), 2 );
+      const exponent: number = coefficientA * Math.pow( Math.log10(this.weight/coefficientB), 2 );
       const multiplier: number = Math.pow(10, exponent);
       return multiplier * obtainedTotal;
   }
@@ -207,7 +207,7 @@ export class Jump {
    * Use this method for quick power assessments based on vertical jump height.
    */
     lewis(vJumpHeight: number): number {
-        return Math.sqrt(4.9 * this.weight) * Math.sqrt(vJumpHeight) * 9.81;
+        return Math.sqrt(4.9) * this.weight * Math.sqrt(vJumpHeight) * 9.81;
     }
 
     /**
@@ -229,7 +229,7 @@ export class Jump {
         if(peak) {
             return 61.9*vJumpHeightCm + 36*this.weight + 1822;
         }
-        return 21.1 *vJumpHeightCm + 2.3*this.weight + 1393;
+        return 21.2*vJumpHeightCm + 23*this.weight - 1393;
     }
 
     /**
@@ -250,7 +250,7 @@ export class Jump {
         const bodyHeightCm: number = this.height * 100;
         const vJumpHeightCm: number = vJumpHeight * 100;
         if(peak) {
-            return 78.6*vJumpHeightCm +60.3*this.weight + 15.3*bodyHeightCm + 1308;
+            return 78.6*vJumpHeightCm +60.3*this.weight - 15.3*bodyHeightCm - 1308;
         }
         return 43.8*vJumpHeightCm + 32.7*this.weight - 16.8*bodyHeightCm + 431;
     }
@@ -602,7 +602,8 @@ export class Mayhew implements OneRMEstimator {
    * @returns The estimated 1-rep max, in kilograms, for a football-specific bench press population.
    */
   football(reps: number): number {
-    return 226.7 + 7.1 * reps;
+    // The published regression is in pounds.
+    return (226.7 + 7.1 * reps) * 0.45359237;
   }
 }
 

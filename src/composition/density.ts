@@ -11,20 +11,30 @@ export interface SkinfoldDensityParams {
  * estimation formulas.
  */
 export interface SkinfoldDensityEstimator {
+  /** @returns body density in g/cc */
   estimate(params: SkinfoldDensityParams): number;
 }
 
+/**
+ * Estimator interface for skinfold formulas that give body fat directly,
+ * skipping body density.
+ */
+export interface SkinfoldFatEstimator {
+  /** @returns body fat percentage as a decimal */
+  estimateFat(params: SkinfoldDensityParams): number;
+}
+
 /** Skinfold density formula for children */
-export class SkinfoldDensityChildEstimator implements SkinfoldDensityEstimator {
+export class SkinfoldDensityChildEstimator implements SkinfoldFatEstimator {
   /**
    * @param sum - sum2SKF in mm
-   * @returns %body density
+   * @returns body fat percentage as a decimal
    */
-  estimate({ gender, sum }: SkinfoldDensityParams): number {
+  estimateFat({ gender, sum }: SkinfoldDensityParams): number {
     if (gender === Gender.Female) {
-      return 0.61 * sum + 5.1;
+      return (0.61 * sum + 5.1) / 100;
     }
-    return 0.735 * sum + 1.0;
+    return (0.735 * sum + 1.0) / 100;
   }
 }
 
@@ -34,7 +44,7 @@ export class SkinfoldDensityBlackHispanicFemaleEstimator
 {
   /**
    * @param sum - sum7SKF in mm (chest + abdomen + thigh + triceps + subscapular + suprailiac + midaxilla)
-   * @returns %body density
+   * @returns body density in g/cc
    */
   estimate({ gender, age, sum }: SkinfoldDensityParams): number {
     if (gender === Gender.Female) {
@@ -54,7 +64,7 @@ export class SkinfoldDensityWhiteMaleEstimator
 {
   /**
    * @param sum - sum3SKF in mm (chest + abdomen + thigh)
-   * @returns %body density
+   * @returns body density in g/cc
    */
   estimate({ age, sum }: SkinfoldDensityParams): number {
     return (
@@ -69,7 +79,7 @@ export class SkinfoldDensityWhiteFemaleAnorexicEstimator
 {
   /**
    * @param sum - sum3SKF in mm (triceps + suprailiac + thigh)
-   * @returns %body density
+   * @returns body density in g/cc
    */
   estimate({ age, sum }: SkinfoldDensityParams): number {
     return (
@@ -104,33 +114,33 @@ export class SkinfoldDensityAthleteEstimator
 
 /** Skinfold density formula for Black collegiate athletes, ages 18-34 */
 export class SkinfoldDensityCollegiateAthleteBlackEstimator
-  implements SkinfoldDensityEstimator
+  implements SkinfoldFatEstimator
 {
   /**
    * @param sum - sum3SKF in mm (abdomen + thigh + triceps)
-   * @returns body density in g/cc
+   * @returns body fat percentage as a decimal
    */
-  estimate({ gender, sum }: SkinfoldDensityParams): number {
+  estimateFat({ gender, sum }: SkinfoldDensityParams): number {
     if (gender === Gender.Female) {
-      return 8.997 + 0.2468 * sum - 1.998;
+      return (8.997 + 0.2468 * sum - 1.998) / 100;
     }
-    return 8.997 + 0.2468 * sum - 6.343 * 1 - 1.998;
+    return (8.997 + 0.2468 * sum - 6.343 - 1.998) / 100;
   }
 }
 
 /** Skinfold density formula for white collegiate athletes, ages 18-34 */
 export class SkinfoldDensityCollegiateAthleteWhiteEstimator
-  implements SkinfoldDensityEstimator
+  implements SkinfoldFatEstimator
 {
   /**
    * @param sum - sum3SKF in mm (abdomen + thigh + triceps)
-   * @returns body density in g/cc
+   * @returns body fat percentage as a decimal
    */
-  estimate({ gender, sum }: SkinfoldDensityParams): number {
+  estimateFat({ gender, sum }: SkinfoldDensityParams): number {
     if (gender === Gender.Female) {
-      return 8.997 + 0.2468 * sum;
+      return (8.997 + 0.2468 * sum) / 100;
     }
-    return 8.997 + 0.2468 * sum - 6.343 * 1;
+    return (8.997 + 0.2468 * sum - 6.343) / 100;
   }
 }
 
@@ -164,7 +174,7 @@ export class Density {
   /**
    * Delegates to the configured skinfold density Estimator.
    * @param sum - skinfold sum in mm; which skinfolds are summed depends on the Estimator in use
-   * @returns %body density (or body density in g/cc, depending on Estimator)
+   * @returns body density in g/cc
    */
   skinfoldDb(sum: number): number {
     if (!this.skinfoldEstimator) {
@@ -192,12 +202,13 @@ export class Density {
 
   /**
    * Computes body volume from underwater weighing.
-   * @param uww - underwater weight
+   * @param uww - underwater weight in kg
    * @param rv - residual volume in mL
    * @param gv - volume of air in the gastrointestinal tract in mL (default: 100mL)
-   * @returns body volume
+   * @returns body volume in litres
    */
-  bodyVol(uww: number, rv: number, gv: number): number {
-    return (this.weight - uww) / 1.0 - (rv - gv);
+  bodyVol(uww: number, rv: number, gv: number = 100): number {
+    // Water density is taken as 1.0 kg/L.
+    return (this.weight - uww) / 1.0 - (rv + gv) / 1000;
   }
 }

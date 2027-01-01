@@ -884,6 +884,11 @@ export function estimateHours(kcal: number, mets: number, kg: number): number {
 	return kcal/(mets * kg);
 }
 
+/*
+@param {Number} mets MET value of exercise
+@param {Number} weight body mass in kg
+@returns {Number} energy expenditure in kcal/minute
+*/
 export function toKCal(mets: number, weight: number):number {
 	return (mets * 3.5 * weight)/200;
 }

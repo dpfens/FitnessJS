@@ -175,12 +175,13 @@ export class VV implements TimeEstimatable {
 
   protected riegel_velocity(distance: number): number {
     const adj_timer = this.adj_timer(this.d1, this.t1);
-    return distance/(adj_timer* Math.pow(distance/this.d1,1.06) );
+    return distance/(adj_timer* Math.pow(distance/this.d1,1.07) );
   }
 
   /**
-   * Estimate time for a given mileage using the VV model.
-   * @param {number} mileage - Weekly mileage
+   * Estimate time for a given mileage using the Vickers-Vertosick model.
+   * Distances are in meters and times in seconds.
+   * @param {number} mileage - Weekly mileage in miles
    * @param {number} [d2=42195.0] - Target distance (default is marathon distance in meters)
    * @returns {number} Estimated time in seconds
    * @example
@@ -189,7 +190,7 @@ export class VV implements TimeEstimatable {
    */
   time(mileage: number, d2=42195.0): number {
       const riegel_velocity = this.riegel_velocity(d2);
-      const velocity = 0.16018617+(0.83076202*riegel_velocity)+(0.6423826*(mileage/10) );
+      const velocity = 0.16018617+(0.83076202*riegel_velocity)+(0.06423826*(mileage/10) );
       const minutes = (d2/60)/velocity;
       const seconds = minutes * 60;
       return seconds;

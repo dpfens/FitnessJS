@@ -1,20 +1,12 @@
 /*
 @param {Number} time of performance (seconds)
-@param {Number} current temperature (farenheit)
+@param {Number} current temperature (Fahrenheit), at most 100
 @return {Number} temperature-adjusted time (seconds)
 */
-export function temperature(seconds: number) {
-  const factors: Record<string, number> = {
-    "60F": 1,
-    "65F": 1.0075,
-    "70F": 1.015,
-    "75F": 1.0225,
-    "80F": 1.03,
-    "85F": 1.0375,
-    "90F": 1.045,
-    "95F": 1.0525,
-    "100F" : 1.06
-  };
-
-  return seconds * factors[seconds + "F"];
+export function temperature(seconds: number, fahrenheit: number): number {
+  // The published table adds 0.75% for every 5 degrees above 60F, up to 100F.
+  if (fahrenheit > 100) {
+    throw new RangeError('Temperature adjustment is only defined up to 100F');
+  }
+  return seconds * (1 + 0.0015 * Math.max(0, fahrenheit - 60));
 }

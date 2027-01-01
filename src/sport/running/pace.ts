@@ -23,7 +23,7 @@ export function hrSpeed(percentHR: number, vO2Max: number): number {
 /*
   @param {Number} percentHR in decimal form
   @param {Number} vO2Max in mL/(kg•min)
-  @returns {Number} pace in min/mile
+  @returns {Number} pace in min/km
 */
 export function hrPace(percentHR: number, vO2Max: number): number {
   const kph = hrSpeed(percentHR, vO2Max);

@@ -56,14 +56,16 @@ export class PandolfStrategy implements TerrainEnergyExpenditureEstimator {
     return (
       1.5 * weight +
       2.0 * totalWeight * Math.pow(load / weight, 2) +
-      terrain * totalWeight * (1.5 * Math.pow(speed, 2) + 0.25 * speed * slope)
+      terrain * totalWeight * (1.5 * Math.pow(speed, 2) + 0.35 * speed * (slope * 100))
     );
   }
 }
 
 /**
  * estimates energy expenditure using the Santee equation
- * (a modified version of the Pandolf equation).
+ * (the Pandolf equation with a correction for negative grades).
+ * Uses the `25 * speed^2` term given by Looney et al. (2018), Mil Med 183(9-10),
+ * which reports the minus sign in the original publication as an error.
  *
  * When to use: For more accurate energy expenditure estimation during
  * downhill walking with loads.
@@ -85,18 +87,21 @@ export class SanteeStrategy implements TerrainEnergyExpenditureEstimator {
    * console.log(energyExpenditure);
    */
   estimate(params: TerrainEnergyExpenditureParams): number {
+    const level = new PandolfStrategy().estimate(params);
     const { weight, speed, load, terrain, slope } = params;
+    if (slope >= 0) {
+      return level;
+    }
     const totalWeight = weight + load;
-    const energy = speed * slope;
-    const speedSquared = Math.pow(speed, 2);
+    const grade = slope * 100;
 
-    const part1 = 1.5 * weight + 2 * Math.pow(load / weight, 2);
-    const part2 = terrain * totalWeight * (1.5 * speedSquared + 0.35 * energy);
-    const part3_1 = (energy * totalWeight) / 3.5;
-    const part3_2 = (totalWeight * Math.pow(slope + 6, 2)) / weight;
-    const part3_3 = 25 - speedSquared;
+    const correction =
+      terrain *
+      ((grade * totalWeight * speed) / 3.5 -
+        (totalWeight * Math.pow(grade + 6, 2)) / weight +
+        25 * Math.pow(speed, 2));
 
-    return part1 + part2 - terrain * (part3_1 - part3_2 + part3_3);
+    return level - correction;
   }
 }
 

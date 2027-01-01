@@ -160,16 +160,16 @@ export class VO2MaxEstimation {
 
   /**
    * Ebbeling single-stage submaximal treadmill test.
-   * @param speed - treadmill speed
+   * @param speed - treadmill speed in mph
    * @param hr - steady-state heart rate
    */
   ebbelingTreadmill(speed: number, hr: number): number {
-    const genderTerm = this.gender === Gender.Female ? 0 : 5.48;
+    const genderTerm = this.gender === Gender.Female ? 0 : 5.98;
     return (
       15.1 +
       21.8 * speed -
       0.327 * hr -
-      0.263 * this.age +
+      0.263 * speed * this.age +
       0.00504 * (hr * this.age) +
       genderTerm
     );
@@ -184,7 +184,8 @@ export class VO2MaxEstimation {
    */
   curetonChild(time: number): number {
     const bmi = this.weight / Math.pow(this.height, 2);
-    return 108.94 - 8.41 * time + 0.34 * Math.pow(time, 2) + 0.21 * this.age - 0.84 * bmi;
+    const ageTerm = this.gender === Gender.Female ? 0 : 0.21 * this.age;
+    return 108.94 - 8.41 * time + 0.34 * Math.pow(time, 2) + ageTerm - 0.84 * bmi;
   }
 
   /**
@@ -269,7 +270,7 @@ export class EnergyCostEstimation {
    * @param grade - treadmill grade as a decimal fraction (e.g. 0.05 for 5%)
    */
   walkingGross(speed: number, grade: number): number {
-    return 0.1 * speed + 1.8 * speed * grade;
+    return 0.1 * speed + 1.8 * speed * grade + 3.5;
   }
 
   /**
@@ -278,7 +279,7 @@ export class EnergyCostEstimation {
    * @param grade - treadmill grade as a decimal fraction
    */
   runningGross(speed: number, grade: number): number {
-    return 0.2 * speed + 0.9 * speed * grade;
+    return 0.2 * speed + 0.9 * speed * grade + 3.5;
   }
 
   /**
@@ -287,7 +288,7 @@ export class EnergyCostEstimation {
    * @param work - work rate in kgm/min
    */
   legErgometryGross(mass: number, work: number): number {
-    return 3.5 + 1.8 * (work / mass);
+    return 1.8 * (work / mass) + 7;
   }
 
   /**
@@ -296,7 +297,7 @@ export class EnergyCostEstimation {
    * @param work - work rate in kgm/min
    */
   armErgometryGross(mass: number, work: number): number {
-    return 3.0 * (work / mass);
+    return 3.0 * (work / mass) + 3.5;
   }
 
   /**
@@ -304,7 +305,7 @@ export class EnergyCostEstimation {
    * @param frequency - stepping rate in steps/min
    */
   steppingGross(frequency: number): number {
-    return 0.2 * frequency + frequency * this.height * 1.8 * 1.33;
+    return 0.2 * frequency + frequency * this.height * 1.8 * 1.33 + 3.5;
   }
 }
 

@@ -86,9 +86,9 @@ export class AdultBmiFatEstimator implements BmiFatEstimator {
   estimate({ gender, age, weight, height }: BmiFatParams): number {
     const bmi = weight / Math.pow(height, 2);
     if (gender === Gender.Female) {
-      return (1.2 * bmi - 0.23 * age - 5.4) / 100;
+      return (1.2 * bmi + 0.23 * age - 5.4) / 100;
     }
-    return (1.2 * bmi - 0.23 * age - 10.8 - 5.4) / 100;
+    return (1.2 * bmi + 0.23 * age - 10.8 - 5.4) / 100;
   }
 }
 
@@ -108,7 +108,7 @@ export function waistFat(
   const weightLb = weight * 2.2;
   const waistCircumferenceInches = waistCircumference * 39.3701;
   if (gender === Gender.Female) {
-    return (100 * (-76.76 + 4.15 * waistCircumferenceInches - 0.082 * weightLb)) / weightLb;
+    return (-76.76 + 4.15 * waistCircumferenceInches - 0.082 * weightLb) / weightLb;
   }
-  return (100 * (-98.42 + 4.15 * waistCircumferenceInches - 0.082 * weightLb)) / weightLb;
+  return (-98.42 + 4.15 * waistCircumferenceInches - 0.082 * weightLb) / weightLb;
 }

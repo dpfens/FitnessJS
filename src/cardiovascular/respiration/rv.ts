@@ -44,7 +44,7 @@ export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator 
   estimate({ gender, age, height, weight }: ResidualVolumeParams): number {
     const heightCm = height * 100;
     if (gender === Gender.Female) {
-      return 0.007 * age + 0.0268 * height - 3.42;
+      return 0.007 * age + 0.0268 * heightCm - 3.42;
     }
     return 0.022 * age + 0.0198 * heightCm - 0.015 * weight - 1.54;
   }
@@ -54,7 +54,7 @@ export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator 
 export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
   estimate({ age, height }: ResidualVolumeParams): number {
     const heightCm = height * 100;
-    return 0.21 * age + 0.023 * heightCm - 2.978;
+    return 0.021 * age + 0.023 * heightCm - 2.978;
   }
 }
 

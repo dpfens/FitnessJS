@@ -53,7 +53,7 @@ export abstract class TEEEstimator {
      *
      * @param weight Weight in kg
      * @param mets Metabolic Equivalent of Task (MET) value for the activity
-     * @returns Energy expenditure in kcal/hour
+     * @returns Energy expenditure in kcal/minute
      *
      * @example
      * const teeEstimator = new Fit.cardio.energy.TEEEstimator(Gender.Male, PAL.Active);

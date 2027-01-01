@@ -146,9 +146,8 @@ export class MassIndexCalculator {
  * @returns The BAI value.
  */
 export function bai(height: number, hipCircumference: number): number {
-  const numerator = 100 * hipCircumference;
   const denominator = height * Math.sqrt(height);
-  return numerator / denominator - 18;
+  return hipCircumference / denominator - 18;
 }
 
 /**
@@ -163,7 +162,8 @@ export function bai(height: number, hipCircumference: number): number {
  * @returns The BSI value.
  */
 export function bsi(height: number, bmi: number, waistCircumference: number): number {
-  return (waistCircumference / Math.pow(bmi, 2 / 3)) * Math.pow(height, 0.5);
+  const waistMeters = waistCircumference / 100;
+  return waistMeters / (Math.pow(bmi, 2 / 3) * Math.sqrt(height));
 }
 
 /** Inputs required to compute the {@link sbsi | Surface-based Body Shape Index}. */

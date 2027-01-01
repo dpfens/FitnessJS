@@ -1,14 +1,13 @@
 import { Gender } from "../enums.js";
 
-function inchesOverFt(value: number, upperBound: number): number {
-  const inches = value * 39.3701;
-  const upperBoundInches = upperBound * 39.3701;
-  return inches % upperBoundInches;
+/** Inches by which `height` exceeds `baseline` (both in meters); negative if shorter. */
+function inchesOverFt(height: number, baseline: number): number {
+  return (height - baseline) * 39.3701;
 }
 
 export interface IdealWeightParams {
   gender: Gender;
-  height: number; // in inches, unless noted otherwise per Estimator
+  height: number; // in meters
 }
 
 /**
@@ -23,7 +22,7 @@ export interface IdealWeightEstimator {
  */
 export class HamwiEstimator implements IdealWeightEstimator {
   /**
-   * @param height - height in inches
+   * @param height - height in meters
    * @returns ideal weight in kg
    */
   estimate({ gender, height }: IdealWeightParams): number {
@@ -40,7 +39,7 @@ export class HamwiEstimator implements IdealWeightEstimator {
  */
 export class DevineEstimator implements IdealWeightEstimator {
   /**
-   * @param height - height in inches
+   * @param height - height in meters
    * @returns ideal weight in kg
    */
   estimate({ gender, height }: IdealWeightParams): number {
@@ -57,7 +56,7 @@ export class DevineEstimator implements IdealWeightEstimator {
  */
 export class RobinsonEstimator implements IdealWeightEstimator {
   /**
-   * @param height - height in inches
+   * @param height - height in meters
    * @returns ideal weight in kg
    */
   estimate({ gender, height }: IdealWeightParams): number {
@@ -74,7 +73,7 @@ export class RobinsonEstimator implements IdealWeightEstimator {
  */
 export class MillerEstimator implements IdealWeightEstimator {
   /**
-   * @param height - height in inches
+   * @param height - height in meters
    * @returns ideal weight in kg
    */
   estimate({ gender, height }: IdealWeightParams): number {
@@ -91,7 +90,7 @@ export class MillerEstimator implements IdealWeightEstimator {
  */
 export class LemmensEstimator implements IdealWeightEstimator {
   /**
-   * @param height - height in meters (note: differs from the other strategies, which use inches)
+   * @param height - height in meters
    * @returns ideal weight in kg
    */
   estimate({ height }: IdealWeightParams): number {
@@ -128,7 +127,7 @@ export class Ideal {
  * Estimates an athlete's ideal weight based on height.
  * H. Willoughby.
  *
- * @param height - height in inches
+ * @param height - height in meters
  * @returns estimated weight in lb
  */
 export function willoughbyWeight(height: number): number {
@@ -141,7 +140,7 @@ export function willoughbyWeight(height: number): number {
  * Estimates an athlete's ideal waist size based on height.
  * H. Willoughby.
  *
- * @param height - height in inches
+ * @param height - height in meters
  * @returns estimated waist in inches
  */
 export function willoughbyWaist(height: number): number {
