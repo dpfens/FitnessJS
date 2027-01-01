@@ -1,3 +1,4 @@
+import * as check from '../validation.js';
 export type UnitTime = 'years' | 'days' | 'hours' | 'minutes' | 'seconds' | 'milliseconds'
 
 /*
@@ -6,6 +7,8 @@ export type UnitTime = 'years' | 'days' | 'hours' | 'minutes' | 'seconds' | 'mil
   @returns {Number} difference in units specified in the unit parameter
 */
 export function dateDelta(a: Date, b: Date, unit: UnitTime) {
+  check.finite(a.getTime(), 'date a');
+  check.finite(b.getTime(), 'date b');
   const units: Record<UnitTime, number> = {
     years : 1000 * 60 * 60 * 24 * 365,
     days : 1000 * 60 * 60 * 24,

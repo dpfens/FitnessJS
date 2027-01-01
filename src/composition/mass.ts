@@ -1,9 +1,10 @@
+import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
 export interface ResistanceParams {
   gender: Gender;
   age: number; // in years
-  height: number; // in cm
+  height: number; // in meters
   weight: number; // in kg
   resistance: number; // in ohms
 }
@@ -31,8 +32,13 @@ export interface FatFreeMassEstimator<T extends ResistanceParams = ResistancePar
  */
 export class FfmChildEstimator implements FatFreeMassEstimator<ReactanceParams> {
   estimate({ height, weight, resistance, reactance }: ReactanceParams): number {
+    check.nonNegative(reactance, 'reactance (ohms)');
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
+    check.positive(resistance, 'resistance (ohms)');
+    const heightCm = height * 100;
     return (
-      0.62 * (Math.pow(height, 2) / resistance) +
+      0.62 * (Math.pow(heightCm, 2) / resistance) +
       0.21 * weight +
       0.1 * reactance +
       4.2
@@ -46,7 +52,11 @@ export class FfmChildEstimator implements FatFreeMassEstimator<ReactanceParams> 
  */
 export class FfmAdolescentEstimator implements FatFreeMassEstimator {
   estimate({ height, weight, resistance }: ResistanceParams): number {
-    return 0.61 * (Math.pow(height, 2) / resistance) + 0.25 * weight + 1.31;
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
+    check.positive(resistance, 'resistance (ohms)');
+    const heightCm = height * 100;
+    return 0.61 * (Math.pow(heightCm, 2) / resistance) + 0.25 * weight + 1.31;
   }
 }
 
@@ -58,16 +68,22 @@ export class FfmAdolescentEstimator implements FatFreeMassEstimator {
  */
 export class FfmAdultLeanEstimator implements FatFreeMassEstimator {
   estimate({ gender, age, height, weight, resistance }: ResistanceParams): number {
+    check.gender(gender);
+    check.age(age);
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
+    check.positive(resistance, 'resistance (ohms)');
+    const heightCm = height * 100;
     if (gender === Gender.Female) {
       return (
-        0.000646 * Math.pow(height, 2) -
+        0.000646 * Math.pow(heightCm, 2) -
         0.014 * resistance +
         0.421 * weight +
         10.4
       );
     }
     return (
-      0.0006636 * Math.pow(height, 2) -
+      0.0006636 * Math.pow(heightCm, 2) -
       0.02117 * resistance +
       0.62854 * weight -
       0.1238 * age +
@@ -84,17 +100,23 @@ export class FfmAdultLeanEstimator implements FatFreeMassEstimator {
  */
 export class FfmAdultObeseEstimator implements FatFreeMassEstimator {
   estimate({ gender, age, height, weight, resistance }: ResistanceParams): number {
+    check.gender(gender);
+    check.age(age);
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
+    check.positive(resistance, 'resistance (ohms)');
+    const heightCm = height * 100;
     if (gender === Gender.Female) {
       return (
-        0.00091186 * Math.pow(height, 2) -
-        0.1466 * resistance +
+        0.00091186 * Math.pow(heightCm, 2) -
+        0.01466 * resistance +
         0.2999 * weight -
         0.07012 * age +
         9.37938
       );
     }
     return (
-      0.0008858 * Math.pow(height, 2) -
+      0.0008858 * Math.pow(heightCm, 2) -
       0.02999 * resistance +
       0.42688 * weight -
       0.07002 * age +
@@ -110,10 +132,16 @@ export class FfmAdultObeseEstimator implements FatFreeMassEstimator {
  */
 export class FfmAdultAthleteEstimator implements FatFreeMassEstimator<ReactanceParams> {
   estimate({ gender, height, weight, resistance, reactance }: ReactanceParams): number {
+    check.gender(gender);
+    check.nonNegative(reactance, 'reactance (ohms)');
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
+    check.positive(resistance, 'resistance (ohms)');
+    const heightCm = height * 100;
     if (gender === Gender.Female) {
-      return 0.282 * height + 0.415 * weight - 0.037 * resistance + 0.096 * reactance - 9.734;
+      return 0.282 * heightCm + 0.415 * weight - 0.037 * resistance + 0.096 * reactance - 9.734;
     }
-    return 0.186 * (Math.pow(height, 2) / resistance) + 0.701 * weight + 1.949;
+    return 0.186 * (Math.pow(heightCm, 2) / resistance) + 0.701 * weight + 1.949;
   }
 }
 
@@ -125,14 +153,14 @@ export class FfmAdultAthleteEstimator implements FatFreeMassEstimator<ReactanceP
 export class Mass {
   private gender: Gender;
   private age: number;
-  private height: number; // in cm
+  private height: number; // in meters
   private weight: number; // in kg
 
   constructor(gender: Gender, age: number, height: number, weight: number) {
-    this.gender = gender;
-    this.age = age;
-    this.height = height;
-    this.weight = weight;
+    this.gender = check.gender(gender);
+    this.age = check.age(age);
+    this.height = check.height(height);
+    this.weight = check.positive(weight, 'weight (kg)');
   }
 
   private get baseParams(): ResistanceParams {

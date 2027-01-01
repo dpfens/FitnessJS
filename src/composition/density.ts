@@ -1,3 +1,4 @@
+import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
 export interface SkinfoldDensityParams {
@@ -31,6 +32,8 @@ export class SkinfoldDensityChildEstimator implements SkinfoldFatEstimator {
    * @returns body fat percentage as a decimal
    */
   estimateFat({ gender, sum }: SkinfoldDensityParams): number {
+    check.gender(gender);
+    check.positive(sum, 'skinfold sum (mm)');
     if (gender === Gender.Female) {
       return (0.61 * sum + 5.1) / 100;
     }
@@ -47,6 +50,9 @@ export class SkinfoldDensityBlackHispanicFemaleEstimator
    * @returns body density in g/cc
    */
   estimate({ gender, age, sum }: SkinfoldDensityParams): number {
+    check.gender(gender);
+    check.age(age);
+    check.positive(sum, 'skinfold sum (mm)');
     if (gender === Gender.Female) {
       return (
         1.097 - 0.00046971 * sum + 0.00000056 * Math.pow(sum, 2) - 0.00012828 * age
@@ -67,6 +73,8 @@ export class SkinfoldDensityWhiteMaleEstimator
    * @returns body density in g/cc
    */
   estimate({ age, sum }: SkinfoldDensityParams): number {
+    check.age(age);
+    check.positive(sum, 'skinfold sum (mm)');
     return (
       1.10938 - 0.0008267 * sum + 0.0000016 * Math.pow(sum, 2) - 0.0002574 * age
     );
@@ -82,6 +90,8 @@ export class SkinfoldDensityWhiteFemaleAnorexicEstimator
    * @returns body density in g/cc
    */
   estimate({ age, sum }: SkinfoldDensityParams): number {
+    check.age(age);
+    check.positive(sum, 'skinfold sum (mm)');
     return (
       1.0994921 -
       0.0009929 * sum +
@@ -101,6 +111,9 @@ export class SkinfoldDensityAthleteEstimator
    * @returns body density in g/cc
    */
   estimate({ gender, age, sum }: SkinfoldDensityParams): number {
+    check.gender(gender);
+    check.age(age);
+    check.positive(sum, 'skinfold sum (mm)');
     if (gender === Gender.Female) {
       return (
         1.096095 - 0.0006952 * sum + 0.0000011 * Math.pow(sum, 2) - 0.0000714 * age
@@ -121,6 +134,8 @@ export class SkinfoldDensityCollegiateAthleteBlackEstimator
    * @returns body fat percentage as a decimal
    */
   estimateFat({ gender, sum }: SkinfoldDensityParams): number {
+    check.gender(gender);
+    check.positive(sum, 'skinfold sum (mm)');
     if (gender === Gender.Female) {
       return (8.997 + 0.2468 * sum - 1.998) / 100;
     }
@@ -137,6 +152,8 @@ export class SkinfoldDensityCollegiateAthleteWhiteEstimator
    * @returns body fat percentage as a decimal
    */
   estimateFat({ gender, sum }: SkinfoldDensityParams): number {
+    check.gender(gender);
+    check.positive(sum, 'skinfold sum (mm)');
     if (gender === Gender.Female) {
       return (8.997 + 0.2468 * sum) / 100;
     }
@@ -161,9 +178,9 @@ export class Density {
     weight: number,
     skinfoldEstimator?: SkinfoldDensityEstimator
   ) {
-    this.gender = gender;
-    this.age = age;
-    this.weight = weight;
+    this.gender = check.gender(gender);
+    this.age = check.age(age);
+    this.weight = check.positive(weight, 'weight (kg)');
     this.skinfoldEstimator = skinfoldEstimator;
   }
 
@@ -194,6 +211,7 @@ export class Density {
    * @returns body density at residual volume in g/cc
    */
   dbAtRV(bd: number): number {
+    check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
     if (this.gender === Gender.Female) {
       return 0.4745 * bd + 0.5173;
     }
@@ -208,6 +226,9 @@ export class Density {
    * @returns body volume in litres
    */
   bodyVol(uww: number, rv: number, gv: number = 100): number {
+    check.inRange(uww, 0, this.weight, 'underwater weight (kg)');
+    check.nonNegative(rv, 'residual volume (mL)');
+    check.nonNegative(gv, 'gas volume (mL)');
     // Water density is taken as 1.0 kg/L.
     return (this.weight - uww) / 1.0 - (rv + gv) / 1000;
   }

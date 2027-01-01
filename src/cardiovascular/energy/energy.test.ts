@@ -7,8 +7,8 @@ import { PandolfStrategy, SanteeStrategy } from './terrain.js';
 
 describe('BMR and RMR', () => {
   it('computes basal metabolic rate', () => {
-    expect(new MSJ(Gender.Male).predict(30, 80, 180)).toBeCloseTo(1781.6);
-    expect(new HB(Gender.Female).predict(30, 65, 170)).toBeCloseTo(1450.88, 1);
+    expect(new MSJ(Gender.Male).predict(30, 80, 1.8)).toBeCloseTo(1781.6);
+    expect(new HB(Gender.Female).predict(30, 65, 1.7)).toBeCloseTo(1450.88, 1);
   });
 
   it('computes resting metabolic rate from lean mass', () => {

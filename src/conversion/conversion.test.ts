@@ -15,6 +15,12 @@ describe('UnitConverter', () => {
     [1, 'MET', 'mL/kg/min', 3.5],
     [1, 'MET', 'kcal/kg/hr', 1],
     [1, 'yards^2', 'feet^2', 9],
+    [1, 'N', 'lbf', 0.22481],
+    [120, 's', 'minutes', 2],
+    [1500, 'ms', 'seconds', 1.5],
+    [1, 'acres', 'm^2', 4046.86],
+    [500, 'mL', 'L', 0.5],
+    [1, 'km^2', 'hare', 100],
   ])('%d %s -> %s', (value, from, to, expected) => {
     expect(convert(value, from, to)).toBeCloseTo(expected, 2);
   });

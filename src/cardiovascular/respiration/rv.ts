@@ -1,3 +1,4 @@
+import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
 
 export interface ResidualVolumeParams {
@@ -26,6 +27,8 @@ export interface ResidualVolumeEstimator<
 /** Normal-weight population regression */
 export class NormalResidualVolumeEstimator implements ResidualVolumeEstimator {
   estimate({ age, height }: ResidualVolumeParams): number {
+    check.age(age);
+    check.height(height);
     const heightCm = height * 100;
     return 0.0275 * age + 0.0189 * heightCm - 2.6139;
   }
@@ -34,6 +37,8 @@ export class NormalResidualVolumeEstimator implements ResidualVolumeEstimator {
 /** Overweight population regression */
 export class OverweightResidualVolumeEstimator implements ResidualVolumeEstimator {
   estimate({ age, height }: ResidualVolumeParams): number {
+    check.age(age);
+    check.height(height);
     const heightCm = height * 100;
     return 0.0277 * age + 0.0138 * heightCm - 2.3967;
   }
@@ -42,6 +47,10 @@ export class OverweightResidualVolumeEstimator implements ResidualVolumeEstimato
 /** Berglund regression */
 export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator {
   estimate({ gender, age, height, weight }: ResidualVolumeParams): number {
+    check.gender(gender);
+    check.age(age);
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     const heightCm = height * 100;
     if (gender === Gender.Female) {
       return 0.007 * age + 0.0268 * heightCm - 3.42;
@@ -53,6 +62,8 @@ export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator 
 /** Black regression */
 export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
   estimate({ age, height }: ResidualVolumeParams): number {
+    check.age(age);
+    check.height(height);
     const heightCm = height * 100;
     return 0.021 * age + 0.023 * heightCm - 2.978;
   }
@@ -61,6 +72,8 @@ export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
 /** Boren regression */
 export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
   estimate({ age, height }: ResidualVolumeParams): number {
+    check.age(age);
+    check.height(height);
     const heightCm = height * 100;
     return 0.0115 * age + 0.019 * heightCm - 2.24;
   }
@@ -69,6 +82,9 @@ export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
 /** Goldman regression */
 export class GoldmanResidualVolumeEstimator implements ResidualVolumeEstimator {
   estimate({ gender, age, height }: ResidualVolumeParams): number {
+    check.gender(gender);
+    check.age(age);
+    check.height(height);
     const heightCm = height * 100;
     if (gender === Gender.Female) {
       return 0.009 * age + 0.032 * heightCm - 3.9;
@@ -82,6 +98,9 @@ export class OBrienResidualVolumeEstimator
   implements ResidualVolumeEstimator<OBrienResidualVolumeParams>
 {
   estimate({ age, height, bsa }: OBrienResidualVolumeParams): number {
+    check.age(age);
+    check.height(height);
+    check.positive(bsa, 'bsa (m^2)');
     const heightCm = height * 100;
     return 0.03 * age + 0.0387 * heightCm - 0.73 * bsa - 4.78;
   }

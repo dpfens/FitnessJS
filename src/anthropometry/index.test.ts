@@ -18,6 +18,6 @@ describe('Segment', () => {
 
   it('rejects a non-positive height', () => {
     expect(() => new Segment(0)).toThrow();
-    expect(anthropometry.height_from_height_eyes(-1)).toBe(0);
+    expect(() => anthropometry.height_from_height_eyes(-1)).toThrow(RangeError);
   });
 });

@@ -1,3 +1,4 @@
+import * as check from '../../validation.js';
 import type { Gender } from "../../enums.js";
 import type { AgeGradeEventData, AgeGradeTable } from './age-grade-table.js'
 import { ageGradeTable } from './age-grade-table.js'
@@ -15,8 +16,8 @@ export class RunningAgeGrade {
   public readonly age: number;
 
   constructor(gender: Gender, age: number) {
-    this.gender = gender;
-    this.age = age;
+    this.gender = check.gender(gender);
+    this.age = check.age(age);
   }
 
   /**
@@ -24,17 +25,20 @@ export class RunningAgeGrade {
    *
    * A value of 1.0 means the time exactly matches the age-graded standard
    * for this person's age and gender (derived from the event's world-class
-   * mark, `OC`, adjusted by the age conversion factor). Lower values are
-   * better performances relative to that standard; higher values are worse.
+   * mark, `OC`, adjusted by the age conversion factor). For timed events,
+   * lower values are better performances; for jumps and throws, where the
+   * mark is a distance or height, higher values are better.
    *
    * @param event official event key, e.g. "5km", "Marathon", "100m"
    * @param time  finish time in seconds (or the event's native unit)
-   * @returns the graded ratio, or 0 if the age is out of range or no
-   *          conversion data exists for this age/event/gender combination
+   * @returns the graded ratio
+   * @throws {RangeError} if the age is out of range or no conversion data
+   *          exists for this age/event/gender combination
    */
   normalize(event: string, time: number): number {
+    check.positive(time, 'time');
     if (!RunningAgeGrade.isAgeInRange(this.age)) {
-      return 0;
+      throw new RangeError(`Age grading covers ages ${MIN_AGE}-${MAX_AGE}, got ${this.age}`);
     }
 
     const eventData = RunningAgeGrade.getEventData(this.gender, event);
@@ -44,19 +48,14 @@ export class RunningAgeGrade {
       );
     }
 
-    const conversionFactor = eventData.conversions[this.age - MIN_AGE];
+    // Factors are published per completed year of age.
+    const conversionFactor = eventData.conversions[Math.floor(this.age) - MIN_AGE];
     if (!conversionFactor || conversionFactor <= 0) {
-      // No data published for this age (common at the youngest/oldest ends
-      // of an event's range, e.g. hurdles below a minimum age).
-      return 0;
+      // Common at the youngest/oldest ends of an event's range.
+      throw new RangeError(`No age-grading data for "${event}" at age ${this.age}`);
     }
 
-    const gradedStandard = eventData.OC / conversionFactor;
-    if (!Number.isFinite(gradedStandard) || gradedStandard <= 0) {
-      return 0;
-    }
-
-    return time / gradedStandard;
+    return time / (eventData.OC / conversionFactor);
   }
 
   /** Whether age-grading data exists at all for this age. */

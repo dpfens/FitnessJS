@@ -1,3 +1,4 @@
+import * as check from '../validation.js';
 interface UnitEntry {
   base: string;
   actual: string;
@@ -33,6 +34,7 @@ export class UnitConverter {
       throw new Error(`Conversion not possible: ${this.currentUnit} -> ${this.targetUnit}`);
     }
 
+    check.finite(this.value, 'value');
     // convert current -> base -> target
     return this.value * (current.multiplier / target.multiplier);
   }
@@ -56,12 +58,18 @@ export class UnitConverter {
 // ---- SI base units with prefixes ----
 const siPrefixes: string[] = ['Y', 'Z', 'E', 'P', 'T', 'G', 'M', 'k', 'h', 'da', '', 'd', 'c', 'm', 'u', 'n', 'p', 'f', 'a', 'z', 'y'];
 const siFactors: number[] = [24, 21, 18, 15, 12, 9, 6, 3, 2, 1, 0, -1, -2, -3, -6, -9, -12, -15, -18, -21, -24];
-const siUnits: string[] = ['g', 'b', 'm', 'A', 'cd', 'mol', 'K', 'are', 'Pa', 'J', 'W'];
+const siUnits: string[] = ['g', 'b', 'm', 's', 'A', 'cd', 'mol', 'K', 'Pa', 'J', 'W', 'N'];
 
 for (const base of siUnits) {
   for (let i = 0; i < siPrefixes.length; i++) {
     UnitConverter.addUnit(base, siPrefixes[i] + base, Math.pow(10, siFactors[i]));
   }
+}
+
+// ---- Prefixed litres (base = m^3) and ares (base = m^2) ----
+for (let i = 0; i < siPrefixes.length; i++) {
+  UnitConverter.addUnit('m^3', siPrefixes[i] + 'L', Math.pow(10, siFactors[i] - 3));
+  UnitConverter.addUnit('m^2', siPrefixes[i] + 'are', Math.pow(10, siFactors[i] + 2));
 }
 
 // ---- Mass: English units (base = g) ----
@@ -85,6 +93,10 @@ UnitConverter.addUnit('m', 'leagues', 5556);
 UnitConverter.addUnit('m', 'yards', 0.9144);
 
 // ---- Area (base = m^2) ----
+UnitConverter.addUnit('m^2', 'm^2', 1);
+UnitConverter.addUnit('m^2', 'mm^2', 1e-6);
+UnitConverter.addUnit('m^2', 'cm^2', 1e-4);
+UnitConverter.addUnit('m^2', 'km^2', 1e6);
 UnitConverter.addUnit('m^2', 'inches^2', 0.00064516);
 UnitConverter.addUnit('m^2', 'feet^2', 0.0929);
 UnitConverter.addUnit('m^2', 'miles^2', 2.59e6);
@@ -97,7 +109,6 @@ UnitConverter.addUnit('m^3', 'mm^3', 1e-9);
 UnitConverter.addUnit('m^3', 'cm^3', 1e-6);
 UnitConverter.addUnit('m^3', 'm^3', 1);
 UnitConverter.addUnit('m^3', 'km^3', 1e9);
-UnitConverter.addUnit('m^3', 'L', 0.001);
 UnitConverter.addUnit('m^3', 'inches^3', 1.63871e-5);
 UnitConverter.addUnit('m^3', 'cups', 0.000236588);
 UnitConverter.addUnit('m^3', 'pints', 0.000473176);

@@ -1,3 +1,4 @@
+import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
 export interface SurfaceAreaParams {
@@ -16,10 +17,12 @@ export interface SurfaceAreaEstimator {
 /** Boyd formula */
 export class BoydStrategy implements SurfaceAreaEstimator {
   calculate({ height, weight }: SurfaceAreaParams): number {
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     const heightCm = height * 100;
     return (
       0.0333 *
-      Math.pow(weight, 0.6157 - 0.0188 * Math.log(weight)) *
+      Math.pow(weight, 0.6157 - 0.0188 * Math.log10(weight)) *
       Math.pow(heightCm, 0.3)
     );
   }
@@ -28,6 +31,7 @@ export class BoydStrategy implements SurfaceAreaEstimator {
 /** Costeff formula */
 export class CosteffStrategy implements SurfaceAreaEstimator {
   calculate({ weight }: SurfaceAreaParams): number {
+    check.positive(weight, 'weight (kg)');
     return (4 * weight + 7) / (90 + weight);
   }
 }
@@ -35,6 +39,8 @@ export class CosteffStrategy implements SurfaceAreaEstimator {
 /** DuBois & DuBois formula */
 export class DuboisStrategy implements SurfaceAreaEstimator {
   calculate({ height, weight }: SurfaceAreaParams): number {
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     const heightCm = height * 100;
     return 0.007184 * Math.pow(weight, 0.425) * Math.pow(heightCm, 0.725);
   }
@@ -43,6 +49,8 @@ export class DuboisStrategy implements SurfaceAreaEstimator {
 /** Fujimoto formula */
 export class FujimotoStrategy implements SurfaceAreaEstimator {
   calculate({ height, weight }: SurfaceAreaParams): number {
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     const heightCm = height * 100;
     return 0.008883 * Math.pow(weight, 0.444) * Math.pow(heightCm, 0.663);
   }
@@ -51,6 +59,8 @@ export class FujimotoStrategy implements SurfaceAreaEstimator {
 /** Gehan & George formula */
 export class GehanGeorgeStrategy implements SurfaceAreaEstimator {
   calculate({ height, weight }: SurfaceAreaParams): number {
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     const heightCm = height * 100;
     return 0.0235 * Math.pow(weight, 0.51456) * Math.pow(heightCm, 0.42246);
   }
@@ -59,6 +69,8 @@ export class GehanGeorgeStrategy implements SurfaceAreaEstimator {
 /** Haycock formula */
 export class HaycockStrategy implements SurfaceAreaEstimator {
   calculate({ height, weight }: SurfaceAreaParams): number {
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     const heightCm = height * 100;
     return 0.024265 * Math.pow(weight, 0.5378) * Math.pow(heightCm, 0.3964);
   }
@@ -67,6 +79,8 @@ export class HaycockStrategy implements SurfaceAreaEstimator {
 /** Mosteller formula */
 export class MostellerStrategy implements SurfaceAreaEstimator {
   calculate({ height, weight }: SurfaceAreaParams): number {
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     return Math.sqrt(weight * height) / 6;
   }
 }
@@ -74,6 +88,9 @@ export class MostellerStrategy implements SurfaceAreaEstimator {
 /** Schlich formula (gender-dependent) */
 export class SchlichStrategy implements SurfaceAreaEstimator {
   calculate({ gender, height, weight }: SurfaceAreaParams): number {
+    check.gender(gender);
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     const heightCm = height * 100;
     if (gender === Gender.Female) {
       return 0.000975482 * Math.pow(weight, 0.46) * Math.pow(heightCm, 1.08);
@@ -85,6 +102,8 @@ export class SchlichStrategy implements SurfaceAreaEstimator {
 /** Shuter & Aslani formula */
 export class ShuterAslaniStrategy implements SurfaceAreaEstimator {
   calculate({ height, weight }: SurfaceAreaParams): number {
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     const heightCm = height * 100;
     return 0.00949 * Math.pow(weight, 0.441) * Math.pow(heightCm, 0.655);
   }
@@ -93,6 +112,8 @@ export class ShuterAslaniStrategy implements SurfaceAreaEstimator {
 /** Takahira formula */
 export class TakahiraStrategy implements SurfaceAreaEstimator {
   calculate({ height, weight }: SurfaceAreaParams): number {
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     const heightCm = height * 100;
     return 0.007241 * Math.pow(weight, 0.425) * Math.pow(heightCm, 0.725);
   }

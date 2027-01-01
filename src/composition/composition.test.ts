@@ -3,26 +3,62 @@ import { Gender } from '../enums.js';
 import * as density from './density.js';
 import * as fat from './fat.js';
 import * as ideal from './ideal.js';
-import { bai, bsi, whr, BmiStrategy } from './indices.js';
-import { MostellerStrategy, DuboisStrategy } from './surface-area.js';
+import * as mass from './mass.js';
+import * as stature from './stature.js';
+import { bai, bsi, whr, whtr, sbsi, BmiStrategy } from './indices.js';
+import { MostellerStrategy, DuboisStrategy, BoydStrategy } from './surface-area.js';
 
 describe('indices', () => {
   it('computes BMI and waist-to-hip ratio', () => {
     expect(new BmiStrategy().calculate({ height: 1.8, weight: 80 })).toBeCloseTo(24.69);
-    expect(whr(80, 100)).toBeCloseTo(0.8);
+    expect(whr(0.8, 1)).toBeCloseTo(0.8);
   });
 
-  it('BAI takes hip circumference in cm', () => {
-    expect(bai(1.7, 100)).toBeCloseTo(27.11, 1);
+  it('BAI takes hip circumference in meters', () => {
+    expect(bai(1.7, 1)).toBeCloseTo(27.11, 1);
   });
 
-  it('BSI matches the ABSI definition (waist in cm, height in m)', () => {
-    expect(bsi(1.75, 25, 85)).toBeCloseTo(0.85 / (25 ** (2 / 3) * Math.sqrt(1.75)), 6);
+  it('BSI matches the ABSI definition (waist and height in meters)', () => {
+    expect(bsi(1.75, 25, 0.85)).toBeCloseTo(0.85 / (25 ** (2 / 3) * Math.sqrt(1.75)), 6);
+  });
+});
+
+describe('units', () => {
+  it('waist-to-height ratio is dimensionless', () => {
+    expect(whtr(0.81, 1.8)).toBeCloseTo(0.45);
+  });
+
+  it('SBSI takes circumferences in meters', () => {
+    const value = sbsi({
+      height: 1.75, bsa: 1.9, verticalTrunkCircumference: 1.6, waistCircumference: 0.9,
+    });
+    expect(value).toBeCloseTo((1.75 ** 1.75 * 90 ** (5 / 6)) / (1.9 * 160), 8);
+  });
+
+  it('stature functions take and return meters', () => {
+    const params = { gender: Gender.Male, femurLength: 0.45 };
+    expect(new stature.AmericanWhiteStatureEstimator().estimate(params)).toBeCloseTo(1.6993, 4);
+    expect(stature.universalStature(1.65, 40)).toBeCloseTo(1.76881, 5);
+  });
+});
+
+describe('bioelectrical impedance', () => {
+  const adult = { gender: Gender.Female, age: 40, height: 1.65, weight: 90, resistance: 500 };
+
+  it('Segal obese female gives a plausible fat-free mass', () => {
+    // 0.00091186*165^2 - 0.01466*500 + 0.2999*90 - 0.07012*40 + 9.37938
+    expect(new mass.FfmAdultObeseEstimator().estimate(adult)).toBeCloseTo(51.06, 2);
   });
 });
 
 describe('surface area', () => {
   const params = { gender: Gender.Male, height: 1.8, weight: 80 };
+
+  it('Boyd uses a base-10 logarithm', () => {
+    const expected = 0.0333 * 80 ** (0.6157 - 0.0188 * Math.log10(80)) * 180 ** 0.3;
+    expect(new BoydStrategy().calculate(params)).toBeCloseTo(expected, 8);
+    expect(expected).toBeCloseTo(2.0, 1);
+  });
 
   it('computes Mosteller and DuBois', () => {
     expect(new MostellerStrategy().calculate(params)).toBeCloseTo(2.0);

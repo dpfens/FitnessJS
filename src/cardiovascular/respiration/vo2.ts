@@ -1,10 +1,16 @@
+import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
+
+const KG_PER_LB = 0.45359237;
 
 /**
  * VO2max estimation formulas. Each method corresponds to a distinct fitness
  * test protocol and takes whatever inputs that protocol produces — these are
  * not interchangeable strategies, since you can't estimate VO2max from a
  * step-test heart rate using a formula that expects a 12-minute run distance.
+ *
+ * Every method returns VO2max in mL/kg/min.
+ * Constructor units: age in years, weight in kg, height in meters.
  */
 export class VO2MaxEstimation {
   private gender: Gender;
@@ -13,10 +19,14 @@ export class VO2MaxEstimation {
   private height: number;
 
   constructor(gender: Gender, age: number, weight: number, height: number) {
-    this.gender = gender;
-    this.age = age;
-    this.weight = weight;
-    this.height = height;
+    this.gender = check.gender(gender);
+    this.age = check.age(age);
+    this.weight = check.positive(weight, 'weight (kg)');
+    this.height = check.height(height);
+  }
+
+  private perKg(millilitersPerMinute: number): number {
+    return millilitersPerMinute / this.weight;
   }
 
   /**
@@ -24,7 +34,8 @@ export class VO2MaxEstimation {
    * @param distance - distance covered in 12 minutes, in meters
    */
   cooper(distance: number): number {
-    return 0.0268 * distance - 11.3;
+    check.positive(distance, 'distance');
+    return (distance - 504.9) / 44.73;
   }
 
   /**
@@ -32,6 +43,7 @@ export class VO2MaxEstimation {
    * @param time - test duration in minutes
    */
   balke(time: number): number {
+    check.positive(time, 'time');
     if (this.gender === Gender.Female) {
       return 1.38 * time + 5.22;
     }
@@ -43,6 +55,7 @@ export class VO2MaxEstimation {
    * @param distance - distance covered in 15 minutes, in meters
    */
   balke15MinRun(distance: number): number {
+    check.positive(distance, 'distance');
     return 0.0178 * distance + 9.6;
   }
 
@@ -53,6 +66,9 @@ export class VO2MaxEstimation {
    * @param time3 - time^3 term (as used in the original regression)
    */
   bruceMale(time: number, time2: number, time3: number): number {
+    check.positive(time, 'time');
+    check.positive(time2, 'time2');
+    check.positive(time3, 'time3');
     return 14.76 - 1.379 * time + 0.451 * time2 - 0.012 * time3;
   }
 
@@ -61,6 +77,7 @@ export class VO2MaxEstimation {
    * @param time - total test time in minutes
    */
   bruceFemale(time: number): number {
+    check.positive(time, 'time');
     return 4.38 * time - 3.9;
   }
 
@@ -69,6 +86,7 @@ export class VO2MaxEstimation {
    * @param time - total test time in minutes
    */
   bruceEC(time: number): number {
+    check.positive(time, 'time');
     return 2.282 * time + 8.545;
   }
 
@@ -77,6 +95,7 @@ export class VO2MaxEstimation {
    * @param speed - final stage speed in km/h
    */
   leger(speed: number): number {
+    check.positive(speed, 'speed');
     return 31.025 + 3.238 * speed - 3.248 * this.age + 0.1536 * (this.age * speed);
   }
 
@@ -85,10 +104,11 @@ export class VO2MaxEstimation {
    * @param hr - steady-state heart rate during the step test
    */
   astrandStep(hr: number): number {
+    check.inRange(hr, 70, 260, 'hr');
     if (this.gender === Gender.Female) {
-      return 3.75 * ((this.weight + 3) / (hr - 65));
+      return this.perKg(3.75 * ((this.weight + 3) / (hr - 65)) * 1000);
     }
-    return 3.744 * ((this.weight + 5) / (hr - 62));
+    return this.perKg(3.744 * ((this.weight + 5) / (hr - 62)) * 1000);
   }
 
   /**
@@ -96,6 +116,7 @@ export class VO2MaxEstimation {
    * @param hr - recovery heart rate
    */
   qcStep(hr: number): number {
+    check.heartRate(hr, 'hr');
     if (this.gender === Gender.Female) {
       return 65.81 - 0.1847 * hr;
     }
@@ -104,12 +125,15 @@ export class VO2MaxEstimation {
 
   /**
    * George submaximal treadmill walk test.
-   * @param speed - walking speed
+   * George et al. (1993), Med Sci Sports Exerc 25(3):401-406.
+   * @param speed - speed in mph
    * @param hr - steady-state heart rate
    */
   georgeTreadmill(speed: number, hr: number): number {
+    check.positive(speed, 'speed');
+    check.heartRate(hr, 'hr');
     const genderTerm = this.gender === Gender.Female ? 0 : 7.062;
-    return 54.07 - 0.1938 * this.weight - 4.47 * speed + 0.01453 * hr + genderTerm;
+    return 54.07 - 0.1938 * this.weight + 4.47 * speed - 0.1453 * hr + genderTerm;
   }
 
   /**
@@ -117,6 +141,7 @@ export class VO2MaxEstimation {
    * @param time - walk time in minutes
    */
   georgeRW(time: number): number {
+    check.positive(time, 'time');
     const genderTerm = this.gender === Gender.Female ? 0 : 3.716;
     return 88.02 - 0.1656 * this.weight - 2.76 * time + genderTerm;
   }
@@ -127,6 +152,8 @@ export class VO2MaxEstimation {
    * @param hr - steady-state heart rate
    */
   georgeSteady(time: number, hr: number): number {
+    check.positive(time, 'time');
+    check.heartRate(hr, 'hr');
     const genderTerm = this.gender === Gender.Female ? 0 : 8.344;
     return 100.5 - 0.1636 * this.weight - 1.438 * time - 0.1928 * hr + genderTerm;
   }
@@ -137,10 +164,12 @@ export class VO2MaxEstimation {
    * @param hrPeak - heart rate at end of walk
    */
   kline(time: number, hrPeak: number): number {
+    check.positive(time, 'time');
+    check.heartRate(hrPeak, 'hrPeak');
     const genderTerm = this.gender === Gender.Female ? 0 : 6.315;
     return (
       132.853 -
-      0.0769 * this.weight -
+      0.0769 * (this.weight / KG_PER_LB) -
       0.3877 * this.age +
       genderTerm -
       3.2649 * time -
@@ -154,6 +183,8 @@ export class VO2MaxEstimation {
    * @param hr - steady-state heart rate
    */
   larsen(time: number, hr: number): number {
+    check.positive(time, 'time');
+    check.heartRate(hr, 'hr');
     const genderTerm = this.gender === Gender.Female ? 0 : 7.3;
     return 100.16 + genderTerm - 0.164 * this.weight - 1.273 * time - 0.1563 * hr;
   }
@@ -164,6 +195,8 @@ export class VO2MaxEstimation {
    * @param hr - steady-state heart rate
    */
   ebbelingTreadmill(speed: number, hr: number): number {
+    check.positive(speed, 'speed');
+    check.heartRate(hr, 'hr');
     const genderTerm = this.gender === Gender.Female ? 0 : 5.98;
     return (
       15.1 +
@@ -183,6 +216,7 @@ export class VO2MaxEstimation {
    * @param time - 1-mile run time in minutes
    */
   curetonChild(time: number): number {
+    check.positive(time, 'time');
     const bmi = this.weight / Math.pow(this.height, 2);
     const ageTerm = this.gender === Gender.Female ? 0 : 0.21 * this.age;
     return 108.94 - 8.41 * time + 0.34 * Math.pow(time, 2) + ageTerm - 0.84 * bmi;
@@ -193,7 +227,9 @@ export class VO2MaxEstimation {
    * @param hr5 - heart rate at 5 minutes
    */
   foxErgometry(hr5: number): number {
-    return 6300.0 - 19.26 * hr5;
+    check.heartRate(hr5, 'hr5');
+    // Fox's equation gives mL/min.
+    return this.perKg(6300.0 - 19.26 * hr5);
   }
 
   /**
@@ -202,6 +238,8 @@ export class VO2MaxEstimation {
    * @param restingHR - resting heart rate
    */
   usop(hrMax: number, restingHR: number): number {
+    check.heartRate(hrMax, 'hrMax');
+    check.heartRate(restingHR, 'restingHR');
     return 15.3 * (hrMax / restingHR);
   }
 
@@ -212,6 +250,9 @@ export class VO2MaxEstimation {
    * @param hrmax - maximum (or age-predicted max) heart rate
    */
   treadmillSubmaxSingleStage(sm1: number, hr1: number, hrmax: number): number {
+    check.positive(sm1, 'sm1');
+    check.inRange(hr1, 80, 260, 'hr1');
+    check.heartRate(hrmax, 'hrmax');
     const restingHR = this.gender === Gender.Female ? 72 : 61;
     return sm1 * ((hrmax - restingHR) / (hr1 - restingHR));
   }
@@ -232,6 +273,14 @@ export class VO2MaxEstimation {
     hr2: number,
     hrMax: number
   ): number {
+    check.positive(sm1, 'sm1');
+    check.positive(sm2, 'sm2');
+    check.heartRate(hr1, 'hr1');
+    check.heartRate(hr2, 'hr2');
+    check.heartRate(hrMax, 'hrMax');
+    if (hr1 === hr2) {
+      throw new RangeError('hr1 and hr2 must differ');
+    }
     const b = (sm2 - sm1) / (hr2 - hr1);
     return sm2 + b * (hrMax - hr2);
   }
@@ -242,6 +291,8 @@ export class VO2MaxEstimation {
    * @param time - race/effort duration in minutes
    */
   gilbertDaniels(velocity: number, time: number): number {
+    check.positive(velocity, 'velocity');
+    check.positive(time, 'time');
     const numerator = 0.000104 * Math.pow(velocity, 2) + 0.182258 * velocity - 4.6;
     const denominator =
       0.2989558 * Math.exp(-0.1932605 * time) +
@@ -260,8 +311,9 @@ export class VO2MaxEstimation {
 export class EnergyCostEstimation {
   private height: number;
 
+  /** @param height - height of the bench or step in meters (used by steppingGross) */
   constructor(height: number) {
-    this.height = height;
+    this.height = check.inRange(height, 0, 1, 'step height (m)');
   }
 
   /**
@@ -270,6 +322,8 @@ export class EnergyCostEstimation {
    * @param grade - treadmill grade as a decimal fraction (e.g. 0.05 for 5%)
    */
   walkingGross(speed: number, grade: number): number {
+    check.nonNegative(speed, 'speed');
+    check.inRange(grade, -1, 1, 'grade');
     return 0.1 * speed + 1.8 * speed * grade + 3.5;
   }
 
@@ -279,6 +333,8 @@ export class EnergyCostEstimation {
    * @param grade - treadmill grade as a decimal fraction
    */
   runningGross(speed: number, grade: number): number {
+    check.nonNegative(speed, 'speed');
+    check.inRange(grade, -1, 1, 'grade');
     return 0.2 * speed + 0.9 * speed * grade + 3.5;
   }
 
@@ -288,6 +344,8 @@ export class EnergyCostEstimation {
    * @param work - work rate in kgm/min
    */
   legErgometryGross(mass: number, work: number): number {
+    check.positive(mass, 'mass');
+    check.nonNegative(work, 'work');
     return 1.8 * (work / mass) + 7;
   }
 
@@ -297,6 +355,8 @@ export class EnergyCostEstimation {
    * @param work - work rate in kgm/min
    */
   armErgometryGross(mass: number, work: number): number {
+    check.positive(mass, 'mass');
+    check.nonNegative(work, 'work');
     return 3.0 * (work / mass) + 3.5;
   }
 
@@ -305,6 +365,7 @@ export class EnergyCostEstimation {
    * @param frequency - stepping rate in steps/min
    */
   steppingGross(frequency: number): number {
+    check.nonNegative(frequency, 'frequency');
     return 0.2 * frequency + frequency * this.height * 1.8 * 1.33 + 3.5;
   }
 }
@@ -315,6 +376,8 @@ export class EnergyCostEstimation {
  * @param vo2Rest - resting oxygen uptake (defaults to the standard 1 MET, 3.5 ml/kg/min)
  */
 export function vo2Reserve(vo2Max: number, vo2Rest: number = 3.5): number {
+  check.positive(vo2Max, 'vo2Max');
+  check.inRange(vo2Rest, 0, vo2Max, 'vo2Rest');
   return vo2Max - vo2Rest;
 }
 
@@ -326,5 +389,8 @@ export function vo2Reserve(vo2Max: number, vo2Rest: number = 3.5): number {
  * @param intensity - target intensity as a decimal fraction (e.g. 0.6 for 60%)
  */
 export function vo2Target(vo2Max: number, vo2Rest: number, intensity: number): number {
+  check.positive(vo2Max, 'vo2Max');
+  check.inRange(vo2Rest, 0, vo2Max, 'vo2Rest');
+  check.fraction(intensity, 'intensity');
   return intensity * (vo2Max - vo2Rest) + vo2Rest;
 }

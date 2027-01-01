@@ -1,8 +1,9 @@
+import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
 export interface FemurStatureParams {
   gender: Gender;
-  femurLength: number; // in cm
+  femurLength: number; // in meters
 }
 
 /**
@@ -16,20 +17,24 @@ export interface FemurStatureEstimator {
 /** Trotter & Gleser regression for American White population */
 export class AmericanWhiteStatureEstimator implements FemurStatureEstimator {
   estimate({ gender, femurLength }: FemurStatureParams): number {
+    check.gender(gender);
+    const femurCm = check.inRange(femurLength, 0.1, 0.8, 'femurLength (m)') * 100;
     if (gender === Gender.Female) {
-      return 2.47 * femurLength + 54.1;
+      return (2.47 * femurCm + 54.1) / 100;
     }
-    return 2.32 * femurLength + 65.53;
+    return (2.32 * femurCm + 65.53) / 100;
   }
 }
 
 /** Trotter & Gleser regression for American Black population */
 export class AmericanBlackStatureEstimator implements FemurStatureEstimator {
   estimate({ gender, femurLength }: FemurStatureParams): number {
+    check.gender(gender);
+    const femurCm = check.inRange(femurLength, 0.1, 0.8, 'femurLength (m)') * 100;
     if (gender === Gender.Female) {
-      return 2.28 * femurLength + 59.76;
+      return (2.28 * femurCm + 59.76) / 100;
     }
-    return 2.1 * femurLength + 72.22;
+    return (2.1 * femurCm + 72.22) / 100;
   }
 }
 
@@ -42,12 +47,14 @@ export class AmericanBlackStatureEstimator implements FemurStatureEstimator {
  * discrepancy, as well as for the gradual effects of age on stature.
  *
  * @see https://digital.library.txstate.edu/bitstream/handle/10877/4055/fulltext.pdf
- * @param height - height in cm
+ * @param height - skeletal height in meters
  * @param age - age in years
- * @returns estimated stature in cm
+ * @returns estimated living stature in meters
  */
 export function universalStature(height: number, age: number): number {
-  return 1.009 * height - 0.0426 * age + 12.1;
+  check.height(height, 'skeletal height (m)');
+  check.age(age);
+  return (1.009 * height * 100 - 0.0426 * age + 12.1) / 100;
 }
 
 /**
@@ -58,6 +65,8 @@ export function universalStature(height: number, age: number): number {
  * @returns estimated stride length in meters
  */
 export function strideLength(gender: Gender, height: number): number {
+  check.gender(gender);
+  check.height(height);
   const heightCm = height * 100;
   const factor = gender === Gender.Female ? 0.413 : 0.415;
   return (factor * heightCm) / 100;

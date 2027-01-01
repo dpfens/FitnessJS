@@ -1,6 +1,6 @@
 {
   "name": "fitnessjs",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Exercise physiology equations",
   "license": "Apache-2.0",
   "author": "Doug Fenstermacher",
@@ -38,6 +38,11 @@
       "import": "./dist/esm/conversion/index.js",
       "require": "./dist/cjs/conversion/index.js"
     },
+    "./mets": {
+      "types": "./dist/types/mets.d.ts",
+      "import": "./dist/esm/mets.js",
+      "require": "./dist/cjs/mets.js"
+    },
     "./models": {
       "types": "./dist/types/models/index.d.ts",
       "import": "./dist/esm/models/index.js",
@@ -74,6 +79,9 @@
       "conversion": [
         "./dist/types/conversion/index.d.ts"
       ],
+      "mets": [
+        "./dist/types/mets.d.ts"
+      ],
       "models": [
         "./dist/types/models/index.d.ts"
       ],
@@ -100,6 +108,7 @@
     "build:cjs": "tsc -p tsconfig.cjs.json && node scripts/mark-cjs.mjs",
     "build:bundle": "rollup -c rollup.config.mjs",
     "prepare": "npm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "jest"
   },
   "devDependencies": {

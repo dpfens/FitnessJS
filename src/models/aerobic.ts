@@ -1,3 +1,5 @@
+import * as check from '../validation.js';
+
 export interface DistanceEstimatable {
     distance(t2: number): number;
 }
@@ -21,8 +23,8 @@ abstract class PerformanceModel {
    * @param {number} t1 - Initial time
    */
   constructor(d1: number, t1: number) {
-    this.d1 = d1;
-    this.t1 = t1;
+    this.d1 = check.positive(d1, 'd1');
+    this.t1 = check.positive(t1, 't1');
   }
 
   /**
@@ -31,16 +33,7 @@ abstract class PerformanceModel {
    * @param {number} d2 - Target distance
    * @returns {number} Estimated time
    */
-  time(_d2: number): number { return 0}
-
-  /**
-   * Estimate distance for a given time.
-   * @abstract
-   * @param {number} t2 - Target time
-   * @returns {number} Estimated distance
-   */
-  distance(_t2: number): number { return 0}
-
+  abstract time(d2: number): number;
 }
 
 /**
@@ -89,7 +82,7 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
    */
   constructor(d1: number, t1: number, factor=1.06) {
     super(d1, t1);
-    this.factor = factor;
+    this.factor = check.positive(factor, 'factor');
   }
 
   /**
@@ -101,9 +94,7 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
    * const estimatedTime = riegel.time(21097); // Estimate half-marathon time based on 10K performance
    */
   time(d2: number): number {
-    if(this.t1 <= 0 || this.d1 <= 0 || d2 <= 0) {
-      return 0;
-    }
+    check.positive(d2, 'd2');
     return this.t1 * Math.pow( (d2/this.d1), this.factor);
   }
 
@@ -116,9 +107,7 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
    * const estimatedDistance = riegel.distance(3600); // Estimate distance covered in 1 hour based on 5K performance
    */
   distance(t2: number): number {
-    if(this.t1 <= 0 || this.d1 <= 0 || t2 <= 0) {
-      return 0;
-    }
+    check.positive(t2, 't2');
     const factor = 1.0/this.factor;
     return this.d1*Math.pow(t2, factor)/Math.pow(this.t1, factor);
   }
@@ -131,7 +120,7 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
  * @extends PerformanceModel
  * @implements DistanceEstimatable, TimeEstimatable
  */
-export class Cameron extends PerformanceModel implements DistanceEstimatable, TimeEstimatable {
+export class Cameron extends PerformanceModel implements TimeEstimatable {
 
   /**
    * Estimate time for a given distance using Cameron's model.
@@ -145,9 +134,7 @@ export class Cameron extends PerformanceModel implements DistanceEstimatable, Ti
     * const marathonTime = cameron.time(26.2); // Estimate marathon time
     */
   time(d2: number): number {
-    if(this.t1 <= 0 || this.d1 <= 0 || d2 <= 0) {
-      return 0;
-    }
+    check.positive(d2, 'd2');
     const a = 13.49681 - 0.048865*this.d1 + 2.438936/Math.pow(this.d1,0.7905);
     const b = 13.49681 - 0.048865*d2 + 2.438936/Math.pow(d2,0.7905);
     return (this.t1/this.d1) * (a/b) * d2;
@@ -165,17 +152,12 @@ export class VV implements TimeEstimatable {
    * @param {number} t1 - Initial time
    */
   constructor(d1: number, t1: number) {
-    this.d1 = d1;
-    this.t1 = t1;
-  }
-
-  protected adj_timer(d1: number, t1: number): number {
-    return d1/(d1/t1);
+    this.d1 = check.positive(d1, 'd1 (m)');
+    this.t1 = check.positive(t1, 't1 (s)');
   }
 
   protected riegel_velocity(distance: number): number {
-    const adj_timer = this.adj_timer(this.d1, this.t1);
-    return distance/(adj_timer* Math.pow(distance/this.d1,1.07) );
+    return distance/(this.t1 * Math.pow(distance/this.d1,1.07) );
   }
 
   /**
@@ -189,6 +171,8 @@ export class VV implements TimeEstimatable {
    * const marathonTime = vv.time(50); // Estimate marathon time for 50 miles per week
    */
   time(mileage: number, d2=42195.0): number {
+      check.nonNegative(mileage, 'mileage');
+      check.positive(d2, 'd2 (m)');
       const riegel_velocity = this.riegel_velocity(d2);
       const velocity = 0.16018617+(0.83076202*riegel_velocity)+(0.06423826*(mileage/10) );
       const minutes = (d2/60)/velocity;
@@ -208,11 +192,16 @@ export class VV implements TimeEstimatable {
    * const marathonTime = vv.time2(60, 10000, 2520, 42195); // Estimate marathon time based on 5K, 10K, and 60 miles per week
    */
   time2(mileage: number, d2: number, t2: number, distance=42195.0): number {
-    const adj_timer_r1: number = this.adj_timer(this.d1, this.t1);
-    const adj_timer_r2: number = this.adj_timer(d2, t2);
-    const k_r2_r1: number = Math.log(adj_timer_r2/adj_timer_r1)/Math.log(d2/this.d1);
+    check.nonNegative(mileage, 'mileage');
+    check.positive(d2, 'd2 (m)');
+    check.positive(t2, 't2 (s)');
+    check.positive(distance, 'distance (m)');
+    if (d2 === this.d1) {
+      throw new RangeError('time2 needs two different race distances');
+    }
+    const k_r2_r1: number = Math.log(t2/this.t1)/Math.log(d2/this.d1);
     const k_marathon: number = 1.4510756+(-0.23797948*k_r2_r1)+(-0.01410023*(mileage/10) );
-    const seconds: number = (adj_timer_r2*Math.pow(distance/d2, k_marathon) );
+    const seconds: number = (t2*Math.pow(distance/d2, k_marathon) );
     return seconds;
   }
 }

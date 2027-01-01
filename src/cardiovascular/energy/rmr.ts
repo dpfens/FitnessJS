@@ -1,3 +1,4 @@
+import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
 
 /**
@@ -34,6 +35,8 @@ export class QuickRMREstimator implements GenderRMREstimator {
    * console.log(quickRMR);
    */
   estimate(gender: Gender, weight: number): number {
+    check.gender(gender);
+    check.positive(weight, 'weight (kg)');
     if (gender === Gender.Female) {
       return weight * 22;
     }
@@ -59,6 +62,8 @@ export class BSARMREstimator implements GenderRMREstimator {
    * console.log(bsaRMR);
    */
   estimate(gender: Gender, bsa: number): number {
+    check.gender(gender);
+    check.positive(bsa, 'bsa (m^2)');
     if (gender === Gender.Female) {
       return bsa * 840;
     }
@@ -147,6 +152,7 @@ export class KatchMcArdleEstimator implements RMRLBMEstimator {
    * console.log(rmr);
    */
   estimate(lbm: number): number {
+    check.positive(lbm, 'lbm (kg)');
     return 370 + 21.6 * lbm;
   }
 }
@@ -169,6 +175,7 @@ export class CunninghamEstimator implements RMRLBMEstimator {
    * console.log(rmr);
    */
   estimate(lbm: number): number {
+    check.positive(lbm, 'lbm (kg)');
     return 500 + 22 * lbm;
   }
 }

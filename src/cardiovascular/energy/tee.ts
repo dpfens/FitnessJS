@@ -1,3 +1,4 @@
+import * as check from '../../validation.js';
 import { Gender, PAL } from "../../enums.js";
 
 /**
@@ -33,8 +34,8 @@ export abstract class TEEEstimator {
      * @param pal Physical Activity Level used to select the correct coefficient set
      */
     constructor(gender: Gender, pal: PAL) {
-        this.gender = gender;
-        this.pal = pal;
+        this.gender = check.gender(gender);
+        this.pal = check.pal(pal);
     }
  
     /**
@@ -63,6 +64,8 @@ export abstract class TEEEstimator {
      * When to use: To estimate energy expenditure for a specific activity based on its MET value
      */
     fromActivity(weight: number, mets: number): number {
+        check.positive(weight, 'weight (kg)');
+        check.positive(mets, 'mets');
         return (mets * 3.5 * weight) / 200;
     }
 }
@@ -88,8 +91,10 @@ interface TEECoefficients {
 /**
  * ChildTEE coefficients by gender and PAL.
  *
- * Source: [TODO - cite paper/table, e.g. IOM (2005) Dietary Reference
- * Intakes for Energy, EER equations for children/adolescents].
+ * Source: Institute of Medicine (2005), Dietary Reference Intakes for Energy,
+ * Estimated Energy Requirement equations for ages 3-18. The published child
+ * equations also add a 20 or 25 kcal/day growth allowance, which is not
+ * included here.
  *
  * To update a formula, edit the relevant row here rather than touching
  * {@link ChildTEE.predict}.
@@ -133,6 +138,9 @@ export class ChildTEE extends TEEEstimator {
      * When to use: For estimating total energy expenditure in children and adolescents, taking into account their growth and development
      */
     predict({ age, weight, height }: TEEPredictParams): number {
+        check.age(age);
+        check.positive(weight, 'weight (kg)');
+        check.height(height);
         const coeffs = CHILD_TEE_COEFFICIENTS[this.gender]?.[this.pal];
         if (!coeffs) {
             throw new Error(
@@ -147,8 +155,8 @@ export class ChildTEE extends TEEEstimator {
 /**
  * AdultTEE coefficients by gender and PAL.
  *
- * Source: [TODO - cite paper/table, e.g. IOM (2005) Dietary Reference
- * Intakes for Energy, EER equations for adults 19+ years].
+ * Source: Institute of Medicine (2005), Dietary Reference Intakes for Energy,
+ * Estimated Energy Requirement equations for adults 19 years and older.
  *
  * To update a formula, edit the relevant row here rather than touching
  * {@link AdultTEE.predict}.
@@ -192,6 +200,9 @@ export class AdultTEE extends TEEEstimator {
      * When to use: For estimating total energy expenditure in adults (19+ years)
      */
     predict({ age, weight, height }: TEEPredictParams): number {
+        check.age(age);
+        check.positive(weight, 'weight (kg)');
+        check.height(height);
         const coeffs = ADULT_TEE_COEFFICIENTS[this.gender]?.[this.pal];
         if (!coeffs) {
             throw new Error(

@@ -1,7 +1,8 @@
+import * as check from '../validation.js';
 export interface CardiacEstimator {
   /**
-   * Predicts the maximum heart rate based on the date of birth.
-   * @param dob The date of birth.
+   * Predicts the maximum heart rate from age.
+   * @param age Age in years.
    * @returns The predicted maximum heart rate.
    */
   predict(age: number): number;
@@ -21,13 +22,14 @@ export interface CardiacEstimator {
 export class Astrand implements CardiacEstimator {
   /**
    * Predicts the maximum heart rate using Astrand's formula.
-   * @param dob The date of birth.
+   * @param age Age in years.
    * @returns The predicted maximum heart rate.
    * @example
    * const astrand = new Fit.cardio.cardiac.Astrand();
-   * const maxHR = astrand.predict(new Date('1990-01-01')); // Returns the predicted max HR
+   * const maxHR = astrand.predict(35); // Returns the predicted max HR
    */
   predict(age: number): number {
+    check.age(age);
     return 216.6 - (0.84 * age);
   }
 
@@ -40,7 +42,8 @@ export class Astrand implements CardiacEstimator {
    * const age = astrand.age(180); // Returns the calculated age
    */
   age(hr: number): number {
-    return (hr - 216.6) / -0.84;
+    check.heartRate(hr);
+    return check.age((hr - 216.6) / -0.84);
   }
 }
 
@@ -51,13 +54,14 @@ export class Astrand implements CardiacEstimator {
 export class HF implements CardiacEstimator {
   /**
    * Predicts the maximum heart rate using the HF formula.
-   * @param dob The date of birth.
+   * @param age Age in years.
    * @returns The predicted maximum heart rate.
    * @example
    * const hf = new Fit.cardio.cardiac.HF();
-   * const maxHR = hf.predict(new Date('1990-01-01')); // Returns the predicted max HR
+   * const maxHR = hf.predict(35); // Returns the predicted max HR
    */
   predict(age: number): number {
+    check.age(age);
     return 220 - age;
   }
 
@@ -70,7 +74,8 @@ export class HF implements CardiacEstimator {
    * const age = hf.age(180); // Returns the calculated age
    */
   age(hr: number): number {
-    return 220 - hr;
+    check.heartRate(hr);
+    return check.age(220 - hr);
   }
 }
 
@@ -81,13 +86,14 @@ export class HF implements CardiacEstimator {
 export class Gellish implements CardiacEstimator {
   /**
    * Predicts the maximum heart rate using Gellish's formula.
-   * @param dob The date of birth.
+   * @param age Age in years.
    * @returns The predicted maximum heart rate.
    * @example
    * const gellish = new Fit.cardio.cardiac.Gellish();
-   * const maxHR = gellish.predict(new Date('1990-01-01')); // Returns the predicted max HR
+   * const maxHR = gellish.predict(35); // Returns the predicted max HR
    */
   predict(age: number): number {
+    check.age(age);
     return 207 - (0.7 * age);
   }
 
@@ -100,7 +106,8 @@ export class Gellish implements CardiacEstimator {
    * const age = gellish.age(180); // Returns the calculated age
    */
   age(hr: number): number {
-    return (hr - 207.0) / -0.7;
+    check.heartRate(hr);
+    return check.age((hr - 207.0) / -0.7);
   }
 }
 
@@ -112,13 +119,14 @@ export class Gellish implements CardiacEstimator {
 export class Gulati implements CardiacEstimator {
   /**
    * Predicts the maximum heart rate for women using Gulati's formula.
-   * @param dob The date of birth.
+   * @param age Age in years.
    * @returns The predicted maximum heart rate.
    * @example
    * const gulati = new Fit.cardio.cardiac.Gulati();
-   * const maxHR = gulati.predict(new Date('1990-01-01')); // Returns the predicted max HR for a woman
+   * const maxHR = gulati.predict(35); // Returns the predicted max HR for a woman
    */
   predict(age: number): number {
+    check.age(age);
     return 206 - (0.88 * age);
   }
 
@@ -131,7 +139,8 @@ export class Gulati implements CardiacEstimator {
    * const age = gulati.age(180); // Returns the calculated age for a woman
    */
   age(hr: number): number {
-    return (hr - 206.0) / -0.88;
+    check.heartRate(hr);
+    return check.age((hr - 206.0) / -0.88);
   }
 }
 
@@ -142,13 +151,14 @@ export class Gulati implements CardiacEstimator {
 export class LM implements CardiacEstimator {
   /**
    * Predicts the maximum heart rate using the Londeree and Moeschberger formula.
-   * @param dob The date of birth.
+   * @param age Age in years.
    * @returns The predicted maximum heart rate.
    * @example
    * const lm = new Fit.cardio.cardiac.LM();
-   * const maxHR = lm.predict(new Date('1990-01-01')); // Returns the predicted max HR
+   * const maxHR = lm.predict(35); // Returns the predicted max HR
    */
   predict(age: number): number {
+    check.age(age);
     return 206.3 - (0.711 * age);
   }
 
@@ -161,7 +171,8 @@ export class LM implements CardiacEstimator {
    * const age = lm.age(180); // Returns the calculated age
    */
   age(hr: number): number {
-    return (hr - 206.3) / -0.711;
+    check.heartRate(hr);
+    return check.age((hr - 206.3) / -0.711);
   }
 }
 
@@ -172,13 +183,14 @@ export class LM implements CardiacEstimator {
 export class Miller implements CardiacEstimator {
   /**
    * Predicts the maximum heart rate using Miller's formula.
-   * @param dob The date of birth.
+   * @param age Age in years.
    * @returns The predicted maximum heart rate.
    * @example
    * const miller = new Fit.cardio.cardiac.Miller();
-   * const maxHR = miller.predict(new Date('1990-01-01')); // Returns the predicted max HR
+   * const maxHR = miller.predict(35); // Returns the predicted max HR
    */
   predict(age: number): number {
+    check.age(age);
     return 217 - (0.85 * age);
   }
 
@@ -191,7 +203,8 @@ export class Miller implements CardiacEstimator {
    * const age = miller.age(180); // Returns the calculated age
    */
   age(hr: number): number {
-    return (hr - 217) / -0.85;
+    check.heartRate(hr);
+    return check.age((hr - 217) / -0.85);
   }
 }
 
@@ -202,13 +215,14 @@ export class Miller implements CardiacEstimator {
 export class Nes implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using Nes' formula.
-    * @param dob The date of birth.
+    * @param age Age in years.
     * @returns The predicted maximum heart rate.
     * @example
     * const nes = new Fit.cardio.cardiac.Nes();
-    * const maxHR = nes.predict(new Date('1990-01-01')); // Returns the predicted max HR
+    * const maxHR = nes.predict(35); // Returns the predicted max HR
     */
   predict(age: number): number {
+    check.age(age);
     return 211 - (0.64 * age);
   }
 
@@ -221,7 +235,8 @@ export class Nes implements CardiacEstimator {
     * const age = nes.age(180); // Returns the calculated age
     */
   age(hr: number): number {
-    return (hr - 211) / -0.64;
+    check.heartRate(hr);
+    return check.age((hr - 211) / -0.64);
   }
 }
 
@@ -232,13 +247,14 @@ export class Nes implements CardiacEstimator {
 export class OaklandL implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using the Oakland University Linear formula.
-    * @param dob The date of birth.
+    * @param age Age in years.
     * @returns The predicted maximum heart rate.
     * @example
     * const oaklandL = new Fit.cardio.cardiac.OaklandL();
-    * const maxHR = oaklandL.predict(new Date('1990-01-01')); // Returns the predicted max HR
+    * const maxHR = oaklandL.predict(35); // Returns the predicted max HR
     */
   predict(age: number): number {
+    check.age(age);
     return 206.9 - (0.67 * age);
   }
 
@@ -251,7 +267,8 @@ export class OaklandL implements CardiacEstimator {
     * const age = oaklandL.age(180); // Returns the calculated age
     */
   age(hr: number): number {
-    return (hr - 206.9) / -0.67;
+    check.heartRate(hr);
+    return check.age((hr - 206.9) / -0.67);
   }
 }
 
@@ -262,13 +279,14 @@ export class OaklandL implements CardiacEstimator {
 export class OaklandNL1 implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using the Oakland University Non-Linear 1 formula.
-    * @param dob The date of birth.
+    * @param age Age in years.
     * @returns The predicted maximum heart rate.
     * @example
     * const oaklandNL1 = new Fit.cardio.cardiac.OaklandNL1();
-    * const maxHR = oaklandNL1.predict(new Date('1990-01-01')); // Returns the predicted max HR
+    * const maxHR = oaklandNL1.predict(35); // Returns the predicted max HR
     */
   predict(age: number): number {
+    check.age(age);
     return 191.5 - (0.002 * Math.pow(age, 2));
   }
 
@@ -281,7 +299,8 @@ export class OaklandNL1 implements CardiacEstimator {
     * const age = oaklandNL1.age(180); // Returns the calculated age
     */
   age(hr: number): number {
-    return 5 * Math.sqrt(3830 - 20 * hr);
+    check.heartRate(hr);
+    return check.age(5 * Math.sqrt(3830 - 20 * hr));
   }
 }
 
@@ -292,13 +311,14 @@ export class OaklandNL1 implements CardiacEstimator {
 export class OaklandNL2 implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using the Oakland University Non-Linear 2 formula.
-    * @param dob The date of birth.
+    * @param age Age in years.
     * @returns The predicted maximum heart rate.
     * @example
     * const oaklandNL2 = new Fit.cardio.cardiac.OaklandNL2();
-    * const maxHR = oaklandNL2.predict(new Date('1990-01-01')); // Returns the predicted max HR
+    * const maxHR = oaklandNL2.predict(35); // Returns the predicted max HR
     */
   predict(age: number): number {
+    check.age(age);
     return 163 + (1.16 * age) - (0.018 * Math.pow(age, 2));
   }
 
@@ -311,7 +331,8 @@ export class OaklandNL2 implements CardiacEstimator {
     * const age = oaklandNL2.age(180); // Returns the calculated age
     */
   age(hr: number): number {
-    return (-10. / 9) * (Math.sqrt(8176 - 45 * hr) - 29);
+    check.heartRate(hr);
+    return check.age((-10. / 9) * (Math.sqrt(8176 - 45 * hr) - 29));
   }
 }
 
@@ -322,13 +343,14 @@ export class OaklandNL2 implements CardiacEstimator {
 export class RL implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using the Robergs and Landwehr formula.
-    * @param dob The date of birth.
+    * @param age Age in years.
     * @returns The predicted maximum heart rate.
     * @example
     * const rl = new Fit.cardio.cardiac.RL();
-    * const maxHR = rl.predict(new Date('1990-01-01')); // Returns the predicted max HR
+    * const maxHR = rl.predict(35); // Returns the predicted max HR
     */
   predict(age: number): number {
+    check.age(age);
     return 205.8 - (0.685 * age);
   }
 
@@ -341,7 +363,8 @@ export class RL implements CardiacEstimator {
     * const age = rl.age(180); // Returns the calculated age
     */
   age(hr: number): number {
-    return (hr - 205.8) / -0.685;
+    check.heartRate(hr);
+    return check.age((hr - 205.8) / -0.685);
   }
 }
 
@@ -352,13 +375,14 @@ export class RL implements CardiacEstimator {
 export class TMS implements CardiacEstimator {
   /**
     * Predicts the maximum heart rate using the Tanaka, Monahan, & Seals formula.
-    * @param dob The date of birth.
+    * @param age Age in years.
     * @returns The predicted maximum heart rate.
     * @example
     * const tms = new Fit.cardio.cardiac.TMS();
-    * const maxHR = tms.predict(new Date('1990-01-01')); // Returns the predicted max HR
+    * const maxHR = tms.predict(35); // Returns the predicted max HR
     */
   predict(age: number): number {
+    check.age(age);
     return 208 - (0.7 * age);
   }
 
@@ -371,7 +395,8 @@ export class TMS implements CardiacEstimator {
     * const age = tms.age(180); // Returns the calculated age
     */
   age(hr: number): number {
-    return (hr - 208) / -0.7;
+    check.heartRate(hr);
+    return check.age((hr - 208) / -0.7);
   }
 }
 
@@ -385,6 +410,9 @@ export class TMS implements CardiacEstimator {
   * const map = mean_arterial_pressure(80, 120); // Returns 93.33
   */
 export function mean_arterial_pressure(diastolic_bp: number, systolic_bp: number): number {
+  check.positive(diastolic_bp, 'diastolic_bp');
+  check.positive(systolic_bp, 'systolic_bp');
+  check.inRange(diastolic_bp, 0, systolic_bp, 'diastolic_bp');
   return ((2 * diastolic_bp) + systolic_bp) / 3;
 }
 
@@ -399,6 +427,9 @@ export function mean_arterial_pressure(diastolic_bp: number, systolic_bp: number
   * const targetHR = karvonen(0.7, 60, 180); // Returns the target heart rate at 70% intensity
   */
 export function karvonen(intensity: number, rest: number, maximum: number): number {
+  check.fraction(intensity, 'intensity');
+  check.heartRate(maximum, 'maximum heart rate');
+  check.inRange(rest, 20, maximum, 'resting heart rate');
   return intensity * (maximum - rest) + rest;
 }
 
@@ -412,5 +443,7 @@ export function karvonen(intensity: number, rest: number, maximum: number): numb
   * const targetHR = zoladz(180, 50); // Returns the target heart rate for zone 1
   */
 export function zoladz(hrMax: number, adjuster: number): number {
+  check.heartRate(hrMax, 'hrMax');
+  check.inRange(adjuster, 0, hrMax, 'adjuster');
   return hrMax - adjuster;
 }

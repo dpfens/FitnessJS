@@ -1,3 +1,4 @@
+import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
 /**
@@ -18,8 +19,8 @@ export class Compare {
    * const athlete = new Compare(Gender.Male, 80);
    */
   constructor(gender: Gender, weight: number) {
-      this.gender = gender;
-      this.weight = weight;
+      this.gender = check.gender(gender);
+      this.weight = check.positive(weight, 'body weight (kg)');
   }
 
   /**
@@ -34,6 +35,10 @@ export class Compare {
    * const oCarrollCoeff = athlete.oCarroll(150);
    */
   oCarroll(weightLifted: number): number {
+    check.nonNegative(weightLifted, 'weightLifted (kg)');
+    if (this.weight <= 35) {
+        throw new RangeError('oCarroll requires a body weight over 35 kg');
+    }
       return weightLifted/Math.pow(this.weight-35, 1/3);
   }
 
@@ -63,7 +68,7 @@ export class Compare {
   /**
    * Calculates the Siff power coefficient.
    * Used in powerlifting to compare power output across different weight classes.
-   * Note: This method currently returns 0 for female athletes.
+   * Published for male athletes only; throws a RangeError for female athletes.
    * 
    * @returns The Siff power coefficient.
    * 
@@ -76,7 +81,7 @@ export class Compare {
       const b: number = 172970;
       const c: number = 1.3925;
       if(this.gender === Gender.Female) {
-          return 0;
+          throw new RangeError('siffPower is only defined for male athletes');
       }
       return a-b*Math.pow(this.weight, -c);
   }
@@ -100,7 +105,8 @@ export class Compare {
   }
 
   /**
-   * Calculates the Sinclair coefficient for a given total weight lifted.
+   * Calculates the Sinclair total for a given total weight lifted, using the
+   * coefficients for the 2025-2028 Olympiad.
    * Used in Olympic weightlifting to compare performances across different weight classes.
    * 
    * @param obtainedTotal - The total weight lifted by the athlete in kilograms.
@@ -111,11 +117,12 @@ export class Compare {
    * const sinclairCoeff = athlete.sinclair(200);
    */
   sinclair(obtainedTotal: number): number {
-      let coefficientA: number = 0.794358141;
-      let coefficientB: number = 174.393;
+    check.nonNegative(obtainedTotal, 'obtainedTotal (kg)');
+      let coefficientA: number = 0.700767819;
+      let coefficientB: number = 201.159;
       if(this.gender === Gender.Female) {
-          coefficientA = 0.897260740;
-          coefficientB = 148.026;
+          coefficientA = 0.674107991;
+          coefficientB = 163.918;
       }
       if(this.weight > coefficientB) {
             return obtainedTotal;
@@ -137,6 +144,7 @@ export class Compare {
    * const wilksCoeff = athlete.wilks(250);
    */
   wilks(weightLifted: number): number {
+    check.nonNegative(weightLifted, 'weightLifted (kg)');
       let a: number = -216.0475144;
       let b: number = 16.2606339;
       let c: number = -0.002388645;
@@ -172,8 +180,8 @@ export class Jump {
    * @param height - The height of the individual in meters.
    */
     constructor(weight: number, height: number) {
-        this.weight = weight;
-        this.height = height;
+        this.weight = check.positive(weight, 'body weight (kg)');
+        this.height = check.height(height);
     }
 
     /**
@@ -181,16 +189,22 @@ export class Jump {
    * @param duration - Total duration of the test in seconds.
    * @param jump_count - Number of jumps performed during the test.
    * @param total_flight_time - Total flight time of all jumps in seconds.
-   * @returns Power output in watts.
+   * @returns Mean power per kilogram of body mass, in W/kg.
    * 
    * @example
    * const jump = new Jump(70, 1.75);
    * const power = jump.bosco(60, 30, 25);
-   * console.log(power); // Output: Power in watts
+   * console.log(power); // Output: Power in W/kg
    * 
    * Use this method for repeated jump tests to assess anaerobic power.
    */
     bosco(duration: number, jump_count: number, total_flight_time: number): number {
+        check.positive(duration, 'duration (s)');
+        check.positive(jump_count, 'jump_count');
+        check.inRange(total_flight_time, 0, duration, 'total_flight_time (s)');
+        if (total_flight_time === duration) {
+            throw new RangeError('total_flight_time must be less than duration');
+        }
         return (total_flight_time * duration * Math.pow(9.81,2)) / (4 * jump_count * (duration - total_flight_time) );
     }
 
@@ -207,6 +221,7 @@ export class Jump {
    * Use this method for quick power assessments based on vertical jump height.
    */
     lewis(vJumpHeight: number): number {
+        check.nonNegative(vJumpHeight, 'vJumpHeight (m)');
         return Math.sqrt(4.9) * this.weight * Math.sqrt(vJumpHeight) * 9.81;
     }
 
@@ -225,9 +240,10 @@ export class Jump {
    * Use this method when you need to differentiate between peak and average power.
    */
     harman(vJumpHeight: number, peak: boolean=false): number {
+        check.nonNegative(vJumpHeight, 'vJumpHeight (m)');
         const vJumpHeightCm: number = vJumpHeight * 100;
         if(peak) {
-            return 61.9*vJumpHeightCm + 36*this.weight + 1822;
+            return 61.9*vJumpHeightCm + 36*this.weight - 1822;
         }
         return 21.2*vJumpHeightCm + 23*this.weight - 1393;
     }
@@ -247,6 +263,7 @@ export class Jump {
    * Use this method when you need to account for body height in power calculations.
    */
     jb(vJumpHeight: number, peak: boolean=false): number {
+        check.nonNegative(vJumpHeight, 'vJumpHeight (m)');
         const bodyHeightCm: number = this.height * 100;
         const vJumpHeightCm: number = vJumpHeight * 100;
         if(peak) {
@@ -268,6 +285,7 @@ export class Jump {
    * Use this method as an alternative to other power calculation formulas.
    */
     sayer(vJumpHeight: number): number {
+        check.nonNegative(vJumpHeight, 'vJumpHeight (m)');
         const vJumpHeightCm: number = vJumpHeight * 100;
         return 60.7*vJumpHeightCm + 45.3*this.weight - 2055;
     }
@@ -286,6 +304,8 @@ export class Jump {
    * Use this method when you have data on the time taken to reach maximum jump height.
    */
     mk(vJumpHeight: number, time: number): number {
+        check.nonNegative(vJumpHeight, 'vJumpHeight (m)');
+        check.positive(time, 'time (s)');
         return (this.weight * (vJumpHeight/time)) * 9.81;
     }
   }
@@ -391,11 +411,15 @@ export class Abadie implements OneRMEstimator, WeightEstimator {
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, _reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(_reps, 1, 100, 'reps');
     return 7.24 + 1.05 * weight;
   }
 
   /** @inheritDoc WeightEstimator.estimateWeight */
   estimateWeight(oneRM: number, _reps: number): number {
+    check.nonNegative(oneRM, 'oneRM (kg)');
+    check.inRange(_reps, 1, 100, 'reps');
     return (4 / 105) * (25 * oneRM - 181);
   }
 }
@@ -419,11 +443,15 @@ export class Baechle implements OneRMEstimator, WeightEstimator {
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(reps, 1, 100, 'reps');
     return weight * (1 + 0.033 * reps);
   }
 
   /** @inheritDoc WeightEstimator.estimateWeight */
   estimateWeight(oneRM: number, reps: number): number {
+    check.nonNegative(oneRM, 'oneRM (kg)');
+    check.inRange(reps, 1, 100, 'reps');
     return (1000 * oneRM) / (33 * reps + 1000);
   }
 }
@@ -442,12 +470,14 @@ export class Brzycki implements OneRMEstimator {
     "General purpose — no specific limitations. Supports two-set estimation.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
-  static isValid(_gender: Gender, _age: number, _reps: number, _weight: number): boolean {
-    return true;
+  static isValid(_gender: Gender, _age: number, reps: number, _weight: number): boolean {
+    return reps >= 1 && reps <= 36;
   }
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(reps, 1, 36, 'reps');
     return weight / (1.0278 - 0.0278 * reps);
   }
 
@@ -465,6 +495,13 @@ export class Brzycki implements OneRMEstimator {
    * brzycki.twoSet(8, 100, 3, 115);
    */
   twoSet(reps1: number, weight1: number, reps2: number, weight2: number): number {
+    check.inRange(reps1, 1, 100, 'reps1');
+    check.inRange(reps2, 1, 100, 'reps2');
+    check.nonNegative(weight1, 'weight1 (kg)');
+    check.nonNegative(weight2, 'weight2 (kg)');
+    if (reps1 === reps2) {
+      throw new RangeError('reps1 and reps2 must differ');
+    }
     return ((weight1 - weight2) / (reps2 - reps1)) * (reps1 - 1) + weight1;
   }
 }
@@ -488,6 +525,8 @@ export class Epley implements OneRMEstimator {
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(reps, 1, 100, 'reps');
     return weight * reps * 0.033 + weight;
   }
 }
@@ -505,17 +544,21 @@ export class Landers implements OneRMEstimator, WeightEstimator {
   static readonly description = "General purpose — no specific limitations.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
-  static isValid(_gender: Gender, _age: number, _reps: number, _weight: number): boolean {
-    return true;
+  static isValid(_gender: Gender, _age: number, reps: number, _weight: number): boolean {
+    return reps >= 1 && reps <= 37;
   }
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(reps, 1, 37, 'reps');
     return weight / (1.013 - 0.0267123 * reps);
   }
 
   /** @inheritDoc WeightEstimator.estimateWeight */
   estimateWeight(oneRM: number, reps: number): number {
+    check.nonNegative(oneRM, 'oneRM (kg)');
+    check.inRange(reps, 1, 37, 'reps');
     return oneRM * (1.013 - 0.0267123 * reps);
   }
 
@@ -530,6 +573,7 @@ export class Landers implements OneRMEstimator, WeightEstimator {
    * landers.percent(5); // ~0.88
    */
   percent(reps: number): number {
+    check.inRange(reps, 1, 37, 'reps');
     return (101.3 - 2.67123 * reps) / 100;
   }
 }
@@ -553,11 +597,15 @@ export class Lombardi implements OneRMEstimator, WeightEstimator {
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(reps, 1, 100, 'reps');
     return weight * Math.pow(reps, 0.1);
   }
 
   /** @inheritDoc WeightEstimator.estimateWeight */
   estimateWeight(oneRM: number, reps: number): number {
+    check.nonNegative(oneRM, 'oneRM (kg)');
+    check.inRange(reps, 1, 100, 'reps');
     return oneRM / Math.pow(reps, 0.1);
   }
 }
@@ -582,6 +630,8 @@ export class Mayhew implements OneRMEstimator {
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(reps, 1, 100, 'reps');
     return (100 * weight) / (52.2 + 41.9 * Math.exp(-0.055 * reps));
   }
 
@@ -592,6 +642,7 @@ export class Mayhew implements OneRMEstimator {
    * @returns The fraction of 1RM (e.g. `0.85` for 85%) expected at that rep count.
    */
   percent(reps: number): number {
+    check.inRange(reps, 1, 100, 'reps');
     return (52.2 + 41.9 * Math.exp(-0.055 * reps)) / 100;
   }
 
@@ -602,6 +653,7 @@ export class Mayhew implements OneRMEstimator {
    * @returns The estimated 1-rep max, in kilograms, for a football-specific bench press population.
    */
   football(reps: number): number {
+    check.inRange(reps, 1, 100, 'reps');
     // The published regression is in pounds.
     return (226.7 + 7.1 * reps) * 0.45359237;
   }
@@ -620,17 +672,21 @@ export class McGlothin implements OneRMEstimator, WeightEstimator {
   static readonly description = "General purpose — no specific limitations.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
-  static isValid(_gender: Gender, _age: number, _reps: number, _weight: number): boolean {
-    return true;
+  static isValid(_gender: Gender, _age: number, reps: number, _weight: number): boolean {
+    return reps >= 1 && reps <= 37;
   }
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(reps, 1, 37, 'reps');
     return (100 * weight) / (101.3 - 2.67123 * reps);
   }
 
   /** @inheritDoc WeightEstimator.estimateWeight */
   estimateWeight(oneRM: number, reps: number): number {
+    check.nonNegative(oneRM, 'oneRM (kg)');
+    check.inRange(reps, 1, 37, 'reps');
     return (oneRM * (101.3 - 2.67123 * reps)) / 100;
   }
 }
@@ -654,11 +710,15 @@ export class OConnor implements OneRMEstimator, WeightEstimator {
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(reps, 1, 100, 'reps');
     return weight * (1 + 0.025 * reps);
   }
 
   /** @inheritDoc WeightEstimator.estimateWeight */
   estimateWeight(oneRM: number, reps: number): number {
+    check.nonNegative(oneRM, 'oneRM (kg)');
+    check.inRange(reps, 1, 100, 'reps');
     return (40 * oneRM) / (reps + 40);
   }
 }
@@ -682,6 +742,8 @@ export class ReynoldsCP implements OneRMEstimator {
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, _reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(_reps, 1, 100, 'reps');
     return 1.1307 * weight + 0.6998;
   }
 }
@@ -705,6 +767,8 @@ export class ReynoldsLP implements OneRMEstimator {
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, _reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(_reps, 1, 100, 'reps');
     return 1.09703 * weight + 14.2546;
   }
 }
@@ -728,11 +792,15 @@ export class Wathan implements OneRMEstimator, WeightEstimator {
 
   /** @inheritDoc OneRMEstimator.estimate1RM */
   estimate1RM(weight: number, reps: number): number {
+    check.nonNegative(weight, 'weight (kg)');
+    check.inRange(reps, 1, 100, 'reps');
     return (100 * weight) / (48.8 + 53.8 * Math.exp(-0.075 * reps));
   }
 
   /** @inheritDoc WeightEstimator.estimateWeight */
   estimateWeight(oneRM: number, reps: number): number {
+    check.nonNegative(oneRM, 'oneRM (kg)');
+    check.inRange(reps, 1, 100, 'reps');
     return (oneRM * (48.8 + 53.8 * Math.exp(-0.075 * reps))) / 100;
   }
 }
@@ -775,6 +843,10 @@ export function applicableEstimators(
   reps: number,
   weight: number,
 ): OneRMEstimatorClass[] {
+  check.gender(gender);
+  check.age(age);
+  check.positive(reps, 'reps');
+  check.nonNegative(weight, 'weight (kg)');
   return estimators.filter((e) => e.isValid(gender, age, reps, weight));
 }
 
@@ -818,6 +890,8 @@ export function estimate1RM(
   weight: number,
 ): number {
   const Estimator = getEstimator(name);
+  check.gender(gender);
+  check.age(age);
   if (!Estimator.isValid(gender, age, reps, weight)) {
     throw new Error(`${name} requires: ${Estimator.description}`);
   }
@@ -836,22 +910,23 @@ export class RM {
   /**
    * Creates a new RM instance.
    * @param gender The gender of the individual.
-   * @param dob The date of birth of the individual.
+   * @param age The age of the individual, in years.
    */
     constructor(gender: Gender, age: number) {
-        this.gender = gender;
-        this.age = age
-      }
+        this.gender = check.gender(gender);
+        this.age = check.age(age);
+    }
 
     /**
    * Estimates 1RM for YMCA upper body exercises.
    * @param reps The number of repetitions performed.
    * @returns The estimated 1RM.
    * @example
-   * const rm = new RM(Gender.Male, new Date(1990, 0, 1));
+   * const rm = new RM(Gender.Male, 35);
    * const oneRM = rm.ymcaUpperBody(10); // Estimates 1RM for 10 reps
    */
     ymcaUpperBody(reps: number): number {
+        check.nonNegative(reps, 'reps');
         if(this.gender === Gender.Female) {
             return (0.31 * reps) + 19.2;
         }
@@ -865,6 +940,8 @@ export class RM {
    * @returns The estimated 1RM.
    */
     femaleMiddleAge(reps: number, weight: number): number {
+        check.nonNegative(reps, 'reps');
+        check.nonNegative(weight, 'weight (kg)');
         return  (1.06 * weight) + (0.58 * reps) - (0.20 * this.age) - 3.41;
     }
 
@@ -875,6 +952,8 @@ export class RM {
    * @returns The estimated 1RM.
    */
     femaleOlder(reps: number, weight: number): number {
+        check.nonNegative(reps, 'reps');
+        check.nonNegative(weight, 'weight (kg)');
         return (0.92 * weight) + (0.79 * reps) - (0.20 * this.age) - 3.73;
     }
 
@@ -884,10 +963,12 @@ export class RM {
    * @param rm The one-repetition maximum.
    * @returns The relative strength.
    * @example
-   * const rm = new RM(Gender.Male, new Date(1990, 0, 1));
+   * const rm = new RM(Gender.Male, 35);
    * const relativeStrength = rm.relative(80, 100); // Calculates relative strength for 100kg 1RM at 80kg bodyweight
    */
     relative(weight: number, rm: number): number {
+        check.positive(weight, 'body weight (kg)');
+        check.nonNegative(rm, 'rm (kg)');
         return rm / weight;
     }
 }

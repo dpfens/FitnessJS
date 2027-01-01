@@ -1,11 +1,21 @@
+import * as check from './validation.js';
+
 export interface MET {
 	value: number;
 	code: string;
 	description: string;
 }
 
-/* @const */
-const mets = [
+/*
+MET values from the 2011 Compendium of Physical Activities: Ainsworth BE et al.,
+Med Sci Sports Exerc 43(8):1575-1581.
+*/
+
+/** kcal per kg per hour at 1 MET: 3.5 mL O2/kg/min at 5 kcal per litre of O2. */
+export const KCAL_PER_KG_HOUR_PER_MET = (3.5 * 5 * 60) / 1000;
+
+/** Every activity in the compendium. */
+export const activities = [
 	{ value: 14.0, code: "01003", description: "bicycling, mountain, uphill, vigorous" },
 	{ value: 16.0, code: "01004", description: "bicycling, mountain, competitive, racing" },
 	{ value: 8.5, code: "01008", description: "bicycling, BMX" },
@@ -26,7 +36,7 @@ const mets = [
 	{ value: 2.3, code: "02001", description: "activity promoting video game (e.g., Wii Fit), light effort (e.g., balance, yoga)" },
 	{ value: 3.8, code: "02003", description: "activity promoting video game (e.g., Wii Fit), moderate effort (e.g., aerobic, resistance)" },
 	{ value: 7.2, code: "02005", description: "activity promoting video/arcade game (e.g., Exergaming, Dance Dance Revolution), vigorous effort" },
-	{ value: 5.0, code: "02008", description: "army type obstacle course exercise, boot camp training program\\u00a0" },
+	{ value: 5.0, code: "02008", description: "army type obstacle course exercise, boot camp training program" },
 	{ value: 7.0, code: "02010", description: "bicycling, stationary, general" },
 	{ value: 3.5, code: "02011", description: "bicycling, stationary, 30-50 watts, very light to light effort" },
 	{ value: 6.8, code: "02012", description: "bicycling, stationary, 90-100 watts, moderate to vigorous effort" },
@@ -42,10 +52,10 @@ const mets = [
 	{ value: 4.3, code: "02035", description: "circuit training, moderate effort" },
 	{ value: 8.0, code: "02040", description: "circuit training, including kettlebells, some aerobic movement with minimal rest, general, vigorous intensity" },
 	{ value: 3.5, code: "02045", description: "Curves exercise routines in women" },
-	{ value: 5.0, code: "02048", description: "Elliptical trainer, moderate effort\\u00a0" },
+	{ value: 5.0, code: "02048", description: "Elliptical trainer, moderate effort" },
 	{ value: 6.0, code: "02050", description: "resistance training (weight lifting - free weight, nautilus or universal-type), power lifting or body building, vigorous effort (Taylor Code 210)" },
 	{ value: 5.0, code: "02052", description: "resistance (weight) training, squats , slow or explosive effort" },
-	{ value: 3.5, code: "02054", description: "resistance (weight) training, multiple exercises, 8-15 repetitions at varied resistance\\u00a0" },
+	{ value: 3.5, code: "02054", description: "resistance (weight) training, multiple exercises, 8-15 repetitions at varied resistance" },
 	{ value: 5.5, code: "02060", description: "health club exercise, general (Taylor Code 160)" },
 	{ value: 9.0, code: "02065", description: "stair-treadmill ergometer, general" },
 	{ value: 11.0, code: "02068", description: "rope skipping, general" },
@@ -208,7 +218,7 @@ const mets = [
 	{ value: 3.3, code: "06060", description: "carpentry, finishing or refinishing cabinets or furniture" },
 	{ value: 6.0, code: "06070", description: "carpentry, sawing hardwood" },
 	{ value: 4.0, code: "06072", description: "carpentry, home remodeling tasks, moderate effort" },
-	{ value: 2.3, code: "06074", description: "carpentry, home remodeling tasks, light effort\\u00a0" },
+	{ value: 2.3, code: "06074", description: "carpentry, home remodeling tasks, light effort" },
 	{ value: 5.0, code: "06080", description: "caulking, chinking log cabin" },
 	{ value: 4.5, code: "06090", description: "caulking, except log cabin" },
 	{ value: 5.0, code: "06100", description: "cleaning gutters" },
@@ -320,8 +330,8 @@ const mets = [
 	{ value: 1.8, code: "09065", description: "sitting, in class, general, including note-taking or class discussion" },
 	{ value: 1.8, code: "09070", description: "standing, reading" },
 	{ value: 2.5, code: "09071", description: "standing, miscellaneous" },
-	{ value: 1.8, code: "09075", description: "sitting, arts and crafts,\\u00a0 carving wood, weaving, spinning wool, light effort" },
-	{ value: 3.0, code: "09080", description: "sitting, arts and crafts,\\u00a0 carving wood, weaving, spinning wool, moderate effort" },
+	{ value: 1.8, code: "09075", description: "sitting, arts and crafts, carving wood, weaving, spinning wool, light effort" },
+	{ value: 3.0, code: "09080", description: "sitting, arts and crafts, carving wood, weaving, spinning wool, moderate effort" },
 	{ value: 2.5, code: "09085", description: "standing, arts and crafts, sand painting, carving, weaving, light effort" },
 	{ value: 3.3, code: "09090", description: "standing, arts and crafts, sand painting, carving, weaving, moderate effort" },
 	{ value: 3.5, code: "09095", description: "standing, arts and crafts, sand painting, carving, weaving, vigorous effort" },
@@ -588,7 +598,7 @@ const mets = [
 	{ value: 5.5, code: "15544", description: "rodeo sports, general, moderate effort" },
 	{ value: 7.0, code: "15546", description: "rodeo sports, general, vigorous effort" },
 	{ value: 12.3, code: "15550", description: "rope jumping, fast pace, 120-160 skips/min" },
-	{ value: 11.8, code: "15551", description: "rope jumping, moderate pace, 100-120 skips/min, general,\\u00a0 2 foot skip, plain bounce" },
+	{ value: 11.8, code: "15551", description: "rope jumping, moderate pace, 100-120 skips/min, general, 2 foot skip, plain bounce" },
 	{ value: 8.8, code: "15552", description: "rope jumping, slow pace, < 100 skips/min, 2 foot skip, rhythm bounce" },
 	{ value: 8.3, code: "15560", description: "rugby, union, team, competitive" },
 	{ value: 6.3, code: "15562", description: "rugby, touch, non-competitive" },
@@ -607,7 +617,7 @@ const mets = [
 	{ value: 4.0, code: "15625", description: "softball, practice" },
 	{ value: 4.0, code: "15630", description: "softball, officiating" },
 	{ value: 6.0, code: "15640", description: "softball,pitching" },
-	{ value: 3.3, code: "15645", description: "sports spectator, very excited, emotional, physically moving\\u00a0" },
+	{ value: 3.3, code: "15645", description: "sports spectator, very excited, emotional, physically moving" },
 	{ value: 12.0, code: "15650", description: "squash (Taylor Code 530)" },
 	{ value: 7.3, code: "15652", description: "squash, general" },
 	{ value: 4.0, code: "15660", description: "table tennis, ping pong (Taylor Code 410)" },
@@ -661,7 +671,7 @@ const mets = [
 	{ value: 4.5, code: "17088", description: "marching, moderate speed, military, no pack" },
 	{ value: 8.0, code: "17090", description: "marching rapidly, military, no pack" },
 	{ value: 4.0, code: "17100", description: "pushing or pulling stroller with child or walking with children, 2.5 to 3.1 mph" },
-	{ value: 3.8, code: "17105", description: "pushing a wheelchair, non-occupational\\u00a0" },
+	{ value: 3.8, code: "17105", description: "pushing a wheelchair, non-occupational" },
 	{ value: 6.5, code: "17110", description: "race walking" },
 	{ value: 8.0, code: "17130", description: "stair climbing, using or climbing up ladder (Taylor Code 030)" },
 	{ value: 4.0, code: "17133", description: "stair climbing, slow pace" },
@@ -817,49 +827,46 @@ const mets = [
 	{ value: 3.5, code: "21055", description: "walking, 2.5 mph slowly and carrying objects less than 25 pounds" },
 	{ value: 4.5, code: "21060", description: "walking, 3.0 mph moderately and carrying objects less than 25 pounds, pushing something" },
 	{ value: 4.8, code: "21065", description: "walking, 3.5 mph, briskly and carrying objects less than 25 pounds" },
-	{ value: 3.0, code: "21070", description: "walk/stand combination, for volunteer purposes" },
-	{ value: 1.5, code: "21000", description: "sitting, meeting, general, and/or with talking involved" },
-	{ value: 1.5, code: "21005", description: "sitting, light office work, in general" },
-	{ value: 2.5, code: "21010", description: "sitting, moderate work" },
-	{ value: 2.3, code: "21015", description: "standing, light work (filing, talking, assembling)" },
-	{ value: 2.0, code: "21016", description: "sitting, child care, only active periods" },
-	{ value: 3.0, code: "21017", description: "standing, child care, only active periods" },
-	{ value: 3.5, code: "21018", description: "walk/run play with children, moderate, only active periods" },
-	{ value: 5.8, code: "21019", description: "walk/run play with children, vigorous, only active periods" },
-	{ value: 3.0, code: "21020", description: "standing, light/moderate work (e.g., pack boxes, assemble/repair, set up chairs/furniture)" },
-	{ value: 3.5, code: "21025", description: "standing, moderate (lifting 50 lbs., assembling at fast rate)" },
-	{ value: 4.5, code: "21030", description: "standing, moderate/heavy work" },
-	{ value: 1.3, code: "21035", description: "typing, electric, manual, or computer" },
-	{ value: 2.0, code: "21040", description: "walking, less than 2.0 mph, very slow" },
-	{ value: 3.5, code: "21045", description: "walking, 3.0 mph, moderate speed, not carrying anything" },
-	{ value: 4.3, code: "21050", description: "walking, 3.5 mph, brisk speed, not carrying anything" },
-	{ value: 3.5, code: "21055", description: "walking, 2.5 mph slowly and carrying objects less than 25 pounds" },
-	{ value: 4.5, code: "21060", description: "walking, 3.0 mph moderately and carrying objects less than 25 pounds, pushing something" },
-	{ value: 4.8, code: "21065", description: "walking, 3.5 mph, briskly and carrying objects less than 25 pounds" },
 	{ value: 3.0, code: "21070", description: "walk/stand combination, for volunteer purposes" }
 ] as const;
+
+const byCodeIndex = new Map<string, Readonly<MET>>(activities.map((entry) => [entry.code, entry]));
 
 /*
 @description get METs from 2011 Compendium of Physical Activities
 @param {string} code of MET
-@return {MET} MET instance of selected code
+@return {MET} MET instance of selected code, or null if there is no such code
 */
 export function byCode(code: string): Readonly<MET> | null {
-	for (let entry of mets) {
-		if( entry.code === code) return entry;
-	}
-	return null;
-};
+	return byCodeIndex.get(code) ?? null;
+}
 
 /*
-@description estimate METs based on kcals, weight in kg, and time spent exercisin
+@description find activities whose description contains every word of the query
+@param {string} query, e.g. "bicycling mountain" (case-insensitive)
+@return {MET[]} matching activities, in compendium order
+*/
+export function search(query: string): Readonly<MET>[] {
+	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+	if (words.length === 0) return [];
+	return activities.filter((entry) => {
+		const description = entry.description.toLowerCase();
+		return words.every((word) => description.includes(word));
+	});
+}
+
+/*
+@description estimate METs from energy expended
 @param {Number} kcal expended in exercise
 @param {Number} body mass prior to exercise in kg
 @param {Number} hours spent performing exercise
 @returns {Number} MET value
 */
 export function estimateMETs(kcal: number, kg: number, hours: number): number {
-	return kcal/kg/hours;
+	check.nonNegative(kcal, 'kcal');
+	check.positive(kg, 'kg');
+	check.positive(hours, 'hours');
+	return kcal / (KCAL_PER_KG_HOUR_PER_MET * kg * hours);
 }
 
 /*
@@ -870,7 +877,10 @@ export function estimateMETs(kcal: number, kg: number, hours: number): number {
 @returns {Number} body mass prior to exercise in kg
 */
 export function estimateKg(kcal: number, mets: number, hours: number): number {
-	return kcal / (mets * hours);
+	check.nonNegative(kcal, 'kcal');
+	check.positive(mets, 'mets');
+	check.positive(hours, 'hours');
+	return kcal / (KCAL_PER_KG_HOUR_PER_MET * mets * hours);
 }
 
 /*
@@ -881,7 +891,10 @@ export function estimateKg(kcal: number, mets: number, hours: number): number {
 @returns {Number} hours spent performing exercise
 */
 export function estimateHours(kcal: number, mets: number, kg: number): number {
-	return kcal/(mets * kg);
+	check.nonNegative(kcal, 'kcal');
+	check.positive(mets, 'mets');
+	check.positive(kg, 'kg');
+	return kcal / (KCAL_PER_KG_HOUR_PER_MET * mets * kg);
 }
 
 /*
@@ -889,20 +902,22 @@ export function estimateHours(kcal: number, mets: number, kg: number): number {
 @param {Number} weight body mass in kg
 @returns {Number} energy expenditure in kcal/minute
 */
-export function toKCal(mets: number, weight: number):number {
-	return (mets * 3.5 * weight)/200;
+export function toKCal(mets: number, weight: number): number {
+	check.positive(mets, 'mets');
+	check.positive(weight, 'weight (kg)');
+	return (KCAL_PER_KG_HOUR_PER_MET * mets * weight) / 60;
 }
 
 export function fromVO2(vO2: number): number {
-	return vO2 / 3.5;
+	return check.nonNegative(vO2, 'vO2') / 3.5;
 }
 
 export function karvonen(mets: number, intensity: number): number {
-	return intensity * (mets -1) + 1;
+	check.inRange(mets, 1, 30, 'mets');
+	check.fraction(intensity, 'intensity');
+	return intensity * (mets - 1) + 1;
 }
 
 export function target(vO2Max: number, intensity: number): number {
-	const mets: number = fromVO2(vO2Max)
-	const targetMets: number = karvonen(mets, intensity)
-	return targetMets;
+	return karvonen(fromVO2(vO2Max), intensity);
 }

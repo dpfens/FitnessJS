@@ -1,3 +1,4 @@
+import * as check from '../validation.js';
 export type TemperatureUnit = 'C' | 'F' | 'K' | 'R';
 
 type ConversionFn = (value: number) => number;
@@ -41,6 +42,10 @@ export class TemperatureConverter {
   }
 
   val(): number {
+    check.finite(this.value, 'temperature');
+    if (!temperatureTable[this.currentUnit] || !temperatureTable[this.targetUnit]) {
+      throw new Error(`Unknown temperature unit: ${this.currentUnit} -> ${this.targetUnit}`);
+    }
     if (this.currentUnit === this.targetUnit) {
       return this.value;
     }

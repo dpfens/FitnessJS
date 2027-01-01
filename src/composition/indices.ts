@@ -1,3 +1,4 @@
+import * as check from '../validation.js';
 /**
  * Body composition index calculations.
  *
@@ -54,6 +55,8 @@ export class BmiStrategy implements MassIndexStrategy {
    * @returns The BMI value.
    */
   calculate({ height, weight }: BodyMetrics): number {
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     return weight / (height * height);
   }
 }
@@ -96,6 +99,8 @@ export class CorpulenceStrategy implements MassIndexStrategy {
    * @returns The Corpulence (Ponderal) Index value.
    */
   calculate({ height, weight }: BodyMetrics): number {
+    check.height(height);
+    check.positive(weight, 'weight (kg)');
     return weight / Math.pow(height, 3);
   }
 }
@@ -142,12 +147,14 @@ export class MassIndexCalculator {
  * without requiring weight.
  *
  * @param height - Height in meters.
- * @param hipCircumference - Hip circumference in centimeters.
+ * @param hipCircumference - Hip circumference in meters.
  * @returns The BAI value.
  */
 export function bai(height: number, hipCircumference: number): number {
+  check.height(height);
+  check.circumference(hipCircumference, 'hipCircumference (m)');
   const denominator = height * Math.sqrt(height);
-  return hipCircumference / denominator - 18;
+  return (hipCircumference * 100) / denominator - 18;
 }
 
 /**
@@ -158,12 +165,14 @@ export function bai(height: number, hipCircumference: number): number {
  *
  * @param height - Height in meters.
  * @param bmi - The person's BMI, e.g. from {@link BmiStrategy}.
- * @param waistCircumference - Waist circumference in centimeters.
+ * @param waistCircumference - Waist circumference in meters.
  * @returns The BSI value.
  */
 export function bsi(height: number, bmi: number, waistCircumference: number): number {
-  const waistMeters = waistCircumference / 100;
-  return waistMeters / (Math.pow(bmi, 2 / 3) * Math.sqrt(height));
+  check.height(height);
+  check.positive(bmi, 'bmi');
+  check.circumference(waistCircumference, 'waistCircumference (m)');
+  return waistCircumference / (Math.pow(bmi, 2 / 3) * Math.sqrt(height));
 }
 
 /** Inputs required to compute the {@link sbsi | Surface-based Body Shape Index}. */
@@ -172,9 +181,9 @@ export interface SbsiParams {
   height: number;
   /** Body surface area, in square meters. */
   bsa: number;
-  /** Vertical trunk circumference in centimeters. */
+  /** Vertical trunk circumference in meters. */
   verticalTrunkCircumference: number;
-  /** Waist circumference in centimeters. */
+  /** Waist circumference in meters. */
   waistCircumference: number;
 }
 
@@ -194,30 +203,41 @@ export function sbsi({
   verticalTrunkCircumference,
   waistCircumference,
 }: SbsiParams): number {
+  check.height(height);
+  check.positive(bsa, 'bsa (m^2)');
+  check.circumference(verticalTrunkCircumference * 0.5, 'verticalTrunkCircumference (m) / 2');
+  check.circumference(waistCircumference, 'waistCircumference (m)');
+  // This expression is evaluated with circumferences in centimeters.
+  const waistCm = waistCircumference * 100;
+  const trunkCm = verticalTrunkCircumference * 100;
   return (
-    (Math.pow(height, 7 / 4) * Math.pow(waistCircumference, 5 / 6)) /
-    (bsa * verticalTrunkCircumference)
+    (Math.pow(height, 7 / 4) * Math.pow(waistCm, 5 / 6)) /
+    (bsa * trunkCm)
   );
 }
 
 /**
  * Waist-to-Hip Ratio.
  *
- * @param waistCircumference - Waist circumference in centimeters.
- * @param hipCircumference - Hip circumference in centimeters.
+ * @param waistCircumference - Waist circumference in meters.
+ * @param hipCircumference - Hip circumference in meters.
  * @returns The WHR value.
  */
 export function whr(waistCircumference: number, hipCircumference: number): number {
+  check.circumference(waistCircumference, 'waistCircumference (m)');
+  check.circumference(hipCircumference, 'hipCircumference (m)');
   return waistCircumference / hipCircumference;
 }
 
 /**
  * Waist-to-Height Ratio.
  *
- * @param waistCircumference - Waist circumference in centimeters.
+ * @param waistCircumference - Waist circumference in meters.
  * @param height - Height in meters.
  * @returns The WHtR value.
  */
 export function whtr(waistCircumference: number, height: number): number {
+  check.circumference(waistCircumference, 'waistCircumference (m)');
+  check.height(height);
   return waistCircumference / height;
 }

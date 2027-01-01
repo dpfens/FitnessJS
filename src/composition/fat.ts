@@ -1,3 +1,4 @@
+import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
 /** Common input for formulas that convert body density to body fat percentage. */
@@ -18,6 +19,7 @@ export interface BodyDensityFatEstimator {
 /** Brozek formula */
 export class BrozekFatEstimator implements BodyDensityFatEstimator {
   estimate({ bd }: BodyDensityFatParams): number {
+    check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
     return 4.57 / bd - 4.142;
   }
 }
@@ -25,6 +27,7 @@ export class BrozekFatEstimator implements BodyDensityFatEstimator {
 /** Ortiz formula (African American females) */
 export class OrtizFatEstimator implements BodyDensityFatEstimator {
   estimate({ bd }: BodyDensityFatParams): number {
+    check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
     return 4.832 / bd - 4.369;
   }
 }
@@ -32,6 +35,7 @@ export class OrtizFatEstimator implements BodyDensityFatEstimator {
 /** Schutte formula (African American males) */
 export class SchutteFatEstimator implements BodyDensityFatEstimator {
   estimate({ bd }: BodyDensityFatParams): number {
+    check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
     return 4.374 / bd - 3.928;
   }
 }
@@ -39,6 +43,7 @@ export class SchutteFatEstimator implements BodyDensityFatEstimator {
 /** Siri formula */
 export class SiriFatEstimator implements BodyDensityFatEstimator {
   estimate({ bd }: BodyDensityFatParams): number {
+    check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
     return 4.95 / bd - 4.5;
   }
 }
@@ -46,6 +51,7 @@ export class SiriFatEstimator implements BodyDensityFatEstimator {
 /** Wagner formula (African American males) */
 export class WagnerFatEstimator implements BodyDensityFatEstimator {
   estimate({ bd }: BodyDensityFatParams): number {
+    check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
     return 4.86 / bd - 4.39;
   }
 }
@@ -73,6 +79,10 @@ export interface BmiFatEstimator {
 /** Estimates body fat percentage from BMI in children. */
 export class ChildBmiFatEstimator implements BmiFatEstimator {
   estimate({ gender, age, weight, height }: BmiFatParams): number {
+    check.gender(gender);
+    check.age(age);
+    check.positive(weight, 'weight (kg)');
+    check.height(height);
     const bmi = weight / Math.pow(height, 2);
     if (gender === Gender.Female) {
       return (1.51 * bmi - 0.7 * age + 1.4) / 100;
@@ -84,6 +94,10 @@ export class ChildBmiFatEstimator implements BmiFatEstimator {
 /** Estimates body fat percentage from BMI in adults. */
 export class AdultBmiFatEstimator implements BmiFatEstimator {
   estimate({ gender, age, weight, height }: BmiFatParams): number {
+    check.gender(gender);
+    check.age(age);
+    check.positive(weight, 'weight (kg)');
+    check.height(height);
     const bmi = weight / Math.pow(height, 2);
     if (gender === Gender.Female) {
       return (1.2 * bmi + 0.23 * age - 5.4) / 100;
@@ -93,7 +107,7 @@ export class AdultBmiFatEstimator implements BmiFatEstimator {
 }
 
 /**
- * Estimates body fat percentage from waist circumference (US Navy method).
+ * Estimates body fat percentage from waist circumference and weight (YMCA formula).
  *
  * @param gender - biological sex used to select the regression coefficients
  * @param weight - weight in kg
@@ -105,6 +119,9 @@ export function waistFat(
   weight: number,
   waistCircumference: number
 ): number {
+  check.gender(gender);
+  check.positive(weight, 'weight (kg)');
+  check.circumference(waistCircumference, 'waistCircumference (m)');
   const weightLb = weight * 2.2;
   const waistCircumferenceInches = waistCircumference * 39.3701;
   if (gender === Gender.Female) {

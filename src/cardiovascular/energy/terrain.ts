@@ -1,3 +1,4 @@
+import * as check from '../../validation.js';
 /**
  * Parameters required for energy expenditure calculations.
  */
@@ -50,6 +51,11 @@ export class PandolfStrategy implements TerrainEnergyExpenditureEstimator {
    * console.log(energyExpenditure);
    */
   estimate(params: TerrainEnergyExpenditureParams): number {
+    check.positive(params.weight, 'weight (kg)');
+    check.nonNegative(params.load, 'load (kg)');
+    check.nonNegative(params.speed, 'speed (m/s)');
+    check.positive(params.terrain, 'terrain');
+    check.inRange(params.slope, -1, 1, 'slope (decimal)');
     const { weight, speed, load, terrain, slope } = params;
     const totalWeight = weight + load;
 

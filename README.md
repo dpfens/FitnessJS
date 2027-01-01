@@ -25,10 +25,10 @@ Written in TypeScript and published with full type definitions, ESM, CommonJS, a
 ### npm (from GitHub)
 
 ```bash
-npm install git+https://github.com/dpfens/fitnessjs.git#v3.0.0
+npm install git+https://github.com/dpfens/fitnessjs.git#v4.0.0
 ```
 
-npm will clone the tag and run the package's `prepare` script automatically, which builds `dist/esm`, `dist/cjs`, `dist/types`, and `dist/bundle` for you so no manual build step is needed. Swap `#v3.0.0` for another tag, branch, or commit as needed.
+npm will clone the tag and run the package's `prepare` script automatically, which builds `dist/esm`, `dist/cjs`, `dist/types`, and `dist/bundle` for you so no manual build step is needed. Swap `#v4.0.0` for another tag, branch, or commit as needed.
 
 Once installed, it's used exactly like a registry package and supports both module systems out of the box:
 
@@ -47,6 +47,7 @@ import { ... } from 'fitnessjs/anthropometry';
 import { ... } from 'fitnessjs/cardiovascular';
 import { ... } from 'fitnessjs/composition';
 import { ... } from 'fitnessjs/conversion';
+import { ... } from 'fitnessjs/mets';
 import { ... } from 'fitnessjs/models';
 import { ... } from 'fitnessjs/sport';
 import { ... } from 'fitnessjs/strength';
@@ -58,17 +59,17 @@ import { ... } from 'fitnessjs/utilities';
 For direct browser use without a bundler or package manager, download the built bundle from the [latest GitHub Release](https://github.com/dpfens/FitnessJS/releases/latest) and include it in your markup. The UMD build exposes a global `Fit` namespace:
 
 ```html
-<script src="fitness.umd.min.js"></script>
+<script src="index.umd.min.js"></script>
 <script>
   // Available as the global `Fit`
-  Fit.someFunction();
+  const maxHR = new Fit.cardiovascular.cardiac.TMS().predict(34);
 </script>
 ```
 
 Or the unminified version, useful for debugging:
 
 ```html
-<script src="fitness.umd.js"></script>
+<script src="index.umd.js"></script>
 ```
 
 ### From source (manual build)
@@ -83,6 +84,22 @@ npm run build
 ```
 
 This produces the same `dist/esm`, `dist/cjs`, `dist/types`, and `dist/bundle` output described above, which you can import directly, e.g. `import { ... } from './dist/esm/index.js'`.
+
+## Units and errors
+
+Unless a function's documentation says otherwise:
+
+| Quantity | Unit |
+| --- | --- |
+| Body mass, lifted weight | kilograms |
+| Height, circumferences, bone lengths | meters |
+| Age | years |
+| VO2, VO2max | mL/kg/min |
+| Proportions (body fat, intensity) | decimal, so `0.2` means 20% |
+
+Field tests keep the time, distance and speed units of their published protocol; see each method's documentation. `Segment` works in any length unit.
+
+Invalid input throws: a `TypeError` for the wrong kind of value and a `RangeError` for a number out of range. No function returns `0` or `NaN` to signal an error.
 
 ## Usage
 
@@ -138,6 +155,16 @@ const oneRM = estimate1RM('Brzycki', Gender.Male, 28, 8, 100);
 // Compare the lift across body weights using the Wilks coefficient
 const athlete = new Compare(Gender.Male, 83); // 83kg lifter
 const wilksScore = athlete.wilks(oneRM);
+```
+
+### METs
+Search the Compendium of Physical Activities
+
+```typescript
+import { search, toKCal } from 'fitnessjs/mets';
+
+const [activity] = search('bicycling mountain');
+const kcalPerMinute = toKCal(activity.value, 70); // 70kg person
 ```
 
 ## Support

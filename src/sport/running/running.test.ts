@@ -33,9 +33,37 @@ describe('Jack Daniels', () => {
 
   it('returns training paces in min/km', () => {
     const [slow, fast] = jackDaniels.marathon(50);
-    expect(slow).toBeCloseTo(hrPace(0.8, 50));
-    expect(slow).toBeCloseTo(6.34, 2);
-    expect(fast).toBeCloseTo(5.68, 2);
+    expect(slow).toBeCloseTo(4.84, 2);
+    expect(fast).toBeCloseTo(4.42, 2);
+  });
+
+  // Published paces in seconds, from data/VDOT/VDOT-intensity.csv:
+  // [VDOT, easy per km, marathon per mile, threshold per km]
+  it.each([
+    [30, 472, 661, 384],
+    [40, 379, 526, 306],
+    [50, 318, 437, 255],
+    [60, 275, 374, 220],
+    [70, 242, 328, 194],
+  ])('brackets the published VDOT %d paces', (vdot, easyKm, marathonMile, thresholdKm) => {
+    const within = (range: number[], secondsPerKm: number) => {
+      const [slow, fast] = range.map((minutes) => minutes * 60);
+      // The table is rounded to whole seconds.
+      expect(secondsPerKm).toBeLessThanOrEqual(slow + 1);
+      expect(secondsPerKm).toBeGreaterThanOrEqual(fast - 1);
+    };
+    within(jackDaniels.easy(vdot), easyKm);
+    within(jackDaniels.marathon(vdot), marathonMile / 1.609344);
+    within(jackDaniels.threshold(vdot), thresholdKm);
+  });
+
+  it('inverts the oxygen cost equation', () => {
+    expect(jackDaniels.vO2(jackDaniels.velocityAtVO2(45))).toBeCloseTo(45, 8);
+  });
+
+  it('paces by heart rate using the same cost equation', () => {
+    const metersPerMinute = 1000 / hrPace(0.8, 50);
+    expect(jackDaniels.vO2(metersPerMinute)).toBeCloseTo(((80 - 37.182) / 64.63) * 50, 6);
   });
 });
 
@@ -46,7 +74,7 @@ describe('age grading', () => {
     expect(() => grade.normalize('nope', 900)).toThrow('Unknown running age-grade event');
   });
 
-  it('returns 0 outside the supported ages', () => {
-    expect(new RunningAgeGrade(Gender.Male, 101).normalize('5km', 900)).toBe(0);
+  it('throws outside the supported ages', () => {
+    expect(() => new RunningAgeGrade(Gender.Male, 101).normalize('5km', 900)).toThrow(RangeError);
   });
 });

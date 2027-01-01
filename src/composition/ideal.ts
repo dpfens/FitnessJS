@@ -1,3 +1,4 @@
+import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
 /** Inches by which `height` exceeds `baseline` (both in meters); negative if shorter. */
@@ -26,6 +27,8 @@ export class HamwiEstimator implements IdealWeightEstimator {
    * @returns ideal weight in kg
    */
   estimate({ gender, height }: IdealWeightParams): number {
+    check.gender(gender);
+    check.height(height);
     const inchesOver5Ft = inchesOverFt(height, 1.524);
     if (gender === Gender.Female) {
       return 45.5 + 2.2 * inchesOver5Ft;
@@ -43,6 +46,8 @@ export class DevineEstimator implements IdealWeightEstimator {
    * @returns ideal weight in kg
    */
   estimate({ gender, height }: IdealWeightParams): number {
+    check.gender(gender);
+    check.height(height);
     const inchesOver5Ft = inchesOverFt(height, 1.524);
     if (gender === Gender.Female) {
       return 45.5 + 2.3 * inchesOver5Ft;
@@ -60,6 +65,8 @@ export class RobinsonEstimator implements IdealWeightEstimator {
    * @returns ideal weight in kg
    */
   estimate({ gender, height }: IdealWeightParams): number {
+    check.gender(gender);
+    check.height(height);
     const inchesOver5Ft = inchesOverFt(height, 1.524);
     if (gender === Gender.Female) {
       return 49 + 1.7 * inchesOver5Ft;
@@ -77,6 +84,8 @@ export class MillerEstimator implements IdealWeightEstimator {
    * @returns ideal weight in kg
    */
   estimate({ gender, height }: IdealWeightParams): number {
+    check.gender(gender);
+    check.height(height);
     const inchesOver5Ft = inchesOverFt(height, 1.524);
     if (gender === Gender.Female) {
       return 53.1 + 1.36 * inchesOver5Ft;
@@ -94,6 +103,7 @@ export class LemmensEstimator implements IdealWeightEstimator {
    * @returns ideal weight in kg
    */
   estimate({ height }: IdealWeightParams): number {
+    check.height(height);
     return 22 * Math.pow(height, 2);
   }
 }
@@ -131,6 +141,7 @@ export class Ideal {
  * @returns estimated weight in lb
  */
 export function willoughbyWeight(height: number): number {
+  check.height(height);
   const heightInches = height * 39.3701;
   const heightCubed = Math.pow(heightInches, 3);
   return heightCubed / 1906;
@@ -144,6 +155,7 @@ export function willoughbyWeight(height: number): number {
  * @returns estimated waist in inches
  */
 export function willoughbyWaist(height: number): number {
+  check.height(height);
   const heightInches = height * 39.3701;
   return heightInches * 0.4584;
 }

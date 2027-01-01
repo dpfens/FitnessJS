@@ -7,7 +7,8 @@ const female = new VO2MaxEstimation(Gender.Female, 30, 65, 1.7);
 
 describe('VO2max field tests', () => {
   it('computes Cooper, Leger and Uth estimates', () => {
-    expect(male.cooper(2800)).toBeCloseTo(63.74);
+    // (2800 - 504.9) / 44.73
+    expect(male.cooper(2800)).toBeCloseTo(51.31);
     expect(male.leger(12)).toBeCloseTo(27.737);
     expect(male.usop(190, 50)).toBeCloseTo(58.14);
   });
@@ -28,6 +29,25 @@ describe('VO2max field tests', () => {
   it('computes VO2 reserve targets', () => {
     expect(vo2Reserve(50)).toBeCloseTo(46.5);
     expect(vo2Target(50, 3.5, 0.6)).toBeCloseTo(31.4);
+  });
+});
+
+describe('VO2max units and published equations', () => {
+  it('George treadmill jog test rises with speed and falls with heart rate', () => {
+    // 54.07 - 0.1938*80 + 4.47*6 - 0.1453*150 + 7.062
+    expect(male.georgeTreadmill(6, 150)).toBeCloseTo(50.653, 3);
+    expect(male.georgeTreadmill(7, 150)).toBeGreaterThan(male.georgeTreadmill(6, 150));
+  });
+
+  it('Rockport converts body weight to pounds', () => {
+    // 30-year-old man, 180 lb, 12:15 mile, 165 bpm
+    const walker = new VO2MaxEstimation(Gender.Male, 30, 180 * 0.45359237, 1.8);
+    expect(walker.kline(12.25, 165)).toBeCloseTo(47.87, 1);
+  });
+
+  it('reports Astrand step and Fox results per kilogram', () => {
+    expect(male.astrandStep(140)).toBeCloseTo((3.744 * (85 / 78) * 1000) / 80, 6);
+    expect(male.foxErgometry(140)).toBeCloseTo((6300 - 19.26 * 140) / 80, 6);
   });
 });
 
