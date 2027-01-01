@@ -1,4 +1,5 @@
 import * as check from '../validation.js';
+/** Formula relating age to maximum heart rate. */
 export interface CardiacEstimator {
   /**
    * Predicts the maximum heart rate from age.

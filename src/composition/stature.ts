@@ -1,9 +1,12 @@
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
+/** Inputs for estimating stature from femur length. */
 export interface FemurStatureParams {
+  /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
-  femurLength: number; // in meters
+  /** Femur length in meters. */
+  femurLength: number;
 }
 
 /**

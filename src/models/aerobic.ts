@@ -1,5 +1,6 @@
 import * as check from '../validation.js';
 
+/** A model that predicts the distance covered in a given time. */
 export interface DistanceEstimatable {
     /**
      * Estimates the distance covered in a given time.
@@ -10,6 +11,7 @@ export interface DistanceEstimatable {
     distance(t2: number): number;
 }
 
+/** A model that predicts the time needed to cover a given distance. */
 export interface TimeEstimatable {
     /**
      * Estimates the time needed to cover a given distance.
@@ -26,7 +28,9 @@ export interface TimeEstimatable {
  * @abstract
  */
 abstract class PerformanceModel {
+  /** Time of the reference performance. */
   protected t1;
+  /** Distance of the reference performance. */
   protected d1;
 
   /**
@@ -66,23 +70,36 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
   */
   private factor: number;
 
+  /** Fatigue factor for men's running. */
   static readonly RUNNINGMEN: number = 1.07732;
+  /** Fatigue factor for running, men aged 40-49. */
   static readonly RUNNINGMEN40: number = 1.05352;
+  /** Fatigue factor for running, men aged 50-59. */
   static readonly RUNNINGMEN50: number = 1.05374;
+  /** Fatigue factor for running, men aged 60-69. */
   static readonly RUNNINGMEN60: number = 1.05603;
+  /** Fatigue factor for running, men aged 70 and over. */
   static readonly RUNNINGMEN70: number = 1.06370;
 
+  /** Fatigue factor for women's running. */
   static readonly RUNNINGWOMEN: number = 1.08283;
 
+  /** Fatigue factor for men's swimming. */
   static readonly SWIMMINGMEN: number = 1.02977;
+  /** Fatigue factor for women's swimming. */
   static readonly SWIMMINGWOMEN: number = 1.03256;
 
+  /** Fatigue factor for men's nordic skiing. */
   static readonly NORDICMEN: number = 1.01421;
 
+  /** Fatigue factor for men's race walking. */
   static readonly RACEWALKMEN: number = 1.05379;
+  /** Fatigue factor for men's roller skating. */
   static readonly ROLLERSKATINGMEN: number = 1.13709;
 
+  /** Fatigue factor for men's cycling. */
   static readonly CYCLINGMEN: number = 1.04834;
+  /** Fatigue factor for men's speed skating. */
   static readonly SPEEDSKATINGMEN: number = 1.06017;
   /**
    * @param {number} d1 - Initial distance
@@ -155,7 +172,9 @@ export class Cameron extends PerformanceModel implements TimeEstimatable {
  * performances and weekly mileage.
  */
 export class VV implements TimeEstimatable {
+  /** Time of the reference race in seconds. */
   protected t1;
+  /** Distance of the reference race in meters. */
   protected d1;
 
   /**

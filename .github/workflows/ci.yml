@@ -4,6 +4,8 @@ on:
   push:
     branches: [master]
   pull_request:
+  # Lets the Docs workflow run these checks before it deploys.
+  workflow_call:
 
 permissions:
   contents: read
@@ -33,3 +35,7 @@ jobs:
 
       - name: Test
         run: npm test
+
+      # Fails on broken doc links and undocumented public APIs.
+      - name: Build documentation
+        run: npm run docs

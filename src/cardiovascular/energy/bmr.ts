@@ -1,6 +1,7 @@
 import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
 
+/** Formula predicting basal metabolic rate. */
 export interface BMREstimator {
   /**
    * Predicts BMR based on given parameters
@@ -17,6 +18,7 @@ export interface BMREstimator {
  * @class BaseBMREstimator
  */
 export abstract class BaseBMREstimator implements BMREstimator {
+  /** Biological sex, which selects the regression coefficients. */
   public gender: Gender;
 
   /** @param gender - biological sex used to select the regression coefficients */

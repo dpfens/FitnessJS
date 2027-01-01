@@ -78,6 +78,7 @@ export class BSARMREstimator implements GenderRMREstimator {
  * @class RMR
  */
 export class RMR {
+  /** Biological sex passed to the estimation strategy. */
   public gender: Gender;
   private estimator: GenderRMREstimator;
 

@@ -1,16 +1,22 @@
 import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
 
+/** Inputs for residual volume formulas. */
 export interface ResidualVolumeParams {
+  /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
+  /** Age in years. */
   age: number;
-  height: number; // in meters
-  weight: number; // in kg
+  /** Height in meters. */
+  height: number;
+  /** Body weight in kg. */
+  weight: number;
 }
 
 /** Params required by strategies that also need body surface area (e.g. O'Brien) */
 export interface OBrienResidualVolumeParams extends ResidualVolumeParams {
-  bsa: number; // body surface area in m^2
+  /** Body surface area in m^2. */
+  bsa: number;
 }
 
 /**

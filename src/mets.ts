@@ -1,8 +1,12 @@
 import * as check from './validation.js';
 
+/** One activity from the Compendium of Physical Activities. */
 export interface MET {
+	/** Metabolic equivalent of the activity. */
 	value: number;
+	/** Five-digit compendium code. */
 	code: string;
+	/** Description of the activity. */
 	description: string;
 }
 
@@ -15,7 +19,7 @@ Med Sci Sports Exerc 43(8):1575-1581.
 export const KCAL_PER_KG_HOUR_PER_MET = (3.5 * 5 * 60) / 1000;
 
 /** Every activity in the compendium. */
-export const activities = [
+export const activities: MET[] = [
 	{ value: 14.0, code: "01003", description: "bicycling, mountain, uphill, vigorous" },
 	{ value: 16.0, code: "01004", description: "bicycling, mountain, competitive, racing" },
 	{ value: 8.5, code: "01008", description: "bicycling, BMX" },

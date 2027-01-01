@@ -9,5 +9,8 @@
     "GitHub": "https://github.com/dpfens/FitnessJS",
     "Wiki": "https://github.com/dpfens/FitnessJS/wiki"
   },
+  "validation": {
+    "notDocumented": true
+  },
   "treatWarningsAsErrors": true
 }

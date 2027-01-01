@@ -88,6 +88,7 @@ export class WagnerFatEstimator implements BodyDensityFatEstimator {
 
 /** Common input for formulas that estimate body fat percentage from BMI. */
 export interface BmiFatParams {
+  /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
   /** age in years */
   age: number;

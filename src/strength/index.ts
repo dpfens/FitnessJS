@@ -171,7 +171,9 @@ export class Compare {
  * during vertical jumps using different formulas from exercise science literature.
  */
 export class Jump {
+  /** Body weight in kg. */
   public weight: number;
+  /** Height in meters. */
   public height: number;
 
     /**
@@ -401,7 +403,9 @@ function checkEstimators<T extends readonly OneRMEstimatorClass[]>(classes: T): 
  * abadie.estimate1RM(50, 8);
  */
 export class Abadie implements OneRMEstimator, WeightEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "Abadie";
+  /** Who and what the formula is suited to. */
   static readonly description = "Young adult females (18–24) performing 5–10 repetitions.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
@@ -433,7 +437,9 @@ export class Abadie implements OneRMEstimator, WeightEstimator {
  * baechle.estimate1RM(100, 8);
  */
 export class Baechle implements OneRMEstimator, WeightEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "Baechle";
+  /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
@@ -465,7 +471,9 @@ export class Baechle implements OneRMEstimator, WeightEstimator {
  * brzycki.estimate1RM(100, 8);
  */
 export class Brzycki implements OneRMEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "Brzycki";
+  /** Who and what the formula is suited to. */
   static readonly description =
     "General purpose — no specific limitations. Supports two-set estimation.";
 
@@ -515,7 +523,9 @@ export class Brzycki implements OneRMEstimator {
  * epley.estimate1RM(100, 8);
  */
 export class Epley implements OneRMEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "Epley";
+  /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
@@ -540,7 +550,9 @@ export class Epley implements OneRMEstimator {
  * landers.estimate1RM(100, 8);
  */
 export class Landers implements OneRMEstimator, WeightEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "Landers";
+  /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
@@ -587,7 +599,9 @@ export class Landers implements OneRMEstimator, WeightEstimator {
  * lombardi.estimate1RM(100, 8);
  */
 export class Lombardi implements OneRMEstimator, WeightEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "Lombardi";
+  /** Who and what the formula is suited to. */
   static readonly description = "Repetitions must be under 11.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
@@ -620,7 +634,9 @@ export class Lombardi implements OneRMEstimator, WeightEstimator {
  * mayhew.estimate1RM(100, 8);
  */
 export class Mayhew implements OneRMEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "Mayhew";
+  /** Who and what the formula is suited to. */
   static readonly description = "Young adults (18–24) performing under 15 repetitions.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
@@ -668,7 +684,9 @@ export class Mayhew implements OneRMEstimator {
  * mcGlothin.estimate1RM(100, 8);
  */
 export class McGlothin implements OneRMEstimator, WeightEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "McGlothin";
+  /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
@@ -700,7 +718,9 @@ export class McGlothin implements OneRMEstimator, WeightEstimator {
  * oConnor.estimate1RM(100, 8);
  */
 export class OConnor implements OneRMEstimator, WeightEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "OConnor";
+  /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
@@ -732,7 +752,9 @@ export class OConnor implements OneRMEstimator, WeightEstimator {
  * reynoldsCP.estimate1RM(100, 8);
  */
 export class ReynoldsCP implements OneRMEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "ReynoldsCP";
+  /** Who and what the formula is suited to. */
   static readonly description = "Chest press exercises specifically.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
@@ -757,7 +779,9 @@ export class ReynoldsCP implements OneRMEstimator {
  * reynoldsLP.estimate1RM(150, 8);
  */
 export class ReynoldsLP implements OneRMEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "ReynoldsLP";
+  /** Who and what the formula is suited to. */
   static readonly description = "Leg press exercises specifically.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
@@ -782,7 +806,9 @@ export class ReynoldsLP implements OneRMEstimator {
  * wathan.estimate1RM(100, 8);
  */
 export class Wathan implements OneRMEstimator, WeightEstimator {
+  /** Name used to look the formula up. */
   static readonly formulaName = "Wathan";
+  /** Who and what the formula is suited to. */
   static readonly description = "General purpose — no specific limitations.";
 
   /** @inheritDoc OneRMEstimatorClass.isValid */
@@ -904,7 +930,9 @@ export function estimate1RM(
  * Use this class to perform 1RM calculations based on gender and age.
  */
 export class RM {
+  /** Biological sex of the lifter. */
   public gender: Gender;
+  /** Age of the lifter in years. */
   public age: number;
 
   /**

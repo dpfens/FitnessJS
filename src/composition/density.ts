@@ -1,10 +1,14 @@
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
+/** Inputs for skinfold formulas. */
 export interface SkinfoldDensityParams {
+  /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
+  /** Age in years. */
   age: number;
-  sum: number; // skinfold sum in mm; which skinfolds depends on the Estimator
+  /** Sum of skinfolds in mm; which sites are summed depends on the estimator. */
+  sum: number;
 }
 
 /**

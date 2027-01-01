@@ -3,7 +3,9 @@ import type { Gender } from "../../enums.js";
 import type { AgeGradeEventData, AgeGradeTable } from './age-grade-table.js'
 import { ageGradeTable } from './age-grade-table.js'
 
+/** Youngest age in years covered by age grading. */
 export const MIN_AGE = 5;
+/** Oldest age in years covered by age grading. */
 export const MAX_AGE = 100;
 
 /** Age grading of running and field performances for one athlete. */
@@ -13,7 +15,9 @@ export class RunningAgeGrade {
   // linted/typed independently of the code that consumes it.
   private static readonly table = ageGradeTable as unknown as AgeGradeTable;
 
+  /** Biological sex of the athlete. */
   public readonly gender: Gender;
+  /** Age of the athlete in years. */
   public readonly age: number;
 
   /**

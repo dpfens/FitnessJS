@@ -6,9 +6,12 @@ function inchesOverFt(height: number, baseline: number): number {
   return (height - baseline) * 39.3701;
 }
 
+/** Inputs for ideal body weight formulas. */
 export interface IdealWeightParams {
+  /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
-  height: number; // in meters
+  /** Height in meters. */
+  height: number;
 }
 
 /**

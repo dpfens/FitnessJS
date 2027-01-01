@@ -1,10 +1,14 @@
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
+/** Inputs for body surface area formulas. */
 export interface SurfaceAreaParams {
+  /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
-  height: number; // in meters
-  weight: number; // in kg
+  /** Height in meters. */
+  height: number;
+  /** Body weight in kg. */
+  weight: number;
 }
 
 /**

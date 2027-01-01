@@ -1,12 +1,18 @@
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
+/** Inputs for bioelectrical impedance formulas. */
 export interface ResistanceParams {
+  /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
-  age: number; // in years
-  height: number; // in meters
-  weight: number; // in kg
-  resistance: number; // in ohms
+  /** Age in years. */
+  age: number;
+  /** Height in meters. */
+  height: number;
+  /** Body weight in kg. */
+  weight: number;
+  /** Bioelectrical resistance in ohms. */
+  resistance: number;
 }
 
 /**
@@ -14,7 +20,8 @@ export interface ResistanceParams {
  * require bioelectrical reactance in addition to resistance.
  */
 export interface ReactanceParams extends ResistanceParams {
-  reactance: number; // in ohms
+  /** Bioelectrical reactance in ohms. */
+  reactance: number;
 }
 
 /**

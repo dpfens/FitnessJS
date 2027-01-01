@@ -1,4 +1,5 @@
 import * as check from '../validation.js';
+/** Temperature scale: Celsius, Fahrenheit, Kelvin or Rankine. */
 export type TemperatureUnit = 'C' | 'F' | 'K' | 'R';
 
 type ConversionFn = (value: number) => number;
