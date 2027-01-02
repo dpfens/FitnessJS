@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race and swim time predictor from past results | FitnessJS</title>
+<meta name="description" content="Predict a running or swimming time from one result, then add age, weekly mileage or a second race to make the prediction more specific.">
+<link rel="icon" href="../../assets/favicon.svg">
+<link rel="stylesheet" href="../../profile/profile.css">
+<link rel="stylesheet" href="../tools.css">
+<script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem('tsd-theme'); } catch { return null; } })() || 'os';</script>
+</head>
+<body>
+<header>
+  <a href="../../index.html" aria-label="FitnessJS documentation"><img class="logo-light" src="../../media/logo.svg" alt="" width="130" height="25"><img class="logo-dark" src="../../media/logo-dark.svg" alt="" width="130" height="25"></a>
+  <a class="docs-link" href="../../index.html">Documentation</a>
+</header>
+<main>
+  <h1>Predict a race time</h1>
+  <p class="lede">Start with one result. Add detail to tailor the prediction. Nothing you type is saved.</p>
+  <div class="tool">
+    <form id="inputs" data-tool="performance">
+      <fieldset><legend>A recent result</legend><div class="fields">
+        <label class="wide">Sport<select name="sport"><option value="running">Running</option><option value="swimming">Swimming</option></select></label>
+        <label>Distance<select name="distance"><option value="">Choose</option><optgroup label="Running"><option value="1609.344">1 mile</option><option value="5000">5 km</option><option value="10000">10 km</option><option value="21097.5">Half marathon</option><option value="42195">Marathon</option></optgroup><optgroup label="Swimming"><option value="100">100 m</option><option value="200">200 m</option><option value="400">400 m</option><option value="800">800 m</option><option value="1500">1500 m</option></optgroup></select></label>
+        <label>Finish time<input name="time" inputmode="text" autocomplete="off" placeholder="mm:ss"></label>
+        <label class="wide">Distance to predict<select name="target"><option value="">Choose</option><optgroup label="Running"><option value="1609.344">1 mile</option><option value="5000">5 km</option><option value="10000">10 km</option><option value="21097.5">Half marathon</option><option value="42195">Marathon</option></optgroup><optgroup label="Swimming"><option value="100">100 m</option><option value="200">200 m</option><option value="400">400 m</option><option value="800">800 m</option><option value="1500">1500 m</option></optgroup></select></label>
+      </div></fieldset>
+      <details class="card" open><summary>Tailor it</summary><div class="fields">
+        <label>Sex<select name="gender"><option value="">Not given</option><option value="0">Male</option><option value="1">Female</option></select></label>
+        <label>Age<input name="age" inputmode="numeric" autocomplete="off"></label>
+        <label>Weekly running distance<input name="mileage" inputmode="decimal" autocomplete="off"></label>
+        <label>Weekly distance in<select name="units"><option value="km">Kilometers</option><option value="mi">Miles</option></select></label>
+      </div></details>
+      <details class="card"><summary>Add a second race</summary><div class="fields">
+        <label>Distance<select name="distance2"><option value="">Choose</option><optgroup label="Running"><option value="1609.344">1 mile</option><option value="5000">5 km</option><option value="10000">10 km</option><option value="21097.5">Half marathon</option><option value="42195">Marathon</option></optgroup><optgroup label="Swimming"><option value="100">100 m</option><option value="200">200 m</option><option value="400">400 m</option><option value="800">800 m</option><option value="1500">1500 m</option></optgroup></select></label>
+        <label>Finish time<input name="time2" inputmode="text" autocomplete="off" placeholder="mm:ss"></label>
+      </div></details>
+    </form>
+    <div class="output">
+      <p id="missing" role="status"></p>
+      <div id="answer" aria-live="polite" hidden>
+        <section class="card">
+          <h2 id="title">Predicted time</h2>
+          <p id="headline"></p>
+          <p id="was"></p>
+          <p id="basis"></p>
+          <div class="scroll"><table><tbody id="rows"></tbody></table></div>
+          <ul class="note" id="notes"></ul>
+        </section>
+        <section class="card" id="more">
+          <h2>Get a better answer</h2>
+          <ul id="next"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+  <section class="about">
+    <h2>How it works</h2>
+    <p>Times get slower per kilometer as races get longer. Prediction formulas estimate by how much. For example, a 25:00 5 km suggests about 52:07 for 10 km by Riegel’s formula.</p>
+    <p>For pacing and age grading from a running result, see the <a href="../../profile/index.html">race profile</a>. <a href="../../modules/models.aerobic.html">Compare the models and their sources</a>.</p>
+    <p class="note">These are estimates from published formulas, not medical advice. Check with a qualified professional before acting on them, especially with a health condition or injury.</p>
+  </section>
+</main>
+<script src="../../profile/fitnessjs.umd.min.js"></script>
+<script src="../calc.js"></script>
+<script src="../page.js"></script>
+<script src="../../profile/tools.js"></script>
+</body>
+</html>

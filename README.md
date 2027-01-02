@@ -5,7 +5,7 @@
 Written in TypeScript and published with full type definitions, ESM, CommonJS, and UMD builds.
 
 ## Resources
-- [API reference](https://dpfens.github.io/FitnessJS)
+- [API reference](https://dougfenstermacher.com/FitnessJS/)
 - [Home](https://github.com/dpfens/FitnessJS/wiki)
 - [Enums](https://github.com/dpfens/FitnessJS/wiki/Enums)
 - [Balance](https://github.com/dpfens/FitnessJS/wiki/Balance)
@@ -17,6 +17,10 @@ Written in TypeScript and published with full type definitions, ESM, CommonJS, a
 - [Sport](https://github.com/dpfens/FitnessJS/wiki/Sport)
 - [Strength](https://github.com/dpfens/FitnessJS/wiki/Strength)
 - [Test Protocols](https://github.com/dpfens/FitnessJS/wiki/Test_Protocols)
+
+## Not medical advice
+
+FitnessJS implements published equations that describe averages in particular groups. Results for one person can be far off, and it is not medical advice or a tool for diagnosis, treatment or dosing.
 
 ## Installing
 
@@ -105,7 +109,7 @@ Invalid input throws: a `TypeError` for the wrong kind of value and a `RangeErro
 
 ## Usage
 
-A few quick examples to give you a taste of what's available. See the [API reference](https://dpfens.github.io/FitnessJS) for the full API.
+A few quick examples to give you a taste of what's available. See the [API reference](https://dougfenstermacher.com/FitnessJS/) for the full API.
 
 ### Anthropometry
 Estimate body landmarks from height

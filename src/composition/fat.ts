@@ -1,5 +1,25 @@
 /**
- * Body fat percentage from body density, BMI or waist circumference. Percentages are returned as decimals.
+ * Body fat from body density (Siri, Brozek and population equations), from BMI, or from waist circumference.
+ *
+ * All results are **decimals**: 0.2 means 20% fat. **Not medical advice.** These are estimates with errors of several percentage points.
+ *
+ * ## Choosing a method
+ *
+ * | You have | Use |
+ * |---|---|
+ * | Body density, general adult | {@link SiriFatEstimator} or {@link BrozekFatEstimator} |
+ * | Density, African American woman | {@link OrtizFatEstimator} |
+ * | Density, African American man | {@link SchutteFatEstimator} or {@link WagnerFatEstimator} |
+ * | Only height, weight, age | {@link AdultBmiFatEstimator}, {@link ChildBmiFatEstimator} |
+ * | Only waist and weight | {@link waistFat} |
+ *
+ * At a density of 1.05 g/cc the equations give:
+ *
+ * | Siri | Brozek | Ortiz | Schutte | Wagner |
+ * |---|---|---|---|---|
+ * | 0.2143 | 0.2104 | 0.2329 | 0.2377 | 0.2386 |
+ *
+ * Density comes from {@link composition.density}.
  *
  * @module
  */
@@ -7,9 +27,11 @@ import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
 /**
- * Common input for formulas that convert body density to body fat percentage.
+ * A body density in g/cc, typically between 1.0 and 1.1.
  *
- * @group From body density
+ * @example
+ * const params: composition.fat.BodyDensityFatParams = { bd: 1.05 };
+ * new SiriFatEstimator().estimate(params); // ≈ 0.2143
  */
 export interface BodyDensityFatParams {
   /** body density in g/cc */
@@ -17,10 +39,11 @@ export interface BodyDensityFatParams {
 }
 
 /**
- * Estimator interface for population-specific formulas converting
- * Body Density (Db) to Percent Body Fat (%BF).
+ * Common shape of the density-to-fat equations, so the population-specific one can be chosen at run time.
  *
- * @group From body density
+ * @example
+ * const equation: composition.fat.BodyDensityFatEstimator = new BrozekFatEstimator();
+ * equation.estimate({ bd: 1.05 }); // ≈ 0.2104
  */
 export interface BodyDensityFatEstimator {
   /**
@@ -30,23 +53,36 @@ export interface BodyDensityFatEstimator {
    *
    * @example
    * const estimator = new composition.fat.SiriFatEstimator();
-   * estimator.estimate({ bd: 1.07 }); // ≈ 0.1262 (body fat as a decimal)
+   * estimator.estimate({ bd: 1.07 }); // ≈ 0.1262
    */
   estimate(params: BodyDensityFatParams): number;
 }
 
 /**
- * Brozek formula
+ * Body fat from body density with the Brozek equation.
  *
- * @remarks
- * Body density in g/cc; result is a decimal fraction.
- * @see Brožek et al. (1963), Ann N Y Acad Sci 110:113-140. {@link https://doi.org/10.1111/j.1749-6632.1963.tb17079.x | doi:10.1111/j.1749-6632.1963.tb17079.x}
+ * ## Equation
  *
- * @group From body density
+ * `fat = 4.57 / density − 4.142`
+ *
+ * ## Study population
+ *
+ * Based on a "reference man" body composition model, not a regression sample.
+ *
+ * ## Limitations
+ *
+ * Assumes fixed densities for fat and fat-free tissue, which vary with ancestry, age and training.
+ *
+ * ## Compared with alternatives
+ *
+ * Close to {@link SiriFatEstimator} in the middle of the range, and differs more for very lean or very fat people.
+ *
+ * ## Source
+ *
+ * Brožek et al. (1963), {@link https://doi.org/10.1111/j.1749-6632.1963.tb17079.x | Ann N Y Acad Sci 110:113–140}. **Unverified** against the paper.
  *
  * @example
- * const estimator = new composition.fat.BrozekFatEstimator();
- * estimator.estimate({ bd: 1.055 }); // ≈ 0.1898 (body fat as a decimal)
+ * new BrozekFatEstimator().estimate({ bd: 1.05 }); // ≈ 0.2104
  */
 export class BrozekFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -57,7 +93,7 @@ export class BrozekFatEstimator implements BodyDensityFatEstimator {
    *
    * @example
    * const estimator = new composition.fat.BrozekFatEstimator();
-   * estimator.estimate({ bd: 1.055 }); // ≈ 0.1898 (body fat as a decimal)
+   * estimator.estimate({ bd: 1.055 }); // ≈ 0.1898
    */
   estimate({ bd }: BodyDensityFatParams): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
@@ -66,17 +102,26 @@ export class BrozekFatEstimator implements BodyDensityFatEstimator {
 }
 
 /**
- * Ortiz formula (African American females)
+ * Body fat from body density for African American women (Ortiz).
  *
- * @remarks
- * Body density in g/cc; result is a decimal fraction.
- * @see Ortiz et al. (1992), Am J Clin Nutr 55:8-13.
+ * ## Equation
  *
- * @group From body density
+ * `fat = 4.832 / density − 4.369`
+ *
+ * ## Study population
+ *
+ * Black and white women; this form is for African American women.
+ *
+ * ## Limitations
+ *
+ * Women only.
+ *
+ * ## Source
+ *
+ * Ortiz et al. (1992), *Am J Clin Nutr* 55:8–13. **Unverified** against the paper.
  *
  * @example
- * const estimator = new composition.fat.OrtizFatEstimator();
- * estimator.estimate({ bd: 1.055 }); // ≈ 0.2111 (body fat as a decimal)
+ * new OrtizFatEstimator().estimate({ bd: 1.05 }); // ≈ 0.2329
  */
 export class OrtizFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -87,7 +132,7 @@ export class OrtizFatEstimator implements BodyDensityFatEstimator {
    *
    * @example
    * const estimator = new composition.fat.OrtizFatEstimator();
-   * estimator.estimate({ bd: 1.055 }); // ≈ 0.2111 (body fat as a decimal)
+   * estimator.estimate({ bd: 1.055 }); // ≈ 0.2111
    */
   estimate({ bd }: BodyDensityFatParams): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
@@ -96,17 +141,30 @@ export class OrtizFatEstimator implements BodyDensityFatEstimator {
 }
 
 /**
- * Schutte formula (African American males)
+ * Body fat from body density for African American men (Schutte).
  *
- * @remarks
- * Body density in g/cc; result is a decimal fraction.
- * @see Schutte et al. (1984), J Appl Physiol 56(6).
+ * ## Equation
  *
- * @group From body density
+ * `fat = 4.374 / density − 3.928`
+ *
+ * ## Study population
+ *
+ * Young Black men (unverified).
+ *
+ * ## Limitations
+ *
+ * Men only.
+ *
+ * ## Compared with alternatives
+ *
+ * {@link WagnerFatEstimator} is a later equation for the same group.
+ *
+ * ## Source
+ *
+ * Schutte et al. (1984), *J Appl Physiol* 56(6). **Unverified** against the paper.
  *
  * @example
- * const estimator = new composition.fat.SchutteFatEstimator();
- * estimator.estimate({ bd: 1.055 }); // ≈ 0.218 (body fat as a decimal)
+ * new SchutteFatEstimator().estimate({ bd: 1.06 }); // ≈ 0.1984
  */
 export class SchutteFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -117,7 +175,7 @@ export class SchutteFatEstimator implements BodyDensityFatEstimator {
    *
    * @example
    * const estimator = new composition.fat.SchutteFatEstimator();
-   * estimator.estimate({ bd: 1.055 }); // ≈ 0.218 (body fat as a decimal)
+   * estimator.estimate({ bd: 1.055 }); // ≈ 0.218
    */
   estimate({ bd }: BodyDensityFatParams): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
@@ -126,17 +184,26 @@ export class SchutteFatEstimator implements BodyDensityFatEstimator {
 }
 
 /**
- * Siri formula
+ * Body fat from body density with the Siri equation, the most widely used conversion.
  *
- * @remarks
- * Body density in g/cc; result is a decimal fraction.
- * @see Siri (1961), in Techniques for Measuring Body Composition, pp. 224-244.
+ * ## Equation
  *
- * @group From body density
+ * `fat = 4.95 / density − 4.5`
+ *
+ * ## Study population
+ *
+ * A two-compartment model (fat density 0.9, fat-free 1.1 g/cc), not a regression sample.
+ *
+ * ## Limitations
+ *
+ * Less accurate where fat-free density differs from 1.1 g/cc, as in children, older people and many Black adults.
+ *
+ * ## Source
+ *
+ * Siri (1961), in *Techniques for Measuring Body Composition*, pp. 224–244. **Unverified** against the book.
  *
  * @example
- * const estimator = new composition.fat.SiriFatEstimator();
- * estimator.estimate({ bd: 1.055 }); // ≈ 0.1919 (body fat as a decimal)
+ * new SiriFatEstimator().estimate({ bd: 1.05 }); // ≈ 0.2143
  */
 export class SiriFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -147,7 +214,7 @@ export class SiriFatEstimator implements BodyDensityFatEstimator {
    *
    * @example
    * const estimator = new composition.fat.SiriFatEstimator();
-   * estimator.estimate({ bd: 1.055 }); // ≈ 0.1919 (body fat as a decimal)
+   * estimator.estimate({ bd: 1.055 }); // ≈ 0.1919
    */
   estimate({ bd }: BodyDensityFatParams): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
@@ -156,17 +223,26 @@ export class SiriFatEstimator implements BodyDensityFatEstimator {
 }
 
 /**
- * Wagner formula (African American males)
+ * Body fat from body density for African American men (Wagner and Heyward).
  *
- * @remarks
- * Body density in g/cc; result is a decimal fraction.
- * @see Wagner and Heyward (2001), J Appl Physiol 90:649-656.
+ * ## Equation
  *
- * @group From body density
+ * `fat = 4.86 / density − 4.39`
+ *
+ * ## Study population
+ *
+ * Black men, validated against a multicompartment model (unverified).
+ *
+ * ## Limitations
+ *
+ * Men only.
+ *
+ * ## Source
+ *
+ * Wagner and Heyward (2001), *J Appl Physiol* 90:649–656. **Unverified** against the paper.
  *
  * @example
- * const estimator = new composition.fat.WagnerFatEstimator();
- * estimator.estimate({ bd: 1.055 }); // ≈ 0.2166 (body fat as a decimal)
+ * new WagnerFatEstimator().estimate({ bd: 1.06 }); // ≈ 0.1949
  */
 export class WagnerFatEstimator implements BodyDensityFatEstimator {
   /**
@@ -177,7 +253,7 @@ export class WagnerFatEstimator implements BodyDensityFatEstimator {
    *
    * @example
    * const estimator = new composition.fat.WagnerFatEstimator();
-   * estimator.estimate({ bd: 1.055 }); // ≈ 0.2166 (body fat as a decimal)
+   * estimator.estimate({ bd: 1.055 }); // ≈ 0.2166
    */
   estimate({ bd }: BodyDensityFatParams): number {
     check.inRange(bd, 0.8, 1.2, 'body density (g/cc)');
@@ -186,9 +262,11 @@ export class WagnerFatEstimator implements BodyDensityFatEstimator {
 }
 
 /**
- * Common input for formulas that estimate body fat percentage from BMI.
+ * Sex, age, weight (kg) and height (m), for estimating body fat from BMI.
  *
- * @group From BMI
+ * @example
+ * const params: composition.fat.BmiFatParams = { gender: Gender.Male, age: 40, weight: 80, height: 1.78 };
+ * new AdultBmiFatEstimator().estimate(params); // ≈ 0.233
  */
 export interface BmiFatParams {
   /** Biological sex, which selects the regression coefficients. */
@@ -202,10 +280,12 @@ export interface BmiFatParams {
 }
 
 /**
- * Estimator interface for age-group-specific formulas estimating
- * body fat percentage from BMI.
+ * Common shape of the BMI-based body fat equations; pick the child or adult one by age.
  *
- * @group From BMI
+ * @example
+ * const age: number = 10;
+ * const equation: composition.fat.BmiFatEstimator = age < 16 ? new ChildBmiFatEstimator() : new AdultBmiFatEstimator();
+ * equation.estimate({ gender: Gender.Female, age, weight: 33, height: 1.38 }); // ≈ 0.2057
  */
 export interface BmiFatEstimator {
   /**
@@ -221,15 +301,26 @@ export interface BmiFatEstimator {
 }
 
 /**
- * Estimates body fat percentage from BMI in children.
+ * Children's body fat from BMI, age and sex (Deurenberg).
  *
- * @see Deurenberg, Weststrate and Seidell (1991), Br J Nutr 65(2):105-114. {@link https://doi.org/10.1079/BJN19910073 | doi:10.1079/BJN19910073}
+ * ## Equation
  *
- * @group From BMI
+ * `%fat = 1.51 × BMI − 0.70 × age − 3.6 × sex + 1.4`, sex 1 for boys and 0 for girls.
+ *
+ * ## Study population
+ *
+ * Dutch children up to 15 years (unverified).
+ *
+ * ## Limitations
+ *
+ * BMI cannot tell muscle from fat; errors for one child can be large.
+ *
+ * ## Source
+ *
+ * Deurenberg, Weststrate and Seidell (1991), {@link https://doi.org/10.1079/BJN19910073 | Br J Nutr 65:105–114}. **Unverified** against the paper.
  *
  * @example
- * const estimator = new composition.fat.ChildBmiFatEstimator();
- * estimator.estimate({ gender: Gender.Female, age: 11, weight: 38, height: 1.45 }); // ≈ 0.2099
+ * new ChildBmiFatEstimator().estimate({ gender: Gender.Male, age: 10, weight: 33, height: 1.38 }); // ≈ 0.1697
  */
 export class ChildBmiFatEstimator implements BmiFatEstimator {
   /**
@@ -256,15 +347,30 @@ export class ChildBmiFatEstimator implements BmiFatEstimator {
 }
 
 /**
- * Estimates body fat percentage from BMI in adults.
+ * Adult body fat from BMI, age and sex (Deurenberg).
  *
- * @see Deurenberg, Weststrate and Seidell (1991), Br J Nutr 65(2):105-114. {@link https://doi.org/10.1079/BJN19910073 | doi:10.1079/BJN19910073}
+ * ## Equation
  *
- * @group From BMI
+ * `%fat = 1.20 × BMI + 0.23 × age − 10.8 × sex − 5.4`, sex 1 for men and 0 for women.
+ *
+ * ## Study population
+ *
+ * Dutch adults (unverified).
+ *
+ * ## Limitations
+ *
+ * Overestimates muscular people; accuracy differs between ethnic groups.
+ *
+ * ## Compared with alternatives
+ *
+ * A skinfold or density method measures more than body size does.
+ *
+ * ## Source
+ *
+ * Deurenberg, Weststrate and Seidell (1991), {@link https://doi.org/10.1079/BJN19910073 | Br J Nutr 65:105–114}. **Unverified** against the paper.
  *
  * @example
- * const estimator = new composition.fat.AdultBmiFatEstimator();
- * estimator.estimate({ gender: Gender.Male, age: 35, weight: 80, height: 1.8 }); // ≈ 0.2148
+ * new AdultBmiFatEstimator().estimate({ gender: Gender.Male, age: 40, weight: 80, height: 1.78 }); // ≈ 0.233
  */
 export class AdultBmiFatEstimator implements BmiFatEstimator {
   /**
@@ -291,18 +397,21 @@ export class AdultBmiFatEstimator implements BmiFatEstimator {
 }
 
 /**
- * Estimates body fat percentage from waist circumference and weight (YMCA formula).
+ * Body fat from waist circumference and body weight, using the YMCA equation.
  *
- * @param gender - biological sex used to select the regression coefficients
- * @param weight - weight in kg
- * @param waistCircumference - waist circumference in meters
- * @returns body fat percentage as a decimal
+ * `fat = (4.15 × waist(in) − 0.082 × weight(lb) − k) / weight(lb)`, with k = 98.42 for men and 76.76 for women. Inputs are metric and converted internally (1 kg taken as 2.2 lb).
  *
- * @group From waist circumference
+ * Quick but rough: it cannot tell muscle from fat, and unusual proportions can give values below 0.
+ *
+ * **Unverified:** no primary publication for the YMCA equation was checked.
+ *
+ * @param gender - Selects the constant.
+ * @param weight - Body weight in kg.
+ * @param waistCircumference - Waist in meters.
+ * @returns Body fat as a decimal.
  *
  * @example
- * // gender, weight in kg, waist circumference in meters
- * composition.fat.waistFat(Gender.Male, 80, 0.85); // ≈ 0.1479
+ * waistFat(Gender.Male, 80, 0.85); // ≈ 0.1479
  */
 export function waistFat(
   gender: Gender,

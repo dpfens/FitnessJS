@@ -1,12 +1,37 @@
 /**
- * Body surface area (BSA) in m^2.
+ * Body surface area (BSA) in m² from height and weight, with ten published formulas and a guide to choosing one.
+ *
+ * BSA is used to scale physiological measures such as cardiac output. **Not medical advice:** never use these values to set a drug dose outside clinical protocols.
+ *
+ * ## Choosing a formula
+ *
+ * For adults use {@link MostellerStrategy} (simple) or {@link DuboisStrategy} (traditional); for children {@link HaycockStrategy}. Use the formula your protocol or reference data names, and do not mix formulas when tracking one person.
+ *
+ * | Formula | Man, 70 kg, 1.75 m | Child, 20 kg, 1.10 m |
+ * |---|---|---|
+ * | {@link BoydStrategy} | 1.85 | 0.8018 |
+ * | {@link CosteffStrategy} | 1.79 | 0.7909 |
+ * | {@link DuboisStrategy} | 1.85 | 0.775 |
+ * | {@link FujimotoStrategy} | 1.8 | 0.758 |
+ * | {@link GehanGeorgeStrategy} | 1.85 | 0.7997 |
+ * | {@link HaycockStrategy} | 1.85 | 0.7832 |
+ * | {@link MostellerStrategy} | 1.84 | 0.7817 |
+ * | {@link SchlichStrategy} | 1.76 | 0.6148 |
+ * | {@link ShuterAslaniStrategy} | 1.82 | 0.7729 |
+ * | {@link TakahiraStrategy} | 1.86 | 0.7812 |
  *
  * @module
  */
 import * as check from '../validation.js';
 import { Gender } from "../enums.js";
 
-/** Inputs for body surface area formulas. */
+/**
+ * Sex, height (m) and weight (kg): the input to every surface area formula. Only {@link SchlichStrategy} uses sex.
+ *
+ * @example
+ * const params: composition.surfaceArea.SurfaceAreaParams = { gender: Gender.Female, height: 1.65, weight: 60 };
+ * new MostellerStrategy().calculate(params); // ≈ 1.66
+ */
 export interface SurfaceAreaParams {
   /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
@@ -17,7 +42,11 @@ export interface SurfaceAreaParams {
 }
 
 /**
- * Strategy interface for body surface area calculation algorithms.
+ * Common shape of the surface area formulas, so that {@link SurfaceArea} can swap between them.
+ *
+ * @example
+ * const formula: composition.surfaceArea.SurfaceAreaEstimator = new HaycockStrategy();
+ * formula.calculate({ gender: Gender.Male, height: 1.1, weight: 20 }); // ≈ 0.7832
  */
 export interface SurfaceAreaEstimator {
   /**
@@ -28,19 +57,36 @@ export interface SurfaceAreaEstimator {
    *
    * @example
    * const estimator = new composition.surfaceArea.MostellerStrategy();
-   * estimator.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8447 (m^2)
+   * estimator.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.84
    */
   calculate(params: SurfaceAreaParams): number;
 }
 
 /**
- * Boyd formula
+ * Body surface area by the Boyd formula, whose weight exponent shrinks as weight rises.
  *
- * @see Boyd (1935), The Growth of the Surface Area of the Human Body.
+ * ## Equation
+ *
+ * `0.0333 × W^(0.6157 − 0.0188·log10 W) × H^0.3`, with weight W in kg and height H in cm (pass meters).
+ *
+ * ## Study population
+ *
+ * Measurements compiled from earlier studies of children and adults (unverified).
+ *
+ * ## Limitations
+ *
+ * More elaborate than the others with no clear gain for routine use.
+ *
+ * ## Compared with alternatives
+ *
+ * Close to the DuBois result for average adults.
+ *
+ * ## Source
+ *
+ * Boyd (1935), *The Growth of the Surface Area of the Human Body*. **Unverified** against the original.
  *
  * @example
- * const strategy = new composition.surfaceArea.BoydStrategy();
- * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8509 (m^2)
+ * new BoydStrategy().calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.85
  */
 export class BoydStrategy implements SurfaceAreaEstimator {
   /**
@@ -51,7 +97,7 @@ export class BoydStrategy implements SurfaceAreaEstimator {
    *
    * @example
    * const strategy = new composition.surfaceArea.BoydStrategy();
-   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8509 (m^2)
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.85
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -66,15 +112,30 @@ export class BoydStrategy implements SurfaceAreaEstimator {
 }
 
 /**
- * Costeff formula
+ * Body surface area from weight alone (Costeff), for children whose height is unknown.
  *
- * @remarks
- * Weight only; validated for children.
- * @see Costeff (1966), Arch Dis Child 41(220):681-683.
+ * ## Equation
+ *
+ * `(4W + 7) / (90 + W)`, with W in kg. Height and sex are ignored.
+ *
+ * ## Study population
+ *
+ * Children.
+ *
+ * ## Limitations
+ *
+ * Not validated for adults.
+ *
+ * ## Compared with alternatives
+ *
+ * Use {@link HaycockStrategy} when height is known.
+ *
+ * ## Source
+ *
+ * Costeff (1966), *Arch Dis Child* 41:681–683. **Unverified** against the original.
  *
  * @example
- * const strategy = new composition.surfaceArea.CosteffStrategy();
- * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7937 (m^2)
+ * new CosteffStrategy().calculate({ gender: Gender.Male, height: 1.1, weight: 20 }); // ≈ 0.7909
  */
 export class CosteffStrategy implements SurfaceAreaEstimator {
   /**
@@ -85,7 +146,7 @@ export class CosteffStrategy implements SurfaceAreaEstimator {
    *
    * @example
    * const strategy = new composition.surfaceArea.CosteffStrategy();
-   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7937 (m^2)
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.79
    */
   calculate({ weight }: SurfaceAreaParams): number {
     check.positive(weight, 'weight (kg)');
@@ -94,15 +155,30 @@ export class CosteffStrategy implements SurfaceAreaEstimator {
 }
 
 /**
- * DuBois & DuBois formula
+ * Body surface area by DuBois and DuBois, the traditional reference formula.
  *
- * @remarks
- * Performs similarly in obese and non-obese people.
- * @see DuBois and DuBois (1916), Arch Intern Med 17:863-871.
+ * ## Equation
+ *
+ * `0.007184 × W^0.425 × H^0.725`, with weight W in kg and height H in cm (pass meters).
+ *
+ * ## Study population
+ *
+ * Nine people (unverified).
+ *
+ * ## Limitations
+ *
+ * A very small derivation sample.
+ *
+ * ## Compared with alternatives
+ *
+ * Performs similarly in obese and non-obese people; {@link MostellerStrategy} is easier to check by hand.
+ *
+ * ## Source
+ *
+ * DuBois and DuBois (1916), *Arch Intern Med* 17:863–871. **Unverified** against the original.
  *
  * @example
- * const strategy = new composition.surfaceArea.DuboisStrategy();
- * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8481 (m^2)
+ * new DuboisStrategy().calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.85
  */
 export class DuboisStrategy implements SurfaceAreaEstimator {
   /**
@@ -113,7 +189,7 @@ export class DuboisStrategy implements SurfaceAreaEstimator {
    *
    * @example
    * const strategy = new composition.surfaceArea.DuboisStrategy();
-   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8481 (m^2)
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.85
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -124,15 +200,30 @@ export class DuboisStrategy implements SurfaceAreaEstimator {
 }
 
 /**
- * Fujimoto formula
+ * Body surface area formula derived from Japanese subjects (Fujimoto).
  *
- * @remarks
- * Derived from Japanese subjects.
- * @see Fujimoto et al. (1968), Nippon Eiseigaku Zasshi 5:443-450.
+ * ## Equation
+ *
+ * `0.008883 × W^0.444 × H^0.663`, with weight W in kg and height H in cm (pass meters).
+ *
+ * ## Study population
+ *
+ * Japanese subjects.
+ *
+ * ## Limitations
+ *
+ * May not transfer to other body types.
+ *
+ * ## Compared with alternatives
+ *
+ * {@link TakahiraStrategy} is a related Japanese formula.
+ *
+ * ## Source
+ *
+ * Fujimoto et al. (1968), *Nippon Eiseigaku Zasshi* 5:443–450. **Unverified** against the original.
  *
  * @example
- * const strategy = new composition.surfaceArea.FujimotoStrategy();
- * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7985 (m^2)
+ * new FujimotoStrategy().calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8
  */
 export class FujimotoStrategy implements SurfaceAreaEstimator {
   /**
@@ -143,7 +234,7 @@ export class FujimotoStrategy implements SurfaceAreaEstimator {
    *
    * @example
    * const strategy = new composition.surfaceArea.FujimotoStrategy();
-   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7985 (m^2)
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -154,13 +245,30 @@ export class FujimotoStrategy implements SurfaceAreaEstimator {
 }
 
 /**
- * Gehan & George formula
+ * Body surface area by Gehan and George, fitted to several hundred direct measurements.
  *
- * @see Gehan and George (1970), Cancer Chemother Rep 54:225-235.
+ * ## Equation
+ *
+ * `0.0235 × W^0.51456 × H^0.42246`, with weight W in kg and height H in cm (pass meters).
+ *
+ * ## Study population
+ *
+ * 401 children and adults (unverified).
+ *
+ * ## Limitations
+ *
+ * Reanalysis of older measurements.
+ *
+ * ## Compared with alternatives
+ *
+ * {@link HaycockStrategy} gives similar values.
+ *
+ * ## Source
+ *
+ * Gehan and George (1970), *Cancer Chemother Rep* 54:225–235. **Unverified** against the original.
  *
  * @example
- * const strategy = new composition.surfaceArea.GehanGeorgeStrategy();
- * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8539 (m^2)
+ * new GehanGeorgeStrategy().calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.85
  */
 export class GehanGeorgeStrategy implements SurfaceAreaEstimator {
   /**
@@ -171,7 +279,7 @@ export class GehanGeorgeStrategy implements SurfaceAreaEstimator {
    *
    * @example
    * const strategy = new composition.surfaceArea.GehanGeorgeStrategy();
-   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8539 (m^2)
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.85
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -182,15 +290,30 @@ export class GehanGeorgeStrategy implements SurfaceAreaEstimator {
 }
 
 /**
- * Haycock formula
+ * Body surface area by Haycock, validated from infants to adults.
  *
- * @remarks
- * Validated in infants, children and adults.
- * @see Haycock et al. (1978), J Pediatr 93(1):62-66.
+ * ## Equation
+ *
+ * `0.024265 × W^0.5378 × H^0.3964`, with weight W in kg and height H in cm (pass meters).
+ *
+ * ## Study population
+ *
+ * 81 infants, children and adults (unverified).
+ *
+ * ## Limitations
+ *
+ * Small sample.
+ *
+ * ## Compared with alternatives
+ *
+ * A common choice when children are included.
+ *
+ * ## Source
+ *
+ * Haycock et al. (1978), *J Pediatr* 93:62–66. **Unverified** against the original.
  *
  * @example
- * const strategy = new composition.surfaceArea.HaycockStrategy();
- * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8468 (m^2)
+ * new HaycockStrategy().calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.85
  */
 export class HaycockStrategy implements SurfaceAreaEstimator {
   /**
@@ -201,7 +324,7 @@ export class HaycockStrategy implements SurfaceAreaEstimator {
    *
    * @example
    * const strategy = new composition.surfaceArea.HaycockStrategy();
-   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8468 (m^2)
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.85
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -212,13 +335,30 @@ export class HaycockStrategy implements SurfaceAreaEstimator {
 }
 
 /**
- * Mosteller formula
+ * Body surface area by the Mosteller formula, a square root that can be done on any calculator.
  *
- * @see Mosteller (1987), N Engl J Med 317(17):1098.
+ * ## Equation
+ *
+ * `√(H × W) / 60` with H in cm, which is what the code's `√(height(m) × weight) / 6` computes.
+ *
+ * ## Study population
+ *
+ * A simplification of the Gehan–George formula rather than a new sample.
+ *
+ * ## Limitations
+ *
+ * Inherits the limits of the data behind Gehan–George.
+ *
+ * ## Compared with alternatives
+ *
+ * Agrees closely with {@link DuboisStrategy} for average adults.
+ *
+ * ## Source
+ *
+ * Mosteller (1987), *N Engl J Med* 317:1098. **Unverified** against the original.
  *
  * @example
- * const strategy = new composition.surfaceArea.MostellerStrategy();
- * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8447 (m^2)
+ * new MostellerStrategy().calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.84
  */
 export class MostellerStrategy implements SurfaceAreaEstimator {
   /**
@@ -229,7 +369,7 @@ export class MostellerStrategy implements SurfaceAreaEstimator {
    *
    * @example
    * const strategy = new composition.surfaceArea.MostellerStrategy();
-   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8447 (m^2)
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.84
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -239,13 +379,30 @@ export class MostellerStrategy implements SurfaceAreaEstimator {
 }
 
 /**
- * Schlich formula (gender-dependent)
+ * Sex-specific body surface area formula from 3D body scanning (Schlich).
  *
- * @see Schlich et al. (2010), Ernährungs Umschau 57:178-183.
+ * ## Equation
+ *
+ * `men: 0.000579479 × W^0.38 × H^1.24; women: 0.000975482 × W^0.46 × H^1.08`, with weight W in kg and height H in cm (pass meters).
+ *
+ * ## Study population
+ *
+ * German adults measured by 3D scanner (unverified).
+ *
+ * ## Limitations
+ *
+ * Adults only; one national sample.
+ *
+ * ## Compared with alternatives
+ *
+ * The only formula here that uses sex.
+ *
+ * ## Source
+ *
+ * Schlich et al. (2010), *Ernährungs Umschau* 57:178–183. **Unverified** against the original.
  *
  * @example
- * const strategy = new composition.surfaceArea.SchlichStrategy();
- * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7601 (m^2)
+ * new SchlichStrategy().calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.76
  */
 export class SchlichStrategy implements SurfaceAreaEstimator {
   /**
@@ -256,7 +413,7 @@ export class SchlichStrategy implements SurfaceAreaEstimator {
    *
    * @example
    * const strategy = new composition.surfaceArea.SchlichStrategy();
-   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.7601 (m^2)
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.76
    */
   calculate({ gender, height, weight }: SurfaceAreaParams): number {
     check.gender(gender);
@@ -271,13 +428,30 @@ export class SchlichStrategy implements SurfaceAreaEstimator {
 }
 
 /**
- * Shuter & Aslani formula
+ * Body surface area by Shuter and Aslani, a refit of the DuBois form to scanned data.
  *
- * @see Shuter and Aslani (2000), Eur J Appl Physiol 82(3):250-254. {@link https://doi.org/10.1007/s004210050679 | doi:10.1007/s004210050679}
+ * ## Equation
+ *
+ * `0.00949 × W^0.441 × H^0.655`, with weight W in kg and height H in cm (pass meters).
+ *
+ * ## Study population
+ *
+ * Adults measured by 3D scanning (unverified).
+ *
+ * ## Limitations
+ *
+ * Adults only.
+ *
+ * ## Compared with alternatives
+ *
+ * Reads higher than DuBois for most adults.
+ *
+ * ## Source
+ *
+ * Shuter and Aslani (2000), {@link https://doi.org/10.1007/s004210050679 | Eur J Appl Physiol 82:250–254}. **Unverified** against the original.
  *
  * @example
- * const strategy = new composition.surfaceArea.ShuterAslaniStrategy();
- * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8203 (m^2)
+ * new ShuterAslaniStrategy().calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.82
  */
 export class ShuterAslaniStrategy implements SurfaceAreaEstimator {
   /**
@@ -288,7 +462,7 @@ export class ShuterAslaniStrategy implements SurfaceAreaEstimator {
    *
    * @example
    * const strategy = new composition.surfaceArea.ShuterAslaniStrategy();
-   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8203 (m^2)
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.82
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -299,13 +473,30 @@ export class ShuterAslaniStrategy implements SurfaceAreaEstimator {
 }
 
 /**
- * Takahira formula
+ * Takahira body surface area formula: the DuBois exponents with a Japanese constant.
  *
- * @see Fujimoto et al. (1968), Nippon Eiseigaku Zasshi 5:443-450.
+ * ## Equation
+ *
+ * `0.007241 × W^0.425 × H^0.725`, with weight W in kg and height H in cm (pass meters).
+ *
+ * ## Study population
+ *
+ * Japanese subjects (unverified).
+ *
+ * ## Limitations
+ *
+ * May not transfer to other body types.
+ *
+ * ## Compared with alternatives
+ *
+ * About 0.8% above {@link DuboisStrategy} for any person.
+ *
+ * ## Source
+ *
+ * Takahira; cited here through Fujimoto et al. (1968), *Nippon Eiseigaku Zasshi* 5:443–450. **Unverified** against the original.
  *
  * @example
- * const strategy = new composition.surfaceArea.TakahiraStrategy();
- * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8628 (m^2)
+ * new TakahiraStrategy().calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.86
  */
 export class TakahiraStrategy implements SurfaceAreaEstimator {
   /**
@@ -316,7 +507,7 @@ export class TakahiraStrategy implements SurfaceAreaEstimator {
    *
    * @example
    * const strategy = new composition.surfaceArea.TakahiraStrategy();
-   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.8628 (m^2)
+   * strategy.calculate({ gender: Gender.Male, height: 1.75, weight: 70 }); // ≈ 1.86
    */
   calculate({ height, weight }: SurfaceAreaParams): number {
     check.height(height);
@@ -327,12 +518,13 @@ export class TakahiraStrategy implements SurfaceAreaEstimator {
 }
 
 /**
- * Context class for body surface area calculations.
- * Delegates the actual computation to a pluggable SurfaceAreaEstimator.
+ * Holds one person's measurements and calculates their surface area with whichever formula you give it.
  *
  * @example
- * const bsa = new composition.surfaceArea.SurfaceArea(new composition.surfaceArea.DuboisStrategy(), Gender.Male, 1.75, 70);
- * bsa.calculate(); // ≈ 1.8481 (m^2)
+ * const person = new SurfaceArea(new MostellerStrategy(), Gender.Male, 1.75, 70);
+ * person.calculate(); // ≈ 1.84
+ * person.setStrategy(new DuboisStrategy());
+ * person.calculate(); // ≈ 1.85
  */
 export class SurfaceArea {
   private strategy: SurfaceAreaEstimator;
@@ -364,7 +556,7 @@ export class SurfaceArea {
    * @example
    * const bsa = new composition.surfaceArea.SurfaceArea(new composition.surfaceArea.DuboisStrategy(), Gender.Male, 1.75, 70);
    * bsa.setStrategy(new composition.surfaceArea.HaycockStrategy());
-   * bsa.calculate(); // ≈ 1.8468 (m^2)
+   * bsa.calculate(); // ≈ 1.85
    */
   setStrategy(strategy: SurfaceAreaEstimator): void {
     this.strategy = strategy;
@@ -377,7 +569,7 @@ export class SurfaceArea {
    *
    * @example
    * const bsa = new composition.surfaceArea.SurfaceArea(new composition.surfaceArea.DuboisStrategy(), Gender.Male, 1.75, 70);
-   * bsa.calculate(); // ≈ 1.8481 (m^2)
+   * bsa.calculate(); // ≈ 1.85
    */
   calculate(): number {
     return this.strategy.calculate(this.params);

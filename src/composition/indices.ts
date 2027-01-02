@@ -1,5 +1,21 @@
 /**
- * Body composition indices such as BMI, waist-to-hip ratio and body shape index.
+ * BMI, waist-to-height ratio, body adiposity and body shape indices, and how to choose between them.
+ *
+ * These are screening measures. **Not medical advice:** none of them diagnoses obesity or disease on its own.
+ *
+ * ## Choosing an index
+ *
+ * | Question | Use | Measurements |
+ * |---|---|---|
+ * | Standard weight-for-height screening | {@link BmiStrategy} | height, weight |
+ * | BMI as a fraction of the overweight limit | {@link BmiPrimeStrategy} | height, weight |
+ * | Very tall or short people | {@link CorpulenceStrategy} | height, weight |
+ * | Is fat carried around the middle? | {@link whtr} or {@link whr} | waist and height, or waist and hip |
+ * | Body fat percentage without scales | {@link bai} | hip, height |
+ * | Waist size independent of BMI | {@link bsi} | waist, height, BMI |
+ * | Shape using surface area and trunk length | {@link sbsi} | waist, vertical trunk, surface area, height |
+ *
+ * For a measured body fat estimate use {@link composition.density}, {@link composition.fat} or {@link composition.mass}. Circumferences and heights are in meters unless a function says any unit works.
  *
  * @module
  */
@@ -18,9 +34,11 @@ import * as check from '../validation.js';
  */
 
 /**
- * Core metrics needed by the mass-index family.
+ * Height in meters and body mass in kilograms: the input shared by the BMI family.
  *
- * @group Mass indices
+ * @example
+ * const metrics: composition.indices.BodyMetrics = { height: 1.75, weight: 70 };
+ * new BmiStrategy().calculate(metrics); // ≈ 22.86
  */
 export interface BodyMetrics {
   /** Height in meters. */
@@ -34,11 +52,14 @@ export interface BodyMetrics {
 /* ------------------------------------------------------------------ */
 
 /**
- * Common contract for the mass-index family. All three take just
- * height/weight (plus optional formula-specific tuning) and return a
- * single adiposity score, so they're safe to swap for one another.
+ * Common shape of the height-and-weight indices ({@link BmiStrategy}, {@link BmiPrimeStrategy}, {@link CorpulenceStrategy}), so callers can pick one at run time.
  *
- * @group Mass indices
+ * Their results are on different scales, so do not compare values across strategies.
+ *
+ * @example
+ * const indices: composition.indices.MassIndexStrategy[] = [new BmiStrategy(), new CorpulenceStrategy()];
+ * const results = indices.map((i) => i.name);
+ * results.length; // 2
  */
 export interface MassIndexStrategy {
   /** Human-readable name of the formula, e.g. `"BMI"`. */
@@ -58,19 +79,37 @@ export interface MassIndexStrategy {
 }
 
 /**
- * Body Mass Index.
+ * Body mass index: weight divided by height squared, the usual adult screening measure for under- and overweight.
  *
- * Estimates body fat from the ratio of weight to the square of height.
+ * ## Equation
  *
- * @remarks
- * Result in kg/m^2. Below 18.5 is underweight, 18.5 to 25 normal, 25 to 30 overweight and over 30 obese. A screening measure, not a diagnosis.
- * @see {@link https://www.cdc.gov/healthyweight/assessing/bmi/ | CDC: Body Mass Index}
+ * `BMI = weight (kg) / height (m)²`
  *
- * @group Mass indices
+ * ## Reading the result
+ *
+ * | BMI (kg/m²) | Adult category |
+ * |---|---|
+ * | under 18.5 | underweight |
+ * | 18.5 to under 25 | healthy weight |
+ * | 25 to under 30 | overweight |
+ * | 30 and over | obesity |
+ *
+ * ## Limitations
+ *
+ * - Does not distinguish muscle from fat, so muscular people read high.
+ * - Children and teenagers need age- and sex-specific percentiles instead.
+ * - Some populations, including many Asian groups, have risk at lower values.
+ *
+ * ## Compared with alternatives
+ *
+ * {@link whtr} says more about abdominal fat. {@link CorpulenceStrategy} scales better with height.
+ *
+ * ## Source
+ *
+ * Quetelet's index; categories from the {@link https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html | CDC} (page not re-checked).
  *
  * @example
- * const strategy = new composition.indices.BmiStrategy();
- * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 22.86 (height in meters, weight in kg)
+ * new BmiStrategy().calculate({ height: 1.75, weight: 70 }); // ≈ 22.86
  */
 export class BmiStrategy implements MassIndexStrategy {
   readonly name = "BMI";
@@ -83,7 +122,7 @@ export class BmiStrategy implements MassIndexStrategy {
    *
    * @example
    * const strategy = new composition.indices.BmiStrategy();
-   * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 22.86 (height in meters, weight in kg)
+   * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 22.86
    */
   calculate({ height, weight }: BodyMetrics): number {
     check.height(height);
@@ -93,34 +132,44 @@ export class BmiStrategy implements MassIndexStrategy {
 }
 
 /**
- * BMI Prime.
+ * BMI Prime: BMI divided by an upper limit of normal, so 1.0 marks the boundary.
  *
- * Expresses BMI as a ratio of an upper-limit "normal" BMI, so 1.0
- * represents the boundary of the normal weight range.
+ * The limit is 25 by default, the top of the healthy BMI range. Pass another to the constructor, for example 23 for populations that use a lower cut-off.
  *
- * @remarks
- * Unitless. Below 0.74 is underweight, 0.74 to 1.00 optimal, 1.00 or more overweight.
- * @see Gadzik (2006), Connecticut Medicine 70(2):81-88. {@link https://pubmed.ncbi.nlm.nih.gov/16768059/ | PMID 16768059}
+ * ## Equation
  *
- * @group Mass indices
+ * `BMI Prime = BMI / upperLimit`
+ *
+ * ## Reading the result
+ *
+ * With the default limit: under 0.74 underweight, 0.74 to under 1.00 healthy, 1.00 and over overweight.
+ *
+ * ## Limitations
+ *
+ * All of {@link BmiStrategy}'s: it is BMI on another scale.
+ *
+ * ## Source
+ *
+ * Gadzik (2006), *Connecticut Medicine* 70(2):81–88, {@link https://pubmed.ncbi.nlm.nih.gov/16768059/ | PMID 16768059}. **Unverified** against the paper.
  *
  * @example
- * const strategy = new composition.indices.BmiPrimeStrategy();
- * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 0.8825 (height in meters, weight in kg)
+ * const metrics = { height: 1.75, weight: 70 };
+ * new BmiPrimeStrategy().calculate(metrics); // ≈ 0.9143
+ * new BmiPrimeStrategy(23).calculate(metrics); // ≈ 0.9938
  */
 export class BmiPrimeStrategy implements MassIndexStrategy {
   readonly name = "BMI Prime";
 
   /**
    * @param upperLimit - The upper bound of the normal BMI range used as
-   * the denominator. Defaults to `25.9`.
+   * the denominator. Defaults to `25`.
    *
    * @example
-   * // use 23 as the upper limit of the normal range instead of 25.9
+   * // use 23 as the upper limit of the normal range instead of 25
    * const strategy = new composition.indices.BmiPrimeStrategy(23);
    * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 0.9938
    */
-  constructor(private readonly upperLimit: number = 25.9) {}
+  constructor(private readonly upperLimit: number = 25) {}
 
   /**
    * Calculates BMI Prime: BMI divided by the upper limit of the normal range.
@@ -130,7 +179,7 @@ export class BmiPrimeStrategy implements MassIndexStrategy {
    *
    * @example
    * const strategy = new composition.indices.BmiPrimeStrategy();
-   * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 0.8825 (height in meters, weight in kg)
+   * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 0.9143
    */
   calculate(metrics: BodyMetrics): number {
     return new BmiStrategy().calculate(metrics) / this.upperLimit;
@@ -138,20 +187,27 @@ export class BmiPrimeStrategy implements MassIndexStrategy {
 }
 
 /**
- * Corpulence (Ponderal/Rohrer) Index.
+ * Corpulence (Ponderal or Rohrer) index: weight divided by height cubed, which depends less on height than BMI.
  *
- * Like BMI, but divides weight by height cubed instead of squared,
- * which scales better for very short or very tall people.
+ * ## Equation
  *
- * @remarks
- * Result in kg/m^3.
- * @see Babar (2015), Clin J Sport Med 25(2):183.
+ * `CI = weight (kg) / height (m)³`, in kg/m³.
  *
- * @group Mass indices
+ * ## Limitations
+ *
+ * - BMI's cut-offs do not apply; this library supplies none.
+ * - Still cannot separate muscle from fat.
+ *
+ * ## Compared with alternatives
+ *
+ * Because mass grows faster than height squared, {@link BmiStrategy} tends to overstate adiposity in tall people and understate it in short people.
+ *
+ * ## Source
+ *
+ * Rohrer's index; discussed in Babar (2015), *Clin J Sport Med* 25(2):183. **Unverified.**
  *
  * @example
- * const strategy = new composition.indices.CorpulenceStrategy();
- * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 13.06 (height in meters, weight in kg)
+ * new CorpulenceStrategy().calculate({ height: 1.75, weight: 70 }); // ≈ 13.06
  */
 export class CorpulenceStrategy implements MassIndexStrategy {
   readonly name = "Corpulence";
@@ -164,7 +220,7 @@ export class CorpulenceStrategy implements MassIndexStrategy {
    *
    * @example
    * const strategy = new composition.indices.CorpulenceStrategy();
-   * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 13.06 (height in meters, weight in kg)
+   * strategy.calculate({ height: 1.75, weight: 70 }); // ≈ 13.06
    */
   calculate({ height, weight }: BodyMetrics): number {
     check.height(height);
@@ -174,19 +230,12 @@ export class CorpulenceStrategy implements MassIndexStrategy {
 }
 
 /**
- * Strategy-pattern context for the mass-index family. Holds the
- * person's metrics once and runs whichever {@link MassIndexStrategy}
- * you hand it, so callers can swap formulas at runtime without
- * re-supplying height/weight.
+ * Holds one person's height and weight and applies any {@link MassIndexStrategy} to them.
  *
  * @example
- * ```ts
- * const calculator = new MassIndexCalculator({ height: 1.8, weight: 80 });
- * calculator.calculate(new BmiStrategy());
- * calculator.calculate(new CorpulenceStrategy());
- * ```
- *
- * @group Mass indices
+ * const person = new MassIndexCalculator({ height: 1.75, weight: 70 });
+ * person.calculate(new BmiStrategy()); // ≈ 22.86
+ * person.calculate(new CorpulenceStrategy()); // ≈ 13.06
  */
 export class MassIndexCalculator {
   /**
@@ -219,24 +268,32 @@ export class MassIndexCalculator {
 /* ------------------------------------------------------------------ */
 
 /**
- * Body Adiposity Index.
+ * Body Adiposity Index: estimated body fat percentage from hip circumference and height, without scales.
  *
- * Estimates body fat percentage from hip circumference and height,
- * without requiring weight.
+ * ## Equation
+ *
+ * `BAI = hip / (height × √height) − 18`, with hip circumference in **cm** and height in m. Pass both in meters; the function applies the factor of 100.
+ *
+ * ## Study population
+ *
+ * Developed in Mexican American adults and checked in African American adults (unverified).
+ *
+ * ## Limitations
+ *
+ * - Returns a percentage (25 means 25%), not a decimal.
+ * - Later studies found it no better than BMI in several groups (unverified).
+ * - Adults only.
+ *
+ * ## Source
+ *
+ * Bergman et al. (2011), "A better index of body adiposity", *Obesity* 19:1083–1089. **Unverified** against the paper.
  *
  * @param height - Height in meters.
  * @param hipCircumference - Hip circumference in meters.
- * @returns The BAI value.
- *
- * @remarks
- * Approximates body fat percentage in adults (a percentage, not a decimal).
- * @see "A Better Index of Body Adiposity", Obesity.
- *
- * @group Shape and girth indices
+ * @returns Estimated body fat percentage.
  *
  * @example
- * // height and hip circumference in meters
- * composition.indices.bai(1.75, 0.98); // ≈ 24.33
+ * bai(1.75, 1.0); // ≈ 25.2
  */
 export function bai(height: number, hipCircumference: number): number {
   check.height(height);
@@ -246,26 +303,31 @@ export function bai(height: number, hipCircumference: number): number {
 }
 
 /**
- * Body Shape Index.
+ * A Body Shape Index: waist circumference adjusted for BMI and height, to flag abdominal obesity independently of size.
  *
- * Combines waist circumference with BMI and height to assess
- * abdominal obesity independent of overall body mass.
+ * ## Equation
+ *
+ * `BSI = waist / (BMI^(2/3) × √height)`, waist and height in meters.
+ *
+ * ## Study population
+ *
+ * US adults in the NHANES 1999–2004 survey, followed for mortality (unverified).
+ *
+ * ## Limitations
+ *
+ * The raw value is small (about 0.08) and is usually turned into a z-score against reference tables by age and sex, which this library does not include.
+ *
+ * ## Source
+ *
+ * Krakauer and Krakauer (2012), {@link https://doi.org/10.1371/journal.pone.0039504 | PLoS ONE 7:e39504}. **Unverified** against the paper.
  *
  * @param height - Height in meters.
- * @param bmi - The person's BMI, e.g. from {@link BmiStrategy}.
+ * @param bmi - Body mass index in kg/m².
  * @param waistCircumference - Waist circumference in meters.
- * @returns The BSI value.
- *
- * @remarks
- * Height and waist in meters, BMI in kg/m^2.
- * @see Krakauer and Krakauer (2012), PLoS ONE 7:e39504. {@link https://doi.org/10.1371/journal.pone.0039504 | doi:10.1371/journal.pone.0039504}
- *
- * @group Shape and girth indices
+ * @returns The index.
  *
  * @example
- * const bmi = new composition.indices.BmiStrategy().calculate({ height: 1.75, weight: 70 });
- * // height in meters, BMI, waist circumference in meters
- * composition.indices.bsi(1.75, bmi, 0.82); // ≈ 0.077
+ * bsi(1.75, 22.86, 0.8); // ≈ 0.0751
  */
 export function bsi(height: number, bmi: number, waistCircumference: number): number {
   check.height(height);
@@ -275,9 +337,15 @@ export function bsi(height: number, bmi: number, waistCircumference: number): nu
 }
 
 /**
- * Inputs required to compute the {@link sbsi | Surface-based Body Shape Index}.
+ * Inputs for {@link sbsi}: height, waist and vertical trunk circumference in meters and body surface area in m².
  *
- * @group Shape and girth indices
+ * Surface area can come from {@link composition.surfaceArea}.
+ *
+ * @example
+ * const params: composition.indices.SbsiParams = {
+ *   height: 1.75, bsa: 1.85, verticalTrunkCircumference: 1.6, waistCircumference: 0.8,
+ * };
+ * sbsi(params); // ≈ 0.3467
  */
 export interface SbsiParams {
   /** Height in meters. */
@@ -291,29 +359,29 @@ export interface SbsiParams {
 }
 
 /**
- * Surface-based Body Shape Index.
+ * Surface-based Body Shape Index, which relates waist size to body surface area and vertical trunk circumference.
  *
- * A variant of BSI that normalizes by body surface area and vertical
- * trunk circumference instead of BMI.
+ * ## Equation
  *
- * @param params - The height, body surface area, and circumference
- * measurements required by the formula.
- * @returns The SBSI value.
+ * `SBSI = height^(7/4) × waist^(5/6) / (BSA × VTC)`, evaluated with height in m, waist and vertical trunk circumference (VTC) in cm, and BSA in m². Pass circumferences in meters.
  *
- * @remarks
- * Height, waist and trunk circumference in meters, surface area in m^2.
- * @see Rahman and Adjeroh (2015), PLoS ONE 10(12):e0144639. {@link https://doi.org/10.1371/journal.pone.0144639 | doi:10.1371/journal.pone.0144639}
+ * ## Study population
  *
- * @group Shape and girth indices
+ * US adults in NHANES (unverified).
+ *
+ * ## Limitations
+ *
+ * Needs a vertical trunk circumference, which is rarely measured; values are meaningful only against published reference distributions.
+ *
+ * ## Source
+ *
+ * Rahman and Adjeroh (2015), {@link https://doi.org/10.1371/journal.pone.0144639 | PLoS ONE 10(12):e0144639}. **Unverified** against the paper.
+ *
+ * @param params - See {@link SbsiParams}.
+ * @returns The index.
  *
  * @example
- * // meters, except body surface area in m^2
- * composition.indices.sbsi({
- *   height: 1.75,
- *   bsa: 1.85,
- *   verticalTrunkCircumference: 1.6,
- *   waistCircumference: 0.82,
- * }); // ≈ 0.3539
+ * sbsi({ height: 1.75, bsa: 1.85, verticalTrunkCircumference: 1.6, waistCircumference: 0.8 }); // ≈ 0.3467
  */
 export function sbsi({
   height,
@@ -335,21 +403,18 @@ export function sbsi({
 }
 
 /**
- * Waist-to-Hip Ratio.
+ * Waist-to-hip ratio, a measure of whether fat is carried around the abdomen or the hips.
  *
- * @param waistCircumference - Waist circumference in meters.
- * @param hipCircumference - Hip circumference in meters.
- * @returns The WHR value.
+ * `WHR = waist / hip`, in any length unit as long as both match. The WHO treats above **0.90** (men) or **0.85** (women) as abdominal obesity. Measurement sites change the result, so measure the same way each time.
  *
- * @remarks
- * Any length unit, the same for both. The WHO defines abdominal obesity as above 0.90 for men and 0.85 for women.
- * @see {@link http://apps.who.int/iris/bitstream/10665/44583/1/9789241501491_eng.pdf | WHO expert consultation on waist circumference and waist-hip ratio (2008)}
+ * See the {@link http://apps.who.int/iris/bitstream/10665/44583/1/9789241501491_eng.pdf | WHO expert consultation (2008)}; thresholds not re-checked.
  *
- * @group Shape and girth indices
+ * @param waistCircumference - Waist circumference.
+ * @param hipCircumference - Hip circumference, same unit.
+ * @returns The ratio.
  *
  * @example
- * // waist and hip circumference in meters
- * composition.indices.whr(0.82, 0.98); // ≈ 0.8367
+ * whr(0.8, 1.0); // 0.8
  */
 export function whr(waistCircumference: number, hipCircumference: number): number {
   check.circumference(waistCircumference, 'waistCircumference (m)');
@@ -358,21 +423,18 @@ export function whr(waistCircumference: number, hipCircumference: number): numbe
 }
 
 /**
- * Waist-to-Height Ratio.
+ * Waist-to-height ratio, a simple screen for abdominal fat that needs only a tape measure.
  *
- * @param waistCircumference - Waist circumference in meters.
- * @param height - Height in meters.
- * @returns The WHtR value.
+ * `WHtR = waist / height`, in any unit as long as both match. A common rule is to keep it under **0.5** ("waist less than half your height"). It is applied to adults of either sex.
  *
- * @remarks
- * Any length unit, the same for both.
- * @see Lee et al. (2008), J Clin Epidemiol 61(7):646-653. {@link https://doi.org/10.1016/j.jclinepi.2007.08.012 | doi:10.1016/j.jclinepi.2007.08.012}
+ * Source for the comparison with BMI: Lee et al. (2008), {@link https://doi.org/10.1016/j.jclinepi.2007.08.012 | J Clin Epidemiol 61:646–653}. The 0.5 rule is **unverified** here.
  *
- * @group Shape and girth indices
+ * @param waistCircumference - Waist circumference.
+ * @param height - Height, same unit.
+ * @returns The ratio.
  *
  * @example
- * // waist circumference and height in meters
- * composition.indices.whtr(0.82, 1.75); // ≈ 0.4686
+ * whtr(0.8, 1.75); // ≈ 0.4571
  */
 export function whtr(waistCircumference: number, height: number): number {
   check.circumference(waistCircumference, 'waistCircumference (m)');

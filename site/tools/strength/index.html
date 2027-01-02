@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One rep max calculator for coaches, with training loads | FitnessJS</title>
+<meta name="description" content="Estimate a one rep max from any set of 1 to 20 reps, get a printable table of training loads, and see what would make the estimate more accurate.">
+<link rel="icon" href="../../assets/favicon.svg">
+<link rel="stylesheet" href="../../profile/profile.css">
+<link rel="stylesheet" href="../tools.css">
+<script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem('tsd-theme'); } catch { return null; } })() || 'os';</script>
+</head>
+<body>
+<header>
+  <a href="../../index.html" aria-label="FitnessJS documentation"><img class="logo-light" src="../../media/logo.svg" alt="" width="130" height="25"><img class="logo-dark" src="../../media/logo-dark.svg" alt="" width="130" height="25"></a>
+  <a class="docs-link" href="../../index.html">Documentation</a>
+</header>
+<main>
+  <h1>One rep max and training loads</h1>
+  <p class="lede">Start with one set. Add detail to tailor the answer. Nothing you type is saved.</p>
+  <div class="tool">
+    <form id="inputs" data-tool="strength">
+      <fieldset><legend>The set</legend><div class="fields">
+        <label>Load lifted<input name="load" inputmode="decimal" autocomplete="off"></label>
+        <label>Repetitions, to failure<input name="reps" inputmode="numeric" autocomplete="off"></label>
+        <label class="wide">Units<select name="units"><option value="kg">Kilograms</option><option value="lb">Pounds</option></select></label>
+      </div></fieldset>
+      <details class="card" open><summary>Tailor it</summary><div class="fields">
+        <label class="wide">Exercise<select name="exercise"><option value="">Not given</option><option value="bench">Bench press</option><option value="squat">Squat</option><option value="deadlift">Deadlift</option><option value="chestPress">Chest press machine</option><option value="legPress">Leg press machine</option><option value="other">Something else</option></select></label>
+        <label>Sex<select name="gender"><option value="">Not given</option><option value="0">Male</option><option value="1">Female</option></select></label>
+        <label>Age<input name="age" inputmode="numeric" autocomplete="off"></label>
+      </div></details>
+      <details class="card"><summary>Add a second set</summary><div class="fields">
+        <label>Second load<input name="load2" inputmode="decimal" autocomplete="off"></label>
+        <label>Repetitions, to failure<input name="reps2" inputmode="numeric" autocomplete="off"></label>
+      </div></details>
+    </form>
+    <div class="output">
+      <p id="missing" role="status"></p>
+      <div id="answer" aria-live="polite" hidden>
+        <section class="card">
+          <h2 id="title">Estimated one-rep max</h2>
+          <p id="headline"></p>
+          <p id="was"></p>
+          <p id="basis"></p>
+          <div class="scroll"><table><tbody id="rows"></tbody></table></div>
+          <ul class="note" id="notes"></ul>
+        </section>
+        <section class="card">
+          <h2>Training loads</h2>
+          <div class="scroll"><table><thead><tr><th scope="col">Share of maximum</th><th scope="col">Load</th></tr></thead><tbody id="loads"></tbody></table></div>
+          <p><button type="button" id="print">Print for your client</button></p>
+        </section>
+        <section class="card" id="more">
+          <h2>Get a better answer</h2>
+          <ul id="next"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+  <section class="about">
+    <h2>How it works</h2>
+    <p>A one-rep max is the heaviest load someone can lift once. Testing it directly is tiring and not always safe, so it is often estimated from a lighter set taken to failure. For example, 100 kg for 8 repetitions suggests a maximum of about 125 kg.</p>
+    <p>With only a set, you get the middle of several general formulas. Naming the exercise picks formulas that suit it, and a second set fits the estimate to the person. <a href="../../modules/strength.html">Compare the formulas and their sources</a>.</p>
+    <p class="note">These are estimates from published formulas, not medical advice. Check with a qualified professional before acting on them, especially with a health condition or injury.</p>
+  </section>
+</main>
+<script src="../../profile/fitnessjs.umd.min.js"></script>
+<script src="../calc.js"></script>
+<script src="../page.js"></script>
+<script src="../../profile/tools.js"></script>
+</body>
+</html>

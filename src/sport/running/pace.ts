@@ -1,5 +1,13 @@
 /**
- * Running speed and pace from VO2max and heart rate.
+ * Running speed and pace from VO2max and heart rate, for when you train by effort rather than from a race result.
+ *
+ * | You want | Use | Unit |
+ * |---|---|---|
+ * | Speed at VO2max | {@link vVo2Max} | km/h |
+ * | Speed for a heart rate | {@link hrSpeed} | km/h |
+ * | Pace for a heart rate | {@link hrPace} | min/km |
+ *
+ * If you have a recent race time, the zones in {@link sport.running.jackDaniels} are usually the better guide.
  *
  * @module
  */
@@ -8,29 +16,31 @@ import * as check from "../../validation.js";
 import { velocityAtVO2 } from "./jackdaniels.js";
 
 /**
- * Velocity at VO2max.
+ * Velocity at VO2max, estimated as `VO2max / 3.5` in km/h.
  *
- * @param vO2Max - in mL/kg/min
- * @returns speed in km/h
+ * A rule of thumb (Léger's) for the speed at which oxygen uptake peaks; running economy changes it from person to person. **Unverified** against a source. {@link sport.running.jackDaniels.velocityAtVO2} gives a different estimate in m/min.
+ *
+ * @param vO2Max - mL/kg/min, above 0.
+ * @returns Speed in km/h.
  *
  * @example
- * sport.running.pace.vVo2Max(50); // ≈ 14.29 (velocity at a VO2max of 50)
+ * vVo2Max(52.5); // 15
  */
 export function vVo2Max(vO2Max: number): number {
   return check.positive(vO2Max, 'vO2Max') / 3.5;
 }
 
 /**
- * Running speed whose oxygen cost matches a percentage of maximum heart rate:
+ * Running speed in km/h that matches a percentage of maximum heart rate.
  *
- * %HRmax -> %VO2max (Swain) -> velocity (Daniels-Gilbert VO2 equation).
- * @param percentHR - fraction of maximum heart rate as a decimal, above 0.372
- * @param vO2Max - in mL/kg/min
- * @returns speed in km/h
+ * Converts %HRmax to %VO2max with {@link conversion.swain.percentVO2Max}, then finds the speed with that oxygen cost. Assumes steady running on the flat; heat and fatigue raise heart rate for the same speed. Below about 37% HRmax the conversion goes negative and the result is not meaningful.
+ *
+ * @param percentHR - Fraction of maximum heart rate, such as 0.75.
+ * @param vO2Max - mL/kg/min.
+ * @returns Speed in km/h.
  *
  * @example
- * // 80% of maximum heart rate, VO2max of 50
- * sport.running.pace.hrSpeed(0.8, 50); // ≈ 11.22
+ * hrSpeed(0.75, 50); // ≈ 10.16
  */
 export function hrSpeed(percentHR: number, vO2Max: number): number {
   check.positive(vO2Max, 'vO2Max');
@@ -41,15 +51,16 @@ export function hrSpeed(percentHR: number, vO2Max: number): number {
 }
 
 /**
- * Running pace matching a percentage of maximum heart rate. See {@link hrSpeed}.
+ * Running pace in minutes per km that matches a percentage of maximum heart rate; the reciprocal of {@link hrSpeed}.
  *
- * @param percentHR - fraction of maximum heart rate as a decimal, above 0.372
- * @param vO2Max - in mL/kg/min
- * @returns pace in decimal minutes per km
+ * Use it to turn a heart rate target into a pace. Same assumptions as `hrSpeed`.
+ *
+ * @param percentHR - Fraction of maximum heart rate.
+ * @param vO2Max - mL/kg/min.
+ * @returns Pace in min/km.
  *
  * @example
- * // 80% of maximum heart rate, VO2max of 50
- * sport.running.pace.hrPace(0.8, 50); // ≈ 5.35
+ * hrPace(0.75, 50); // ≈ 5.9
  */
 export function hrPace(percentHR: number, vO2Max: number): number {
   const kph = hrSpeed(percentHR, vO2Max);

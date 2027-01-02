@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Race profile | FitnessJS</title>
+<title>Running race predictor, age grade and training paces | FitnessJS</title>
+<meta name="description" content="Enter one race result to get predicted times from 1 mile to the marathon, your age grade, VDOT and training paces, adjusted for the heat.">
 <link rel="icon" href="../assets/favicon.svg">
 <link rel="stylesheet" href="profile.css">
 <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem('tsd-theme'); } catch { return null; } })() || 'os';</script>
@@ -48,7 +49,7 @@
   <div id="results">
     <section class="card">
       <h2>Race predictions</h2>
-      <p class="note">Predicted pace at each distance, by two models. Lower on the chart is faster.</p>
+      <p class="note">Predicted pace at each distance, by two models that estimate how much you slow down as races get longer: <a href="../classes/models.aerobic.Riegel.html">Riegel</a> uses one fatigue exponent, <a href="../classes/models.aerobic.Cameron.html">Cameron</a> a curve fitted to elite times. Where they differ, treat the gap as uncertainty. Lower on the chart is faster.</p>
       <p class="legend"><span class="key riegel"></span>Riegel <span class="key cameron"></span>Cameron</p>
       <div class="chart"><svg id="chart" role="img" aria-label="Predicted pace by distance. The table below has the times."></svg><div id="tooltip" hidden></div></div>
       <div class="scroll"><table>
@@ -61,7 +62,7 @@
 
     <section class="card">
       <h2>Age grade</h2>
-      <p class="note">Your time against the road standard for your age. 100% matches it.</p>
+      <p class="note">Your age grade compares your time with a standard for your age and sex: standard ÷ your time × 100. A higher score is better, and 100% matches the standard. It lets you compare yourself with runners of other ages, or with your younger self. As a common convention, 60% is local class, 70% regional, 80% national and 90% world class. The standards may be older than the current tables. <a href="../classes/sport.running.grading.RunningAgeGrade.html">How it is worked out</a>.</p>
       <svg class="gauge" viewBox="0 0 200 112" aria-hidden="true">
         <path class="track" d="M16 100a84 84 0 0 1 168 0" pathLength="100"/>
         <path id="arc" d="M16 100a84 84 0 0 1 168 0" pathLength="100"/>
@@ -73,11 +74,18 @@
 
     <section class="card">
       <h2>Training paces</h2>
-      <p class="note">Jack Daniels' zones for a VDOT of <strong id="vdot"></strong>. Faster is to the right.</p>
+      <p class="note">Jack Daniels' zones for a VDOT of <strong id="vdot"></strong>. VDOT is a fitness score worked out from your race: roughly the oxygen you can use per kilogram per minute, adjusted for how efficiently you run. Faster is to the right.</p>
+      <dl class="note">
+        <dt>Easy</dt><dd>Relaxed, conversational running: most of your weekly distance, warm-ups and recovery.</dd>
+        <dt>Marathon</dt><dd>The effort you could hold for a marathon.</dd>
+        <dt>Threshold</dt><dd>“Comfortably hard”, about what you could race for an hour. Used for tempo runs.</dd>
+        <dt>Interval</dt><dd>Hard repeats of a few minutes that push your oxygen uptake close to its maximum.</dd>
+      </dl>
       <ul id="zones"></ul>
       <details><summary>Show the code</summary><pre><code id="code-zones"></code></pre></details>
     </section>
   </div>
+  <p class="note">These are estimates from published formulas, not medical advice. Build training up gradually, and check with a qualified professional before hard exercise if you have a health condition or injury.</p>
 </main>
 <script src="fitnessjs.umd.min.js"></script>
 <script src="calc.js"></script>

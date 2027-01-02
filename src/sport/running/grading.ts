@@ -1,5 +1,21 @@
 /**
- * Age grading, which compares performances across ages and sexes.
+ * Age grading compares performances across ages and sexes by measuring each against a standard for that age.
+ *
+ * ## Reading an age grade
+ *
+ * Age grade (%) = `100 × age standard / your time` for races. 100% equals the standard, roughly the best expected at that age. A common reading, also used by the race profile page:
+ *
+ * | Age grade | Level |
+ * |---|---|
+ * | 90% and above | World class |
+ * | 80 to 90% | National class |
+ * | 70 to 80% | Regional class |
+ * | 60 to 70% | Local class |
+ * | below 60% | recreational |
+ *
+ * So a 45-year-old and a 25-year-old with the same percentage have performed equally well for their age, even though their times differ. The bands are a convention, not part of the tables.
+ *
+ * Note that {@link RunningAgeGrade.normalize} returns the **ratio** `your mark / standard`, not the percentage: convert with `100 / ratio` for races and `100 × ratio` for jumps and throws.
  *
  * @module
  */
@@ -9,26 +25,44 @@ import type { AgeGradeEventData, AgeGradeTable } from './age-grade-table.js'
 import { ageGradeTable } from './age-grade-table.js'
 
 /**
- * Youngest age in years covered by age grading.
+ * Youngest age, 5, with entries in the age grading tables; {@link RunningAgeGrade} rejects younger athletes.
+ *
+ * Use it to bound an age input. Having the age in range does not guarantee every event has data for it.
  *
  * @example
- * sport.running.grading.MIN_AGE; // 5
+ * MIN_AGE; // 5
  */
 export const MIN_AGE = 5;
 /**
- * Oldest age in years covered by age grading.
+ * Oldest age, 100, with entries in the age grading tables; {@link RunningAgeGrade} rejects older athletes.
+ *
+ * Use it to bound an age input together with {@link MIN_AGE}.
  *
  * @example
- * sport.running.grading.MAX_AGE; // 100
+ * MAX_AGE; // 100
  */
 export const MAX_AGE = 100;
 
 /**
- * Age grading of running and field performances for one athlete.
+ * Age-grades one athlete's running, walking, hurdle, jump and throw performances.
+ *
+ * ## How it works
+ *
+ * Each event has an open-class mark (`OC`) and a factor for every age from 5 to 100. The age standard is `OC / factor`, and {@link RunningAgeGrade.normalize} returns `mark / standard`. Marks are in seconds for timed events.
+ *
+ * ## Events
+ *
+ * Event keys are strings such as `'5kmRoad'`, `'10kmRoad'`, `'Half.Mar'`, `'Marathon'`, `'1Mile'` and `'HighJump'`. Road and track versions differ (`'5kmRoad'` against `'5km'`). List them with `getAvailableEvents`.
+ *
+ * ## Limitations
+ *
+ * - Some ages have no factor for an event; `normalize` then throws a `RangeError`.
+ * - **Unverified:** the table's edition is not recorded. The men's marathon mark (2:02:57) equals the 2014 world record, which suggests tables from around 2015, so current published standards may differ. Compare with {@link https://github.com/AlanLyttonJones/Age-Grade-Tables | Alan Jones' tables}.
  *
  * @example
- * const grade = new sport.running.grading.RunningAgeGrade(Gender.Male, 45);
- * grade.normalize('5km', 1200); // ≈ 1.4424 (5 km in 20 minutes)
+ * const grade = new RunningAgeGrade(Gender.Male, 45);
+ * const ratio = grade.normalize('5kmRoad', 1200); // ≈ 1.41
+ * 100 / ratio; // ≈ 71.06
  */
 export class RunningAgeGrade {
   // Imported as JSON (see extract-table.mjs) rather than embedded as a huge
@@ -71,7 +105,7 @@ export class RunningAgeGrade {
    * @example
    * const grade = new sport.running.grading.RunningAgeGrade(Gender.Male, 45);
    * // event key, finish time in seconds
-   * grade.normalize('Marathon', 12600); // ≈ 1.597
+   * grade.normalize('Marathon', 12600); // ≈ 1.6
    */
   normalize(event: string, time: number): number {
     check.positive(time, 'time');

@@ -1,22 +1,42 @@
 /**
- * Jack Daniels' running formulas: VDOT equations and training paces.
+ * Daniels' VDOT equations and training paces: turn a race result into paces for each kind of run.
  *
- * Equations from J. Daniels and J. Gilbert, Oxygen Power: Performance Tables for Distance Runners (1979), and J. Daniels, Conditioning for Distance Running: The Scientific Aspects (1978). Training intensities are the %VO2max ranges from Daniels' Running Formula.
+ * ## From a race to paces
+ *
+ * 1. Oxygen cost of the race speed: {@link vO2}.
+ * 2. Fraction of VO2max held for that duration: {@link vO2Percentage}.
+ * 3. VDOT = cost / fraction.
+ * 4. Feed VDOT to {@link easy}, {@link marathon}, {@link threshold} or {@link interval}.
+ *
+ * For a 20:00 5K, VDOT is about 49.81.
+ *
+ * ## Training zones
+ *
+ * | Zone | %VO2max | Used for |
+ * |---|---|---|
+ * | Easy (E) | 59 to 74 | warm-up, recovery, long runs |
+ * | Marathon (M) | 75 to 84 | marathon-pace work |
+ * | Threshold (T) | 83 to 88 | raising the lactate threshold |
+ * | Interval (I) | 95 to 100 | raising VO2max |
+ *
+ * Each function returns `[slowest, fastest]` in **minutes per km** (5.5 means 5:30). Paces come from these equations and ranges, and can differ slightly from Daniels' printed tables.
+ *
+ * Sources: Daniels and Gilbert (1979), *Oxygen Power*; Daniels, *Daniels' Running Formula*. **Unverified** against the books. **Not medical advice.**
  *
  * @module
  */
 import * as check from '../../validation.js';
 
 /**
- * Regression of running velocity on VO2, used to build the VDOT tables.
+ * Daniels and Gilbert's regression of running speed on oxygen uptake: `v = 29.54 + 5.000663 × VO2 − 0.007546 × VO2²`, in m/min.
  *
- * @param vO2 - in mL/kg/min
- * @returns velocity in meters/minute
+ * This is the fit used for their tables. It is **not** the exact inverse of {@link sport.running.jackDaniels.vO2}; use {@link velocityAtVO2} when a round trip must match.
  *
- * @see Daniels and Gilbert (1979), Oxygen Power: Performance Tables for Distance Runners.
+ * @param vO2 - Oxygen uptake in mL/kg/min.
+ * @returns Speed in m/min.
  *
  * @example
- * sport.running.jackDaniels.velocity(45); // ≈ 239.3 (m/min at 45 mL/kg/min)
+ * velocity(50); // ≈ 260.7
  */
 export function velocity(vO2: number): number {
   check.positive(vO2, 'vO2');
@@ -24,15 +44,15 @@ export function velocity(vO2: number): number {
 }
 
 /**
- * Oxygen cost of running at a velocity.
+ * Oxygen cost of running at a given speed: `VO2 = −4.60 + 0.182258v + 0.000104v²`, v in m/min.
  *
- * @param velocity - in meters/minute
- * @returns VO2 in mL/kg/min
+ * An average for trained runners on level ground without wind; individual running economy differs.
  *
- * @see Daniels and Gilbert (1979), Oxygen Power: Performance Tables for Distance Runners.
+ * @param velocity - Speed in m/min.
+ * @returns Oxygen uptake in mL/kg/min.
  *
  * @example
- * sport.running.jackDaniels.vO2(250); // ≈ 47.46 (mL/kg/min at 250 m/min)
+ * vO2(250); // ≈ 47.46
  */
 export function vO2(velocity: number): number {
   check.nonNegative(velocity, 'velocity (m/min)');
@@ -40,13 +60,15 @@ export function vO2(velocity: number): number {
 }
 
 /**
- * The exact inverse of {@link vO2}: the velocity whose oxygen cost is `vO2Cost`.
+ * The speed whose oxygen cost equals a given uptake, solved exactly from {@link vO2}.
  *
- * @param vO2Cost - in mL/kg/min
- * @returns velocity in meters/minute
+ * The training pace functions use it.
+ *
+ * @param vO2Cost - Oxygen uptake in mL/kg/min.
+ * @returns Speed in m/min.
  *
  * @example
- * sport.running.jackDaniels.velocityAtVO2(45); // ≈ 239.4 (m/min)
+ * velocityAtVO2(50); // ≈ 260.8
  */
 export function velocityAtVO2(vO2Cost: number): number {
   check.positive(vO2Cost, 'vO2Cost');
@@ -56,15 +78,15 @@ export function velocityAtVO2(vO2Cost: number): number {
 }
 
 /**
- * Fraction of VO2max that can be sustained for a given duration.
+ * Fraction of VO2max a runner can hold for a given duration, falling from about 1 toward 0.8 as the effort lengthens.
  *
- * @param time - duration in minutes
- * @returns fraction of VO2max as a decimal
+ * `0.8 + 0.1894393e^(−0.012778t) + 0.2989558e^(−0.1932605t)`. Very short efforts give more than 1, outside what the model is meant for.
  *
- * @see Daniels and Gilbert (1979), Oxygen Power: Performance Tables for Distance Runners.
+ * @param time - Duration in minutes.
+ * @returns Fraction of VO2max.
  *
  * @example
- * sport.running.jackDaniels.vO2Percentage(20); // ≈ 0.953 (fraction of VO2max sustainable for 20 minutes)
+ * vO2Percentage(20); // ≈ 0.953
  */
 export function vO2Percentage(time: number): number {
   check.positive(time, 'time (min)');
@@ -78,61 +100,60 @@ function paceRange(vO2Max: number, low: number, high: number): number[] {
 }
 
 /**
- * Easy / Long (E/L) pace: 59-74% of VO2max. Used for recovery runs, warm-up,
- * cool-down and long runs.
+ * Easy and long-run pace range, 59 to 74% of VO2max, for most weekly running.
  *
- * @param vO2Max - VDOT or VO2max in mL/kg/min
- * @returns [slowest, fastest] pace in decimal minutes per km
- *
- * @see Daniels, Daniels' Running Formula.
+ * @param vO2Max - VDOT or VO2max.
+ * @returns `[slowest, fastest]` in min/km.
  *
  * @example
- * sport.running.jackDaniels.easy(50); // ≈ [5.86, 4.89] (training paces for a VDOT of 50)
+ * const [slowest, fastest] = easy(50);
+ * slowest; // ≈ 5.86
+ * fastest; // ≈ 4.89
  */
 export function easy(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.59, 0.74);
 }
 
 /**
- * Marathon (M) pace: 75-84% of VO2max.
+ * Marathon pace range, 75 to 84% of VO2max, for practicing goal marathon effort.
  *
- * @param vO2Max - VDOT or VO2max in mL/kg/min
- * @returns [slowest, fastest] pace in decimal minutes per km
- *
- * @see Daniels, Daniels' Running Formula.
+ * @param vO2Max - VDOT or VO2max.
+ * @returns `[slowest, fastest]` in min/km.
  *
  * @example
- * sport.running.jackDaniels.marathon(50); // ≈ [4.84, 4.42] (training paces for a VDOT of 50)
+ * const [slowest, fastest] = marathon(50);
+ * slowest; // ≈ 4.84
+ * fastest; // ≈ 4.42
  */
 export function marathon(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.75, 0.84);
 }
 
 /**
- * Threshold (T) pace: 83-88% of VO2max, to raise the lactate threshold.
+ * Threshold pace range, 83 to 88% of VO2max, a comfortably hard effort used in tempo runs.
  *
- * @param vO2Max - VDOT or VO2max in mL/kg/min
- * @returns [slowest, fastest] pace in decimal minutes per km
- *
- * @see Daniels, Daniels' Running Formula.
+ * @param vO2Max - VDOT or VO2max.
+ * @returns `[slowest, fastest]` in min/km.
  *
  * @example
- * sport.running.jackDaniels.threshold(50); // ≈ [4.46, 4.25] (training paces for a VDOT of 50)
+ * const [slowest, fastest] = threshold(50);
+ * slowest; // ≈ 4.46
+ * fastest; // ≈ 4.25
  */
 export function threshold(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.83, 0.88);
 }
 
 /**
- * Interval (I) pace: 95-100% of VO2max, to raise maximal oxygen uptake.
+ * Interval pace range, 95 to 100% of VO2max, for repeats of a few minutes that develop maximal uptake.
  *
- * @param vO2Max - VDOT or VO2max in mL/kg/min
- * @returns [slowest, fastest] pace in decimal minutes per km
- *
- * @see Daniels, Daniels' Running Formula.
+ * @param vO2Max - VDOT or VO2max.
+ * @returns `[slowest, fastest]` in min/km.
  *
  * @example
- * sport.running.jackDaniels.interval(50); // ≈ [4, 3.83] (training paces for a VDOT of 50)
+ * const [slowest, fastest] = interval(50);
+ * slowest; // ≈ 4
+ * fastest; // ≈ 3.83
  */
 export function interval(vO2Max: number): number[] {
   return paceRange(vO2Max, 0.95, 1);

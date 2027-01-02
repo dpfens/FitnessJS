@@ -1,5 +1,22 @@
 /**
- * Total energy expenditure (TEE) for children and adults, by physical activity level.
+ * Total daily energy expenditure for children and adults from the Institute of Medicine equations and a physical activity level.
+ *
+ * **Not medical advice.** These are population averages for healthy people; real needs vary by hundreds of kcal/day.
+ *
+ * ## Choosing a class
+ *
+ * | Age | Class |
+ * |---|---|
+ * | 3 to 18 | {@link ChildTEE} (excludes the growth allowance) |
+ * | 19 and over | {@link AdultTEE} |
+ *
+ * Activity level ({@link enums.PAL | PAL}) has the largest effect you control. For a man of 30, 70 kg and 1.75 m:
+ *
+ * | Sedentary | Low | Active | Very active |
+ * |---|---|---|---|
+ * | 2434.1 | 2660.5 | 2948.6 | 3421.9 |
+ *
+ * For the energy of a single activity use `fromActivity` with a MET value from {@link mets}.
  *
  * @module
  */
@@ -7,7 +24,11 @@ import * as check from '../../validation.js';
 import { Gender, PAL } from "../../enums.js";
 
 /**
- * Input parameters for a TEE prediction.
+ * Age (years), weight (kg) and height (m) for a total energy expenditure prediction.
+ *
+ * @example
+ * const params: cardiovascular.TEEPredictParams = { age: 30, weight: 70, height: 1.75 };
+ * new AdultTEE(Gender.Male, PAL.Active).predict(params); // 2948.6
  */
 export interface TEEPredictParams {
     /** Age in years */
@@ -19,14 +40,13 @@ export interface TEEPredictParams {
 }
  
 /**
- * Base class for estimating Total Energy Expenditure (TEE).
+ * Base class of the total energy equations, holding sex and activity level, plus `fromActivity` for a single bout of exercise.
  *
- * Subclasses implement {@link TEEEstimator.predict} using coefficients
- * drawn from a specific research paper or population (e.g. children,
- * adults). The base class also provides {@link TEEEstimator.fromActivity},
- * which is population-independent.
+ * `fromActivity(weight, mets)` returns `mets × 3.5 × weight / 200`, which is **kcal per minute**, not per day. Source: Humphrey (2006), *ACSM's Health & Fitness Journal* 10(2):40–41 (unverified).
  *
- * @class TEEEstimator
+ * @example
+ * const estimator: cardiovascular.TEEEstimator = new AdultTEE(Gender.Female, PAL.Low);
+ * estimator.fromActivity(60, 8) * 30; // 252
  */
 export abstract class TEEEstimator {
     /** Gender used to select the coefficient set for prediction */
@@ -54,7 +74,7 @@ export abstract class TEEEstimator {
      *
      * @example
      * const tee = new cardiovascular.energy.tee.AdultTEE(Gender.Female, PAL.Sedentary);
-     * tee.predict({ age: 45, weight: 65, height: 1.68 }); // ≈ 1871.1 (kcal/day)
+     * tee.predict({ age: 45, weight: 65, height: 1.68 }); // ≈ 1871.1
      */
     abstract predict(params: TEEPredictParams): number;
  
@@ -127,18 +147,28 @@ const CHILD_TEE_COEFFICIENTS: Record<Gender, Record<PAL, TEECoefficients>> = {
 };
  
 /**
- * Estimates Total Energy Expenditure (TEE) for children and adolescents.
+ * Daily energy expenditure for ages 3 to 18 by the 2005 Institute of Medicine equations.
  *
- * @class ChildTEE
- * @extends TEEEstimator
+ * ## Equation
  *
- * @remarks
- * Ages 3 to 18. Age in years, weight in kg, height in meters; result in kcal/day. The published 20 or 25 kcal/day growth allowance is not included.
- * @see Institute of Medicine (2005), Dietary Reference Intakes for Energy.
+ * Weight W in kg, height H in m, PA the activity coefficient:
+ * - Boys: `88.5 − 61.9 × age + PA × (26.7W + 903H)`, PA = 1.00, 1.13, 1.26, 1.42
+ * - Girls: `135.3 − 30.8 × age + PA × (10.0W + 934H)`, PA = 1.00, 1.16, 1.31, 1.56
+ *
+ * ## Study population
+ *
+ * Healthy-weight children in doubly labelled water studies.
+ *
+ * ## Limitations
+ *
+ * The published requirement also **adds 20 kcal/day (ages 3 to 8) or 25 kcal/day (ages 9 to 18)** for growth; add it yourself. The class does not check age.
+ *
+ * ## Source
+ *
+ * Institute of Medicine (2005), *Dietary Reference Intakes for Energy*. The National Academies have since published newer equations (2023), not implemented here. **Unverified** against the report.
  *
  * @example
- * const tee = new cardiovascular.energy.tee.ChildTEE(Gender.Female, PAL.Low);
- * tee.predict({ age: 10, weight: 32, height: 1.38 }); // ≈ 1693.6 (kcal/day)
+ * new ChildTEE(Gender.Male, PAL.Active).predict({ age: 10, weight: 32, height: 1.38 }); // ≈ 2116.2
  */
 export class ChildTEE extends TEEEstimator {
     /**
@@ -198,18 +228,28 @@ const ADULT_TEE_COEFFICIENTS: Record<Gender, Record<PAL, TEECoefficients>> = {
 };
  
 /**
- * Estimates Total Energy Expenditure (TEE) for adults (19+ years).
+ * Daily energy expenditure for ages 19 and over by the 2005 Institute of Medicine equations.
  *
- * @class AdultTEE
- * @extends TEEEstimator
+ * ## Equation
  *
- * @remarks
- * Ages 19 and older. Age in years, weight in kg, height in meters; result in kcal/day.
- * @see Institute of Medicine (2005), Dietary Reference Intakes for Energy.
+ * Weight W in kg, height H in m, PA the activity coefficient:
+ * - Men: `662 − 9.53 × age + PA × (15.91W + 539.6H)`, PA = 1.00, 1.11, 1.25, 1.48
+ * - Women: `354 − 6.91 × age + PA × (9.36W + 726H)`, PA = 1.00, 1.12, 1.27, 1.45
+ *
+ * ## Study population
+ *
+ * Healthy-weight adults in doubly labelled water studies.
+ *
+ * ## Limitations
+ *
+ * Not for pregnancy, lactation or weight-loss planning without adjustment.
+ *
+ * ## Source
+ *
+ * Institute of Medicine (2005), *Dietary Reference Intakes for Energy*. Newer National Academies equations (2023) are not implemented. **Unverified** against the report.
  *
  * @example
- * const tee = new cardiovascular.energy.tee.AdultTEE(Gender.Male, PAL.Active);
- * tee.predict({ age: 30, weight: 70, height: 1.75 }); // ≈ 2948.6 (kcal/day)
+ * new AdultTEE(Gender.Female, PAL.Sedentary).predict({ age: 45, weight: 65, height: 1.65 }); // ≈ 1849.3
  */
 export class AdultTEE extends TEEEstimator {
     /**

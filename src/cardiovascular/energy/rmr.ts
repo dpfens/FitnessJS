@@ -1,5 +1,18 @@
 /**
- * Resting metabolic rate (RMR) in kcal/day, from body weight, body surface area or lean body mass.
+ * Resting metabolic rate (RMR) in kcal/day from body weight, body surface area or lean body mass.
+ *
+ * RMR is measured under looser conditions than BMR and runs slightly higher. **Not medical advice.**
+ *
+ * ## Choosing an equation
+ *
+ * | You know | Use | Example |
+ * |---|---|---|
+ * | Lean body mass | {@link KatchMcArdleEstimator} | 60 kg lean: 1666 |
+ * | Lean body mass, athlete | {@link CunninghamEstimator} | 60 kg lean: 1820 |
+ * | Surface area | {@link BSARMREstimator} | man, 1.85 m²: 1687.2 |
+ * | Weight only | {@link QuickRMREstimator} | man, 70 kg: 1694 |
+ *
+ * Lean body mass can come from {@link composition.mass}; surface area from {@link composition.surfaceArea}. With only age, weight and height, use {@link cardiovascular.energy.bmr}.
  *
  * @module
  */
@@ -7,11 +20,13 @@ import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
 
 /**
- * Strategy interface for gender-based Resting Metabolic Rate (RMR)
- * estimation algorithms. Implement this to add new equations without
- * modifying existing code.
+ * Common shape of the sex-based RMR rules. The meaning of `value` depends on the rule: weight in kg or surface area in m².
  *
- * @group From body size
+ * Because the two take different quantities, swapping one for the other without changing the value gives nonsense.
+ *
+ * @example
+ * const rule: cardiovascular.GenderRMREstimator = new QuickRMREstimator();
+ * rule.estimate(Gender.Female, 60); // 1320
  */
 export interface GenderRMREstimator {
   /**
@@ -23,22 +38,28 @@ export interface GenderRMREstimator {
    *
    * @example
    * const estimator = new cardiovascular.energy.rmr.QuickRMREstimator();
-   * estimator.estimate(Gender.Female, 60); // 1320 (kcal/day)
+   * estimator.estimate(Gender.Female, 60); // 1320
    */
   estimate(gender: Gender, value: number): number;
 }
 
 /**
- * Quick estimate of RMR based on body weight.
+ * Rough resting metabolic rate from body weight alone.
  *
- * When to use: For a rapid, rough estimate of RMR when precise
- * calculations are not necessary.
+ * ## Equation
  *
- * @group From body size
+ * Men: `24.2 × weight`; women: `22 × weight` (kcal/day, weight in kg).
+ *
+ * ## Limitations
+ *
+ * Ignores age, height and body fat, so it overestimates at high body fat.
+ *
+ * ## Source
+ *
+ * **Unverified:** a rule of thumb with no primary source identified.
  *
  * @example
- * const estimator = new cardiovascular.energy.rmr.QuickRMREstimator();
- * estimator.estimate(Gender.Male, 70); // 1694 (kcal/day for 70 kg)
+ * new QuickRMREstimator().estimate(Gender.Male, 70); // 1694
  */
 export class QuickRMREstimator implements GenderRMREstimator {
   /**
@@ -64,16 +85,22 @@ export class QuickRMREstimator implements GenderRMREstimator {
 }
 
 /**
- * RMR estimate based on Body Surface Area (BSA).
+ * Resting metabolic rate from body surface area.
  *
- * When to use: When a more accurate RMR estimate is needed, especially
- * for individuals with unusual body compositions.
+ * ## Equation
  *
- * @group From body size
+ * Men: `912 × BSA`; women: `840 × BSA` (38 and 35 kcal per m² per hour), BSA in m².
+ *
+ * ## Limitations
+ *
+ * The result inherits the error of whichever surface area formula you used, and ignores age.
+ *
+ * ## Source
+ *
+ * **Unverified:** standard textbook constants with no primary source identified.
  *
  * @example
- * const estimator = new cardiovascular.energy.rmr.BSARMREstimator();
- * estimator.estimate(Gender.Male, 1.9); // ≈ 1732.8 (kcal/day for 1.9 m^2)
+ * new BSARMREstimator().estimate(Gender.Female, 1.65); // 1386
  */
 export class BSARMREstimator implements GenderRMREstimator {
   /**
@@ -99,16 +126,13 @@ export class BSARMREstimator implements GenderRMREstimator {
 }
 
 /**
- * Context class for estimating Resting Metabolic Rate (RMR) by gender.
- * Delegates the actual calculation to a pluggable {@link GenderRMREstimator}.
- *
- * @class RMR
- *
- * @group From body size
+ * Holds a person's sex and applies a sex-based RMR rule to a weight or surface area.
  *
  * @example
- * const rmr = new cardiovascular.energy.rmr.RMR(Gender.Male, new cardiovascular.energy.rmr.QuickRMREstimator());
- * rmr.calculate(70); // 1694 (kcal/day for 70 kg)
+ * const person = new RMR(Gender.Male, new QuickRMREstimator());
+ * person.calculate(70); // 1694
+ * person.setEstimator(new BSARMREstimator());
+ * person.calculate(1.85); // 1687.2
  */
 export class RMR {
   /** Biological sex passed to the estimation strategy. */
@@ -135,7 +159,7 @@ export class RMR {
    * @example
    * const rmr = new cardiovascular.energy.rmr.RMR(Gender.Male, new cardiovascular.energy.rmr.QuickRMREstimator());
    * rmr.setEstimator(new cardiovascular.energy.rmr.BSARMREstimator());
-   * rmr.calculate(1.9); // ≈ 1732.8 (the input is now body surface area in m^2)
+   * rmr.calculate(1.9); // 1732.8
    */
   setEstimator(estimator: GenderRMREstimator): void {
     this.estimator = estimator;
@@ -164,10 +188,11 @@ export class RMR {
 }
 
 /**
- * Strategy interface for Resting Metabolic Rate (RMR) estimation algorithms.
- * Implement this to add new equations without modifying existing code.
+ * Common shape of the lean-body-mass RMR equations: lean mass in kg to kcal/day.
  *
- * @group From lean body mass
+ * @example
+ * const equation: cardiovascular.RMRLBMEstimator = new CunninghamEstimator();
+ * equation.estimate(55); // 1710
  */
 export interface RMRLBMEstimator {
   /**
@@ -177,24 +202,32 @@ export interface RMRLBMEstimator {
    *
    * @example
    * const estimator = new cardiovascular.energy.rmr.CunninghamEstimator();
-   * estimator.estimate(55); // 1710 (kcal/day)
+   * estimator.estimate(55); // 1710
    */
   estimate(lbm: number): number;
 }
 
 /**
- * Katch-McArdle formula for calculating RMR.
+ * Resting metabolic rate from lean body mass with the Katch–McArdle equation.
  *
- * When to use: When lean body mass is known, provides a more accurate
- * estimate for athletes or individuals with higher muscle mass.
+ * ## Equation
  *
- * @see McArdle (2006), Essentials of Exercise Physiology, p. 266.
+ * `RMR = 370 + 21.6 × lean mass (kg)`
  *
- * @group From lean body mass
+ * ## Limitations
+ *
+ * Only as good as the lean mass estimate.
+ *
+ * ## Compared with alternatives
+ *
+ * Reads about 150 to 200 kcal/day lower than {@link CunninghamEstimator} for typical lean masses.
+ *
+ * ## Source
+ *
+ * McArdle, Katch and Katch (2006), *Essentials of Exercise Physiology*, p. 266. **Unverified** against the book.
  *
  * @example
- * const estimator = new cardiovascular.energy.rmr.KatchMcArdleEstimator();
- * estimator.estimate(60); // 1666 (kcal/day for 60 kg of lean mass)
+ * new KatchMcArdleEstimator().estimate(60); // 1666
  */
 export class KatchMcArdleEstimator implements RMRLBMEstimator {
   /**
@@ -216,16 +249,26 @@ export class KatchMcArdleEstimator implements RMRLBMEstimator {
 }
 
 /**
- * Cunningham equation for calculating RMR.
+ * Resting metabolic rate from lean body mass with the Cunningham equation, often used for athletes.
  *
- * When to use: Similar to Katch-McArdle, use when lean body mass is known.
- * Often preferred for athletes due to its accuracy in this population.
+ * ## Equation
  *
- * @group From lean body mass
+ * `RMR = 500 + 22 × lean mass (kg)`
+ *
+ * ## Limitations
+ *
+ * Only as good as the lean mass estimate.
+ *
+ * ## Compared with alternatives
+ *
+ * Higher than {@link KatchMcArdleEstimator} at any lean mass.
+ *
+ * ## Source
+ *
+ * Cunningham (1980), *Am J Clin Nutr* 33:2372–2374. **Unverified** against the paper.
  *
  * @example
- * const estimator = new cardiovascular.energy.rmr.CunninghamEstimator();
- * estimator.estimate(60); // 1820 (kcal/day for 60 kg of lean mass)
+ * new CunninghamEstimator().estimate(60); // 1820
  */
 export class CunninghamEstimator implements RMRLBMEstimator {
   /**
@@ -247,17 +290,11 @@ export class CunninghamEstimator implements RMRLBMEstimator {
 }
 
 /**
- * Context class for estimating Resting Metabolic Rate (RMR) from
- * Lean Body Mass. Delegates the actual calculation to a pluggable
- * {@link RMRLBMEstimator}.
- *
- * @class RestingMetabolicRate
- *
- * @group From lean body mass
+ * Applies a lean-body-mass RMR equation, and lets you change equation without changing the calling code.
  *
  * @example
- * const rmr = new cardiovascular.energy.rmr.RestingMetabolicRate(new cardiovascular.energy.rmr.KatchMcArdleEstimator());
- * rmr.estimate(60); // 1666 (kcal/day for 60 kg of lean mass)
+ * const calculator = new RestingMetabolicRate(new KatchMcArdleEstimator());
+ * calculator.estimate(60); // 1666
  */
 export class RestingMetabolicRate {
   private estimator: RMRLBMEstimator;

@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
 import { Gender } from '../enums.js';
-import { Compare, Jump, Mayhew, Brzycki, estimate1RM, estimators } from './index.js';
+import { Abadie, Compare, Jump, Mayhew, Brzycki, estimate1RM, estimators } from './index.js';
 
 describe('Compare', () => {
   it('computes Wilks', () => {
@@ -29,6 +29,17 @@ describe('Jump power (70 kg, 1.75 m, 0.5 m jump)', () => {
     ['Sayers', jump.sayer(0.5), 60.7 * 50 + 45.3 * 70 - 2055],
   ])('%s', (_name, actual, expected) => {
     expect(actual).toBeCloseTo(expected);
+  });
+});
+
+describe('Published constants', () => {
+  it('Abadie matches the equation published in pounds', () => {
+    const lb = 0.45359237;
+    expect(new Abadie().estimate1RM(30, 8)).toBeCloseTo((7.24 + 1.05 * (30 / lb)) * lb, 9);
+  });
+
+  it('Siff powerlifting uses the powerlifting constants', () => {
+    expect(new Compare(Gender.Male, 83).siffPower()).toBeCloseTo(1270.4 - 172970 * 83 ** -1.3925, 9);
   });
 });
 

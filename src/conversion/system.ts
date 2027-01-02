@@ -6,12 +6,26 @@ interface UnitEntry {
 }
 
 /**
- * Converts values between units that share a base unit.
+ * Converts between units of the same quantity: `new UnitConverter(value, from).to(target).val()`.
+ *
+ * | Quantity | Unit names |
+ * |---|---|
+ * | Mass | SI `g` (for example `kg`, `mg`), `ounce`/`oz`, `pound`/`lb` |
+ * | Length | SI `m`, `inches`, `feet`, `yards`, `miles`, `leagues` |
+ * | Time | SI `s`, `seconds`, `minutes`, `hours`, `days`, `years` |
+ * | Area | `m^2`, `mm^2`, `cm^2`, `km^2`, `inches^2`, `feet^2`, `yards^2`, `acres`, `miles^2`, SI `are` |
+ * | Volume | SI `L`, `m^3`, `cm^3`, `cups`, `pints`, `quarts`, `gal` |
+ * | Speed | `m/s`, `kph`, `mph`, `ft/s`, `m/min` |
+ * | Pace | `min/km`, `min/mile`, `s/m`, `s/100m`, `s/100yd` and others |
+ * | Force, pressure | `N`, `lbf`, `dyne`; SI `Pa`, `psi`, `atm`, `torr` |
+ * | Energy, power | SI `J`, `btu`, `erg`; SI `W`, `hp` |
+ * | Exercise intensity | `MET`, `mL/kg/min`, `kcal/kg/hr` |
+ *
+ * Names are case sensitive (`mm` is millimeter, `Mm` megameter). An unknown or mismatched unit throws. Volumes and cups are US measures. Speed and pace are separate quantities and cannot be converted into each other.
  *
  * @example
- * ```ts
- * new UnitConverter(5, 'miles').to('km').val();
- * ```
+ * new UnitConverter(150, 'lb').to('kg').val(); // ≈ 68.04
+ * new UnitConverter(5, 'min/km').to('min/mile').val(); // ≈ 8.05
  */
 export class UnitConverter {
   private static unitTable: Record<string, UnitEntry> = {};
@@ -33,13 +47,13 @@ export class UnitConverter {
   }
 
   /**
-   * Sets the unit to convert to.
+   * Chooses the unit to convert into; returns the converter so that `val()` can be chained.
    *
-   * @param targetUnit - registered unit name
-   * @returns this converter, for chaining
+   * @param targetUnit - A unit name measuring the same quantity as the starting unit.
+   * @returns This converter.
    *
    * @example
-   * new conversion.UnitConverter(5, 'km').to('m').val(); // 5000
+   * new UnitConverter(1, 'miles').to('km').val(); // ≈ 1.61
    */
   to(targetUnit: string): this {
     this.targetUnit = targetUnit;
@@ -47,13 +61,13 @@ export class UnitConverter {
   }
 
   /**
-   * Performs the conversion.
+   * Performs the conversion set up by the constructor and `to`.
    *
-   * @returns the value in the target unit
-   * @throws {Error} if a unit is unknown or the two units have different bases
+   * @returns The value in the target unit.
+   * @throws {Error} If a unit is unknown or the two measure different quantities.
    *
    * @example
-   * new conversion.UnitConverter(2500, 'g').to('kg').val(); // ≈ 2.5
+   * new UnitConverter(100, 'kph').to('mph').val(); // ≈ 62.14
    */
   val(): number {
     const target = UnitConverter.unitTable[this.targetUnit];
@@ -73,18 +87,16 @@ export class UnitConverter {
   }
 
   /**
-   * Registers a unit for all converters.
+   * Registers a new unit for every converter in the program.
    *
-   * @param base - base unit it converts through
-   * @param prefixed - name of the unit being registered
-   * @param multiplier - number of base units in one of this unit
-   * @param overwrite - whether to replace an existing registration
-   * @throws {Error} if the unit exists and `overwrite` is false
+   * @param base - The base unit of its quantity, such as `'m'`.
+   * @param prefixed - The new unit's name.
+   * @param multiplier - How many base units make one of the new unit.
+   * @param overwrite - Set `true` to replace an existing unit, which otherwise throws.
    *
    * @example
-   * // one "lap" is 400 m
-   * conversion.UnitConverter.addUnit('m', 'lap', 400);
-   * new conversion.UnitConverter(12.5, 'lap').to('km').val(); // 5
+   * UnitConverter.addUnit('m', 'furlongs', 201.168, true);
+   * new UnitConverter(1, 'furlongs').to('m').val(); // ≈ 201.2
    */
   static addUnit(base: string, prefixed: string, multiplier: number, overwrite = false): void {
     if (!overwrite && UnitConverter.unitTable[prefixed]) {
@@ -94,15 +106,17 @@ export class UnitConverter {
   }
 
   /**
-   * Registers another name for an existing unit.
+   * Registers a second name for a unit that already exists.
    *
-   * @param existing - unit already registered
-   * @param alias - new name for it
-   * @throws {Error} if `existing` is unknown or `alias` is taken
+   * @param existing - The registered unit.
+   * @param alias - The new name, which must not be taken.
+   * @throws {Error} If `existing` is unknown or `alias` is already registered.
    *
    * @example
-   * conversion.UnitConverter.addAlias('km', 'klick');
-   * new conversion.UnitConverter(10, 'klick').to('m').val(); // 10000
+   * if (!(() => { try { new UnitConverter(1, 'kilos').to('g').val(); return true; } catch { return false; } })()) {
+   *   UnitConverter.addAlias('kg', 'kilos');
+   * }
+   * new UnitConverter(2, 'kilos').to('g').val(); // 2000
    */
   static addAlias(existing: string, alias: string): void {
     const entry = UnitConverter.unitTable[existing];

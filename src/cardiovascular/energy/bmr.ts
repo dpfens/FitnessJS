@@ -1,12 +1,30 @@
 /**
- * Basal metabolic rate (BMR) in kcal/day.
+ * Basal metabolic rate (BMR), the energy used at complete rest, from sex, age, weight and height.
+ *
+ * **Not medical advice.** Predictions for one person can be off by 10% or more; do not use them alone to set a restrictive diet.
+ *
+ * ## Choosing an equation
+ *
+ * | Formula | Start here when | Man, 30 y, 70 kg, 1.75 m | Woman, 30 y, 60 kg, 1.65 m |
+ * |---|---|---|---|
+ * | {@link MSJ} | Default for adults, including overweight | 1650.5 | 1322.1 |
+ * | {@link RevisedHB} | Matching work that used revised Harris–Benedict | 1695.7 | 1383.7 |
+ * | {@link HB} | Matching historical results | 1702 | 1393.8 |
+ *
+ * All results are kcal/day. If you know lean body mass, see {@link cardiovascular.energy.rmr}; for a whole day including activity, {@link cardiovascular.energy.tee}.
  *
  * @module
  */
 import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
 
-/** Formula predicting basal metabolic rate. */
+/**
+ * Common shape of the BMR equations: age (years), weight (kg) and height (m) to kcal/day. Sex is fixed when the object is created.
+ *
+ * @example
+ * const equation: cardiovascular.BMREstimator = new MSJ(Gender.Male);
+ * equation.predict(30, 70, 1.75); // ≈ 1650.5
+ */
 export interface BMREstimator {
   /**
    * Predicts BMR based on given parameters
@@ -18,14 +36,21 @@ export interface BMREstimator {
    * @example
    * const bmr = new cardiovascular.energy.bmr.MSJ(Gender.Female);
    * // age in years, weight in kg, height in meters
-   * bmr.predict(30, 60, 1.65); // ≈ 1322.1 (kcal/day)
+   * bmr.predict(30, 60, 1.65); // ≈ 1322.1
    */
   predict(age: number, weight: number, height: number): number;
 }
 
 /**
- * Base class for estimating Basal Metabolic Rate (BMR)
- * @class BaseBMREstimator
+ * Base class for BMR equations that stores and validates sex. Extend it to add an equation.
+ *
+ * @example
+ * class PerKilogram extends BaseBMREstimator {
+ *   predict(_age: number, weight: number, _height: number): number {
+ *     return 22 * weight;
+ *   }
+ * }
+ * new PerKilogram(Gender.Male).predict(30, 70, 1.75); // 1540
  */
 export abstract class BaseBMREstimator implements BMREstimator {
   /** Biological sex, which selects the regression coefficients. */
@@ -47,21 +72,38 @@ export abstract class BaseBMREstimator implements BMREstimator {
    * @example
    * const bmr = new cardiovascular.energy.bmr.MSJ(Gender.Female);
    * // age in years, weight in kg, height in meters
-   * bmr.predict(30, 60, 1.65); // ≈ 1322.1 (kcal/day)
+   * bmr.predict(30, 60, 1.65); // ≈ 1322.1
    */
   abstract predict(age: number, weight: number, height: number): number;
 }
 
 /**
- * Harris-Benedict equation for estimating BMR
- * @class HB
- * @extends BaseBMREstimator
+ * Basal metabolic rate by the original 1918 Harris–Benedict equations.
  *
- * @see Harris and Benedict (1918), PNAS 4(12):370-373. {@link https://doi.org/10.1073/pnas.4.12.370 | doi:10.1073/pnas.4.12.370}
+ * ## Equation
+ *
+ * Height H in cm (pass meters), weight W in kg, age A in years:
+ * - Men: `13.7516W + 5.0033H − 6.7550A + 66.4730`
+ * - Women: `9.5634W + 1.8496H − 4.6756A + 655.0955`
+ *
+ * ## Study population
+ *
+ * Healthy American adults measured in the early twentieth century; few were old or obese.
+ *
+ * ## Limitations
+ *
+ * Tends to overestimate in modern populations.
+ *
+ * ## Compared with alternatives
+ *
+ * Prefer {@link MSJ} for new work. See the {@link cardiovascular.energy.bmr | table}.
+ *
+ * ## Source
+ *
+ * Harris and Benedict (1918), {@link https://doi.org/10.1073/pnas.4.12.370 | PNAS 4:370–373}. **Unverified** against the paper.
  *
  * @example
- * const bmr = new cardiovascular.energy.bmr.HB(Gender.Male);
- * bmr.predict(30, 70, 1.75); // ≈ 1702 (kcal/day)
+ * new HB(Gender.Male).predict(30, 70, 1.75); // ≈ 1702
  */
 export class HB extends BaseBMREstimator {
   /**
@@ -92,17 +134,32 @@ export class HB extends BaseBMREstimator {
 }
 
 /**
- * Revised Harris-Benedict equation for estimating BMR
- * @class RevisedHB
- * @extends BaseBMREstimator
+ * Basal metabolic rate by the Harris–Benedict equations as re-fitted by Roza and Shizgal in 1984.
  *
- * @remarks
- * Accurate for normal-weight, overweight and obese people; tends to overestimate in underweight people.
- * @see Roza and Shizgal (1984), Am J Clin Nutr 40:168-182.
+ * ## Equation
+ *
+ * Height H in cm (pass meters):
+ * - Men: `13.397W + 4.799H − 5.677A + 88.362`
+ * - Women: `9.247W + 3.098H − 4.330A + 447.593`
+ *
+ * ## Study population
+ *
+ * The Harris–Benedict data with added subjects extending the age range.
+ *
+ * ## Limitations
+ *
+ * Reported to overestimate in underweight people.
+ *
+ * ## Compared with alternatives
+ *
+ * Usually close to {@link HB}; {@link MSJ} is often lower.
+ *
+ * ## Source
+ *
+ * Roza and Shizgal (1984), *Am J Clin Nutr* 40:168–182. **Unverified** against the paper.
  *
  * @example
- * const bmr = new cardiovascular.energy.bmr.RevisedHB(Gender.Male);
- * bmr.predict(30, 70, 1.75); // ≈ 1695.7 (kcal/day)
+ * new RevisedHB(Gender.Female).predict(30, 60, 1.65); // ≈ 1383.7
  */
 export class RevisedHB extends BaseBMREstimator {
   /**
@@ -133,15 +190,32 @@ export class RevisedHB extends BaseBMREstimator {
 }
 
 /**
- * Mifflin-St Jeor equation for estimating BMR
- * @class MSJ
- * @extends BaseBMREstimator
+ * Basal metabolic rate by the Mifflin–St Jeor equation, a common default for healthy adults.
  *
- * @see Mifflin et al. (1990), Am J Clin Nutr 51(2):241-247. {@link https://pubmed.ncbi.nlm.nih.gov/2305711/ | PMID 2305711}
+ * ## Equation
+ *
+ * Height H in cm (pass meters):
+ * - Men: `9.99W + 6.25H − 4.92A + 5`
+ * - Women: `9.99W + 6.25H − 4.92A − 161`
+ *
+ * ## Study population
+ *
+ * 498 healthy adults aged 19 to 78, including people with obesity.
+ *
+ * ## Limitations
+ *
+ * Not for children, pregnancy or illness; ignores body composition.
+ *
+ * ## Compared with alternatives
+ *
+ * Often the closest to measured resting energy among weight-and-height equations. See the {@link cardiovascular.energy.bmr | table}.
+ *
+ * ## Source
+ *
+ * Mifflin et al. (1990), {@link https://pubmed.ncbi.nlm.nih.gov/2305711/ | PMID 2305711}. **Unverified** against the paper.
  *
  * @example
- * const bmr = new cardiovascular.energy.bmr.MSJ(Gender.Male);
- * bmr.predict(30, 70, 1.75); // ≈ 1650.5 (kcal/day)
+ * new MSJ(Gender.Female).predict(30, 60, 1.65); // ≈ 1322.1
  */
 export class MSJ extends BaseBMREstimator {
   /**

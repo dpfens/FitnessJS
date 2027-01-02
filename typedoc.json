@@ -20,7 +20,7 @@
   "favicon": "site/favicon.svg",
   "includeVersion": true,
   "searchInComments": true,
-  "hostedBaseUrl": "https://dpfens.github.io/FitnessJS/",
+  "hostedBaseUrl": "https://dougfenstermacher.com/FitnessJS/",
   "navigationLinks": {
     "GitHub": "https://github.com/dpfens/FitnessJS",
     "Wiki": "https://github.com/dpfens/FitnessJS/wiki"

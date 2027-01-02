@@ -105,3 +105,11 @@ pre { overflow-x: auto; background: var(--page); border-radius: 0.5rem; padding:
 .docs-link { margin-left: auto; }
 .fjs-tools summary { white-space: nowrap; }
 @media (max-width: 30rem) { .fjs-tools ul { left: auto; right: -6rem; width: min(16rem, 70vw); } }
+
+dl.note dt {
+  font-weight: 600;
+}
+
+dl.note dd {
+  margin: 0 0 0.5rem;
+}

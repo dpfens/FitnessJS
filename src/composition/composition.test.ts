@@ -5,10 +5,14 @@ import * as fat from './fat.js';
 import * as ideal from './ideal.js';
 import * as mass from './mass.js';
 import * as stature from './stature.js';
-import { bai, bsi, whr, whtr, sbsi, BmiStrategy } from './indices.js';
+import { bai, bsi, whr, whtr, sbsi, BmiStrategy, BmiPrimeStrategy } from './indices.js';
 import { MostellerStrategy, DuboisStrategy, BoydStrategy } from './surface-area.js';
 
 describe('indices', () => {
+  it('BMI Prime is 1 at a BMI of 25 by default', () => {
+    expect(new BmiPrimeStrategy().calculate({ height: 2, weight: 100 })).toBe(1);
+  });
+
   it('computes BMI and waist-to-hip ratio', () => {
     expect(new BmiStrategy().calculate({ height: 1.8, weight: 80 })).toBeCloseTo(24.69);
     expect(whr(0.8, 1)).toBeCloseTo(0.8);

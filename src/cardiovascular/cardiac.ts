@@ -1,13 +1,48 @@
 /**
- * Maximum heart rate estimators, training-zone heart rates and mean arterial pressure.
+ * Maximum heart rate from age, training target heart rates and mean arterial pressure, with a comparison of the twelve formulas.
+ *
+ * **Not medical advice.** A predicted maximum can be off by 10 to 20 beats per minute for a healthy person, and more with heart disease or drugs such as beta blockers. Get clearance before hard exercise if you have a heart or lung condition.
+ *
+ * ## Choosing a maximum heart rate formula
+ *
+ * - General adults: {@link TMS} or {@link Gellish}
+ * - Women: {@link Gulati}
+ * - Older adults: {@link TMS}, which falls more slowly with age than {@link HF}
+ * - Matching an existing plan or device: whichever it used, often {@link HF}
+ *
+ * A measured maximum from a supervised test beats all of them.
+ *
+ * | Formula | Equation | Age 20 | Age 40 | Age 70 |
+ * |---|---|---|---|---|
+ * | {@link Astrand} | `216.6 − 0.84 × age` | 199.8 | 183 | 157.8 |
+ * | {@link HF} | `220 − age` | 200 | 180 | 150 |
+ * | {@link Gellish} | `207 − 0.7 × age` | 193 | 179 | 158 |
+ * | {@link Gulati} | `206 − 0.88 × age` | 188.4 | 170.8 | 144.4 |
+ * | {@link LM} | `206.3 − 0.711 × age` | 192.1 | 177.9 | 156.5 |
+ * | {@link Miller} | `217 − 0.85 × age` | 200 | 183 | 157.5 |
+ * | {@link Nes} | `211 − 0.64 × age` | 198.2 | 185.4 | 166.2 |
+ * | {@link OaklandL} | `206.9 − 0.67 × age` | 193.5 | 180.1 | 160 |
+ * | {@link OaklandNL1} | `191.5 − 0.007 × age²` | 188.7 | 180.3 | 157.2 |
+ * | {@link OaklandNL2} | `163 + 1.16 × age − 0.018 × age²` | 179 | 180.6 | 156 |
+ * | {@link RL} | `205.8 − 0.685 × age` | 192.1 | 178.4 | 157.9 |
+ * | {@link TMS} | `208 − 0.7 × age` | 194 | 180 | 159 |
+ *
+ * ## Training targets
+ *
+ * {@link karvonen} uses heart rate reserve (maximum minus resting). {@link zoladz} subtracts a fixed number of beats from the maximum.
  *
  * @module
  */
 import * as check from '../validation.js';
 /**
- * Formula relating age to maximum heart rate.
+ * Common shape of the maximum heart rate formulas: age to heart rate, and back.
  *
- * @group Maximum heart rate
+ * `age(hr)` inverts the formula and throws a `RangeError` if the answer is not an age from 0 to 130. It says what age the formula associates with that maximum, not anything about a person's fitness.
+ *
+ * @example
+ * const formula: cardiovascular.CardiacEstimator = new TMS();
+ * formula.predict(40); // 180
+ * formula.age(180); // 40
  */
 export interface CardiacEstimator {
   /**
@@ -34,18 +69,31 @@ export interface CardiacEstimator {
 }
 
 /**
- * Astrand's formula for estimating maximum heart rate.
- * Use this when a more conservative estimate is needed for general population.
+ * Maximum heart rate by the Astrand formula, `216.6 − 0.84 × age`.
  *
- * @remarks
- * Age in years; heart rate in beats per minute. Intended for ages 4 to 34.
- * @see {@link http://www.dtic.mil/dtic/tr/fulltext/u2/a062385.pdf | Astrand source report (DTIC)}
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 216.6 − 0.84 × age`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * Astrand's work covered ages 4 to 34.
+ *
+ * ## Limitations
+ *
+ * Do not rely on it outside that age range.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 183 bpm and at 70 157.8 bpm; {@link TMS} gives 180 and 159. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Astrand, {@link http://www.dtic.mil/dtic/tr/fulltext/u2/a062385.pdf | source report (DTIC)}. **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const astrand = new cardiovascular.cardiac.Astrand();
- * astrand.predict(25); // ≈ 195.6
+ * new Astrand().predict(40); // 183
+ * new Astrand().age(175); // ≈ 49.52
  */
 export class Astrand implements CardiacEstimator {
   /**
@@ -76,18 +124,31 @@ export class Astrand implements CardiacEstimator {
 }
 
 /**
- * HF (Heart and Fitness) formula for estimating maximum heart rate.
- * Use this for a simple, widely recognized estimate suitable for general population.
+ * Maximum heart rate as `220 − age`, the familiar rule of thumb attributed to Haskell and Fox.
  *
- * @remarks
- * Age in years; heart rate in beats per minute. Haskell and Fox; recommended for older adults.
- * @see {@link https://en.wikipedia.org/wiki/Heart_rate#Haskell_and_Fox | Haskell and Fox formula}
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 220 − age`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * Not fitted to a defined sample; drawn from earlier studies.
+ *
+ * ## Limitations
+ *
+ * Commonly reads high for the young and low for older adults.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 180 bpm and at 70 150 bpm; {@link TMS} gives 180 and 159. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Haskell and Fox; see {@link https://en.wikipedia.org/wiki/Heart_rate#Haskell_and_Fox | the summary}. **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const hF = new cardiovascular.cardiac.HF();
- * hF.predict(40); // 180
+ * new HF().predict(40); // 180
+ * new HF().age(175); // 45
  */
 export class HF implements CardiacEstimator {
   /**
@@ -118,18 +179,31 @@ export class HF implements CardiacEstimator {
 }
 
 /**
- * Gellish formula for estimating maximum heart rate.
- * Use this for a more recent and well-researched estimate suitable for general adult population.
+ * Maximum heart rate by the Gellish linear formula, `207 − 0.7 × age`, from longitudinal data on adults.
  *
- * @remarks
- * Age in years; heart rate in beats per minute. Adults in a fitness program, across a broad range of age and fitness.
- * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 207 − 0.7 × age`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * Adults in a fitness program, across a broad range of age and fitness.
+ *
+ * ## Limitations
+ *
+ * A population average; individuals commonly differ by 10 beats per minute or more.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 179 bpm and at 70 158 bpm; {@link TMS} gives 180 and 159. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Gellish et al. (2007), {@link https://doi.org/10.1097/mss.0b013e31803349c6 | Med Sci Sports Exerc 39:822–829}. **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const gellish = new cardiovascular.cardiac.Gellish();
- * gellish.predict(40); // 179
+ * new Gellish().predict(40); // 179
+ * new Gellish().age(175); // ≈ 45.71
  */
 export class Gellish implements CardiacEstimator {
   /**
@@ -161,18 +235,31 @@ export class Gellish implements CardiacEstimator {
 
 
 /**
- * Gulati formula for estimating maximum heart rate in women.
- * Use this specifically for female subjects, as it's based on a large study of women.
+ * Maximum heart rate for women by the Gulati formula, `206 − 0.88 × age`.
  *
- * @remarks
- * Age in years; heart rate in beats per minute. Derived from asymptomatic middle-aged women referred for stress testing.
- * @see Gulati et al. (2010), Circulation 122(2):130-137. {@link https://doi.org/10.1161/CIRCULATIONAHA.110.939249 | doi:10.1161/CIRCULATIONAHA.110.939249}
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 206 − 0.88 × age`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * Asymptomatic middle-aged women referred for stress testing.
+ *
+ * ## Limitations
+ *
+ * Women only; the class does not check sex.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 170.8 bpm and at 70 144.4 bpm; {@link TMS} gives 180 and 159. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Gulati et al. (2010), {@link https://doi.org/10.1161/CIRCULATIONAHA.110.939249 | Circulation 122:130–137}. **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const gulati = new cardiovascular.cardiac.Gulati();
- * gulati.predict(40); // ≈ 170.8
+ * new Gulati().predict(40); // 170.8
+ * new Gulati().age(175); // ≈ 35.23
  */
 export class Gulati implements CardiacEstimator {
   /**
@@ -203,17 +290,31 @@ export class Gulati implements CardiacEstimator {
 }
 
 /**
- * Londeree and Moeschberger (LM) formula for estimating maximum heart rate.
- * Use this for a more precise estimate that accounts for slight variations across different populations.
+ * Maximum heart rate by Londeree and Moeschberger, `206.3 − 0.711 × age`.
  *
- * @remarks
- * Age in years; heart rate in beats per minute.
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 206.3 − 0.711 × age`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * Pooled data from published studies.
+ *
+ * ## Limitations
+ *
+ * Training status and test type also affect maximum heart rate.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 177.9 bpm and at 70 156.5 bpm; {@link TMS} gives 180 and 159. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Londeree and Moeschberger (1982), *Research Quarterly for Exercise and Sport* 53:297–304. **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const lM = new cardiovascular.cardiac.LM();
- * lM.predict(40); // ≈ 177.9
+ * new LM().predict(40); // ≈ 177.9
+ * new LM().age(175); // ≈ 44.02
  */
 export class LM implements CardiacEstimator {
   /**
@@ -244,17 +345,31 @@ export class LM implements CardiacEstimator {
 }
 
 /**
- * Miller formula for estimating maximum heart rate.
- * Use this as an alternative to the standard 220-age formula, offering a slightly different slope.
+ * Maximum heart rate by the Miller formula, `217 − 0.85 × age`.
  *
- * @remarks
- * Age in years; heart rate in beats per minute.
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 217 − 0.85 × age`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * Not documented.
+ *
+ * ## Limitations
+ *
+ * No population information is available, so prefer a better documented formula.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 183 bpm and at 70 157.5 bpm; {@link TMS} gives 180 and 159. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Miller et al. (1993). **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const miller = new cardiovascular.cardiac.Miller();
- * miller.predict(40); // 183
+ * new Miller().predict(40); // 183
+ * new Miller().age(175); // ≈ 49.41
  */
 export class Miller implements CardiacEstimator {
   /**
@@ -285,18 +400,31 @@ export class Miller implements CardiacEstimator {
 }
 
 /**
-  * Nes formula for estimating maximum heart rate.
-  * Use this for a formula derived from a large, healthy population study.
+ * Maximum heart rate by Nes, `211 − 0.64 × age`, from a large healthy Norwegian sample.
  *
- * @remarks
- * Age in years; heart rate in beats per minute. Derived from healthy subjects.
- * @see Nes et al. (2013), Scand J Med Sci Sports 23(6):697-704.
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 211 − 0.64 × age`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * Healthy adults in the HUNT Fitness Study.
+ *
+ * ## Limitations
+ *
+ * Gives higher values than most formulas at older ages.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 185.4 bpm and at 70 166.2 bpm; {@link TMS} gives 180 and 159. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Nes et al. (2013), *Scand J Med Sci Sports* 23:697–704. **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const nes = new cardiovascular.cardiac.Nes();
- * nes.predict(40); // ≈ 185.4
+ * new Nes().predict(40); // 185.4
+ * new Nes().age(175); // 56.25
  */
 export class Nes implements CardiacEstimator {
   /**
@@ -327,18 +455,31 @@ export class Nes implements CardiacEstimator {
 }
 
 /**
-  * Oakland University Linear formula for estimating maximum heart rate.
-  * Use this for a formula derived from meta-analysis of multiple studies.
+ * The Oakland University linear formula, `206.9 − 0.67 × age`, for maximum heart rate.
  *
- * @remarks
- * Age in years; heart rate in beats per minute.
- * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 206.9 − 0.67 × age`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * Adults followed longitudinally at Oakland University.
+ *
+ * ## Limitations
+ *
+ * Nearly the same as other linear fits.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 180.1 bpm and at 70 160 bpm; {@link TMS} gives 180 and 159. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Gellish et al. (2007), {@link https://doi.org/10.1097/mss.0b013e31803349c6 | Med Sci Sports Exerc 39:822–829}. **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const oaklandL = new cardiovascular.cardiac.OaklandL();
- * oaklandL.predict(40); // ≈ 180.1
+ * new OaklandL().predict(40); // 180.1
+ * new OaklandL().age(175); // ≈ 47.61
  */
 export class OaklandL implements CardiacEstimator {
   /**
@@ -369,18 +510,31 @@ export class OaklandL implements CardiacEstimator {
 }
 
 /**
-  * Oakland University Non-Linear 1 formula for estimating maximum heart rate.
-  * Use this for a non-linear approach that may better fit certain populations.
+ * The first Oakland University curved formula, `191.5 − 0.007 × age²`, for maximum heart rate.
  *
- * @remarks
- * Age in years; heart rate in beats per minute.
- * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 191.5 − 0.007 × age²`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * Adults followed longitudinally at Oakland University.
+ *
+ * ## Limitations
+ *
+ * Reads low for young adults; do not use for children.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 180.3 bpm and at 70 157.2 bpm; {@link TMS} gives 180 and 159. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Gellish et al. (2007), {@link https://doi.org/10.1097/mss.0b013e31803349c6 | Med Sci Sports Exerc 39:822–829}. **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const oaklandNL1 = new cardiovascular.cardiac.OaklandNL1();
- * oaklandNL1.predict(40); // ≈ 180.3
+ * new OaklandNL1().predict(40); // 180.3
+ * new OaklandNL1().age(175); // ≈ 48.55
  */
 export class OaklandNL1 implements CardiacEstimator {
   /**
@@ -411,18 +565,31 @@ export class OaklandNL1 implements CardiacEstimator {
 }
 
 /**
-  * Oakland University Non-Linear 2 formula for estimating maximum heart rate.
-  * Use this for another non-linear approach that may better fit certain populations.
+ * The second Oakland University curved formula, a quadratic that peaks near age 32.
  *
- * @remarks
- * Age in years; heart rate in beats per minute.
- * @see Gellish et al. (2007), Med Sci Sports Exerc 39(5):822-829. {@link https://doi.org/10.1097/mss.0b013e31803349c6 | doi:10.1097/mss.0b013e31803349c6}
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 163 + 1.16 × age − 0.018 × age²`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * Adults followed longitudinally at Oakland University.
+ *
+ * ## Limitations
+ *
+ * Falls off steeply outside the adult ages studied. `age()` cannot solve heart rates above about 181.7 and returns the older of the two ages.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 180.6 bpm and at 70 156 bpm; {@link TMS} gives 180 and 159. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Gellish et al. (2007), {@link https://doi.org/10.1097/mss.0b013e31803349c6 | Med Sci Sports Exerc 39:822–829}. **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const oaklandNL2 = new cardiovascular.cardiac.OaklandNL2();
- * oaklandNL2.predict(40); // ≈ 180.6
+ * new OaklandNL2().predict(40); // 180.6
+ * new OaklandNL2().age(175); // ≈ 12.95
  */
 export class OaklandNL2 implements CardiacEstimator {
   /**
@@ -453,18 +620,31 @@ export class OaklandNL2 implements CardiacEstimator {
 }
 
 /**
-  * Robergs and Landwehr (RL) formula for estimating maximum heart rate.
-  * Use this for a formula derived from a comprehensive review of max HR literature.
+ * Maximum heart rate by Robergs and Landwehr, `205.8 − 0.685 × age`.
  *
- * @remarks
- * Age in years; heart rate in beats per minute.
- * @see Robergs and Landwehr (2002), Journal of Exercise Physiology 5(2):1-10.
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 205.8 − 0.685 × age`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * A review of published equations rather than new subjects.
+ *
+ * ## Limitations
+ *
+ * The authors noted that no formula predicts individuals well.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 178.4 bpm and at 70 157.9 bpm; {@link TMS} gives 180 and 159. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Robergs and Landwehr (2002), *JEPonline* 5(2):1–10. **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const rL = new cardiovascular.cardiac.RL();
- * rL.predict(40); // ≈ 178.4
+ * new RL().predict(40); // 178.4
+ * new RL().age(175); // ≈ 44.96
  */
 export class RL implements CardiacEstimator {
   /**
@@ -495,18 +675,31 @@ export class RL implements CardiacEstimator {
 }
 
 /**
-  * Tanaka, Monahan, & Seals (TMS) formula for estimating maximum heart rate.
-  * Use this for a well-validated formula applicable across a wide age range and fitness levels.
+ * Maximum heart rate by Tanaka, Monahan and Seals, `208 − 0.7 × age`, from a meta-analysis and laboratory study of healthy adults.
  *
- * @remarks
- * Age in years; heart rate in beats per minute. Healthy men and women.
- * @see Tanaka, Monahan and Seals (2001), J Am Coll Cardiol 37(1):153-156. {@link https://doi.org/10.1016/S0735-1097(00)01054-8 | doi:10.1016/S0735-1097(00)01054-8}
+ * ## Equation
  *
- * @group Maximum heart rate
+ * `HRmax = 208 − 0.7 × age`, age in years, result in beats per minute.
+ *
+ * ## Study population
+ *
+ * Healthy men and women across the adult age range.
+ *
+ * ## Limitations
+ *
+ * The spread between individuals is about 10 beats per minute.
+ *
+ * ## Compared with alternatives
+ *
+ * At age 40 it gives 180 bpm, against 180 from {@link HF}. See the {@link cardiovascular.cardiac | comparison table}.
+ *
+ * ## Source
+ *
+ * Tanaka, Monahan and Seals (2001), {@link https://doi.org/10.1016/S0735-1097(00)01054-8 | J Am Coll Cardiol 37:153–156}. **Unverified:** the constants come from this library's code and were not checked against the original.
  *
  * @example
- * const tMS = new cardiovascular.cardiac.TMS();
- * tMS.predict(40); // 180
+ * new TMS().predict(40); // 180
+ * new TMS().age(175); // ≈ 47.14
  */
 export class TMS implements CardiacEstimator {
   /**
@@ -537,19 +730,19 @@ export class TMS implements CardiacEstimator {
 }
 
 /**
-  * Calculates the mean arterial pressure.
-  * Use this to estimate average blood pressure during a single cardiac cycle.
-  * @param diastolic_bp The diastolic blood pressure.
-  * @param systolic_bp The systolic blood pressure.
-  * @returns The mean arterial pressure.
-  * @example
-  * const map = mean_arterial_pressure(80, 120); // Returns 93.33
+ * Mean arterial pressure estimated from systolic and diastolic blood pressure.
  *
- * @remarks
- * Any pressure unit, typically mmHg; the result is in the same unit.
+ * `MAP = (2 × diastolic + systolic) / 3`. The weighting reflects that the heart spends about twice as long relaxing as contracting, so it is less accurate at fast heart rates.
  *
- * @group Blood pressure
-  */
+ * Note the argument order: **diastolic first**. Use one pressure unit, usually mmHg. Not for clinical decisions.
+ *
+ * @param diastolic_bp - Diastolic pressure.
+ * @param systolic_bp - Systolic pressure.
+ * @returns Mean arterial pressure in the same unit.
+ *
+ * @example
+ * mean_arterial_pressure(80, 120); // ≈ 93.33
+ */
 export function mean_arterial_pressure(diastolic_bp: number, systolic_bp: number): number {
   check.positive(diastolic_bp, 'diastolic_bp');
   check.positive(systolic_bp, 'systolic_bp');
@@ -558,20 +751,20 @@ export function mean_arterial_pressure(diastolic_bp: number, systolic_bp: number
 }
 
 /**
-  * Calculates the target heart rate using the Karvonen formula.
-  * Use this for determining training zones based on heart rate reserve.
-  * @param intensity The desired intensity as a decimal (e.g., 0.7 for 70%).
-  * @param rest The resting heart rate.
-  * @param maximum The maximum heart rate.
-  * @returns The target heart rate.
-  * @example
-  * const targetHR = karvonen(0.7, 60, 180); // Returns the target heart rate at 70% intensity
+ * Target training heart rate by the Karvonen method, which takes resting heart rate into account.
  *
- * @remarks
- * Heart rates in beats per minute; intensity as a decimal, typically 0.5 to 0.85.
+ * `target = intensity × (maximum − rest) + rest`. Typical intensities run from 0.5 (easy) to 0.85 (hard). Measure resting heart rate on waking.
  *
- * @group Training zones
-  */
+ * Source: Karvonen, Kentala and Mustala (1957), *Ann Med Exp Biol Fenn* 35:307–315. **Unverified** against the paper.
+ *
+ * @param intensity - Fraction of heart rate reserve, as a decimal.
+ * @param rest - Resting heart rate in bpm.
+ * @param maximum - Maximum heart rate in bpm, measured or predicted.
+ * @returns Target heart rate in bpm.
+ *
+ * @example
+ * karvonen(0.7, 60, 180); // 144
+ */
 export function karvonen(intensity: number, rest: number, maximum: number): number {
   check.fraction(intensity, 'intensity');
   check.heartRate(maximum, 'maximum heart rate');
@@ -580,19 +773,19 @@ export function karvonen(intensity: number, rest: number, maximum: number): numb
 }
 
 /**
-  * Calculates the target heart rate using the Zoladz method.
-  * Use this for determining training zones based on maximum heart rate.
-  * @param hrMax The maximum heart rate.
-  * @param adjuster The adjustment value (typically 50 for zone 1, 40 for zone 2, etc.).
-  * @returns The target heart rate for the specified zone.
-  * @example
-  * const targetHR = zoladz(180, 50); // Returns the target heart rate for zone 1
+ * Training zone heart rate by the Zoladz method: a fixed number of beats below maximum.
  *
- * @remarks
- * Heart rates in beats per minute. Zones 1 to 5 use adjusters of 50, 40, 30, 20 and 10; zones are accurate to about 5 bpm either way.
+ * `target = maximum − adjuster`. Zones 1 to 5 use adjusters of 50, 40, 30, 20 and 10, each zone spanning about 5 bpm either side. Unlike {@link karvonen} it ignores resting heart rate.
  *
- * @group Training zones
-  */
+ * **Unverified:** attributed to Jerzy Zoladz; the original publication was not checked.
+ *
+ * @param hrMax - Maximum heart rate in bpm.
+ * @param adjuster - Beats below maximum for the zone.
+ * @returns The zone's center heart rate in bpm.
+ *
+ * @example
+ * zoladz(185, 30); // 155
+ */
 export function zoladz(hrMax: number, adjuster: number): number {
   check.heartRate(hrMax, 'hrMax');
   check.inRange(adjuster, 0, hrMax, 'adjuster');

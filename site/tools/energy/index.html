@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calorie needs calculator: resting and daily energy | FitnessJS</title>
+<meta name="description" content="Estimate resting and daily calorie needs for an adult from weight and sex, then add height, age, activity or body fat for a more specific answer.">
+<link rel="icon" href="../../assets/favicon.svg">
+<link rel="stylesheet" href="../../profile/profile.css">
+<link rel="stylesheet" href="../tools.css">
+<script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem('tsd-theme'); } catch { return null; } })() || 'os';</script>
+</head>
+<body>
+<header>
+  <a href="../../index.html" aria-label="FitnessJS documentation"><img class="logo-light" src="../../media/logo.svg" alt="" width="130" height="25"><img class="logo-dark" src="../../media/logo-dark.svg" alt="" width="130" height="25"></a>
+  <a class="docs-link" href="../../index.html">Documentation</a>
+</header>
+<main>
+  <h1>Calorie needs</h1>
+  <p class="lede">Start with sex and weight. Add detail for a better estimate. Nothing you type is saved.</p>
+  <div class="tool">
+    <form id="inputs" data-tool="energy">
+      <fieldset><legend>The basics</legend><div class="fields">
+        <label>Sex<select name="gender"><option value="">Not given</option><option value="0">Male</option><option value="1">Female</option></select></label>
+        <label>Body weight<input name="weight" inputmode="decimal" autocomplete="off"></label>
+        <label class="wide">Units<select name="units"><option value="metric">kg and cm</option><option value="imperial">lb and inches</option></select></label>
+      </div></fieldset>
+      <details class="card" open><summary>Tailor it</summary><div class="fields">
+        <label>Age<input name="age" inputmode="numeric" autocomplete="off"></label>
+        <label>Height<input name="height" inputmode="decimal" autocomplete="off"></label>
+        <label class="wide">Activity<select name="activity"><option value="">Not given</option><option value="0">Sedentary: daily living only</option><option value="1">Low: plus about 30 to 60 minutes of walking</option><option value="2">Active: plus an hour or more of exercise</option><option value="3">Very active: hard exercise or physical work</option></select></label>
+        <label class="wide">Body fat %<input name="bodyFat" inputmode="decimal" autocomplete="off"></label>
+      </div></details>
+    </form>
+    <div class="output">
+      <p id="missing" role="status"></p>
+      <div id="answer" aria-live="polite" hidden>
+        <section class="card">
+          <h2 id="title">Energy used at rest</h2>
+          <p id="headline"></p>
+          <p id="was"></p>
+          <p id="basis"></p>
+          <div class="scroll"><table><tbody id="rows"></tbody></table></div>
+          <ul class="note" id="notes"></ul>
+        </section>
+        <section class="card" id="more">
+          <h2>Get a better answer</h2>
+          <ul id="next"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+  <section class="about">
+    <h2>How it works</h2>
+    <p>Resting energy is what the body uses lying still and awake. A day’s total adds movement and exercise. For example, a 30-year-old woman of 65 kg and 168 cm uses about 1,390 kcal a day at rest by the Mifflin–St Jeor equation.</p>
+    <p><a href="../../modules/cardiovascular.energy.bmr.html">Compare the equations and their sources</a>.</p>
+    <p class="note">These are estimates from published formulas, not medical advice. Check with a qualified professional before acting on them, especially with a health condition or injury.</p>
+  </section>
+</main>
+<script src="../../profile/fitnessjs.umd.min.js"></script>
+<script src="../calc.js"></script>
+<script src="../page.js"></script>
+<script src="../../profile/tools.js"></script>
+</body>
+</html>

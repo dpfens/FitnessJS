@@ -1,12 +1,36 @@
 /**
- * Residual lung volume: the air left in the lungs after breathing out fully.
+ * Residual lung volume (the air left after breathing out fully) from regression equations, for use in underwater weighing.
+ *
+ * **Not medical advice:** these are not for diagnosing lung disease.
+ *
+ * ## Choosing an equation
+ *
+ * Measured residual volume is much better than any of these. If you must predict, use the equation your protocol names, or {@link GoldmanResidualVolumeEstimator} / {@link BerglundResidualVolumeEstimator} when you want sex-specific values. Feed the result, in mL, to {@link composition.density.Density.bodyVol}.
+ *
+ * For a man of 30, 1.75 m, 75 kg and 1.9 m² (liters):
+ *
+ * | Equation | Residual volume |
+ * |---|---|
+ * | {@link NormalResidualVolumeEstimator} | 1.52 |
+ * | {@link OverweightResidualVolumeEstimator} | 0.8493 |
+ * | {@link BerglundResidualVolumeEstimator} | 1.46 |
+ * | {@link BlackResidualVolumeEstimator} | 1.68 |
+ * | {@link BorenResidualVolumeEstimator} | 1.43 |
+ * | {@link GoldmanResidualVolumeEstimator} | 1.76 |
+ * | {@link OBrienResidualVolumeEstimator} | 1.51 |
  *
  * @module
  */
 import * as check from '../../validation.js';
 import { Gender } from "../../enums.js";
 
-/** Inputs for residual volume formulas. */
+/**
+ * Sex, age, height (m) and weight (kg), the input to most residual volume equations.
+ *
+ * @example
+ * const params: cardiovascular.ResidualVolumeParams = { gender: Gender.Female, age: 40, height: 1.65, weight: 60 };
+ * new GoldmanResidualVolumeEstimator().estimate(params); // 1.74
+ */
 export interface ResidualVolumeParams {
   /** Biological sex, which selects the regression coefficients. */
   gender: Gender;
@@ -18,16 +42,25 @@ export interface ResidualVolumeParams {
   weight: number;
 }
 
-/** Params required by strategies that also need body surface area (e.g. O'Brien) */
+/**
+ * {@link ResidualVolumeParams} plus body surface area in m², needed by {@link OBrienResidualVolumeEstimator}.
+ *
+ * Surface area can come from {@link composition.surfaceArea}.
+ *
+ * @example
+ * new OBrienResidualVolumeEstimator().estimate({ gender: Gender.Male, age: 30, height: 1.75, weight: 75, bsa: 1.9 }); // ≈ 1.51
+ */
 export interface OBrienResidualVolumeParams extends ResidualVolumeParams {
   /** Body surface area in m^2. */
   bsa: number;
 }
 
 /**
- * Strategy interface for residual volume estimation formulas.
- * Generic so strategies with extra param requirements (e.g. O'Brien's bsa)
- * can extend ResidualVolumeParams without polluting the base interface.
+ * Common shape of the residual volume equations. The type parameter lets an equation ask for extra inputs.
+ *
+ * @example
+ * const equation: cardiovascular.ResidualVolumeEstimator = new BlackResidualVolumeEstimator();
+ * equation.estimate({ gender: Gender.Male, age: 30, height: 1.75, weight: 75 }); // ≈ 1.68
  */
 export interface ResidualVolumeEstimator<
   T extends ResidualVolumeParams = ResidualVolumeParams
@@ -40,17 +73,32 @@ export interface ResidualVolumeEstimator<
    *
    * @example
    * const estimator = new cardiovascular.residualVolume.NormalResidualVolumeEstimator();
-   * estimator.estimate({ gender: Gender.Female, age: 40, height: 1.75, weight: 75 }); // ≈ 1.7936 (litres)
+   * estimator.estimate({ gender: Gender.Female, age: 40, height: 1.75, weight: 75 }); // ≈ 1.79
    */
   estimate(params: T): number;
 }
 
 /**
- * Normal-weight population regression
+ * Residual volume for normal-weight adults from age and height.
+ *
+ * ## Equation
+ *
+ * `0.0275·age + 0.0189·H − 2.6139`. Age in years, height H in cm (pass meters); result in liters.
+ *
+ * ## Study population
+ *
+ * Normal-weight adults.
+ *
+ * ## Limitations
+ *
+ * A population average; lung disease changes residual volume markedly, so measure it when that matters.
+ *
+ * ## Source
+ *
+ * No primary source is recorded for this equation. **Unverified** against the original.
  *
  * @example
- * const estimator = new cardiovascular.residualVolume.NormalResidualVolumeEstimator();
- * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.7936 (litres)
+ * new NormalResidualVolumeEstimator().estimate({ gender: Gender.Male, age: 30, height: 1.75, weight: 75 }); // ≈ 1.52
  */
 export class NormalResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
@@ -61,7 +109,7 @@ export class NormalResidualVolumeEstimator implements ResidualVolumeEstimator {
    *
    * @example
    * const estimator = new cardiovascular.residualVolume.NormalResidualVolumeEstimator();
-   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.7936 (litres)
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.79
    */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
@@ -72,11 +120,26 @@ export class NormalResidualVolumeEstimator implements ResidualVolumeEstimator {
 }
 
 /**
- * Overweight population regression
+ * Residual volume for overweight adults from age and height.
+ *
+ * ## Equation
+ *
+ * `0.0277·age + 0.0138·H − 2.3967`. Age in years, height H in cm (pass meters); result in liters.
+ *
+ * ## Study population
+ *
+ * Overweight adults.
+ *
+ * ## Limitations
+ *
+ * A population average; lung disease changes residual volume markedly, so measure it when that matters.
+ *
+ * ## Source
+ *
+ * No primary source is recorded for this equation. **Unverified** against the original.
  *
  * @example
- * const estimator = new cardiovascular.residualVolume.OverweightResidualVolumeEstimator();
- * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.1263 (litres)
+ * new OverweightResidualVolumeEstimator().estimate({ gender: Gender.Male, age: 30, height: 1.75, weight: 75 }); // 0.8493
  */
 export class OverweightResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
@@ -87,7 +150,7 @@ export class OverweightResidualVolumeEstimator implements ResidualVolumeEstimato
    *
    * @example
    * const estimator = new cardiovascular.residualVolume.OverweightResidualVolumeEstimator();
-   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.1263 (litres)
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.13
    */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
@@ -98,15 +161,26 @@ export class OverweightResidualVolumeEstimator implements ResidualVolumeEstimato
 }
 
 /**
- * Berglund regression
+ * Residual volume by Berglund, with sex-specific equations.
  *
- * @remarks
- * Age in years, height in meters; result in litres. Weight in kg.
- * @see Berglund et al. (1963), Acta Medica Scandinavica 173:185-192.
+ * ## Equation
+ *
+ * Men `0.022·age + 0.0198·H − 0.015·weight − 1.54`; women `0.007·age + 0.0268·H − 3.42`. Age in years, height H in cm (pass meters); result in liters.
+ *
+ * ## Study population
+ *
+ * Healthy Scandinavian adults.
+ *
+ * ## Limitations
+ *
+ * A population average; lung disease changes residual volume markedly, so measure it when that matters.
+ *
+ * ## Source
+ *
+ * Berglund et al. (1963), *Acta Med Scand* 173:185–192. **Unverified** against the original.
  *
  * @example
- * const estimator = new cardiovascular.residualVolume.BerglundResidualVolumeEstimator();
- * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.68 (litres)
+ * new BerglundResidualVolumeEstimator().estimate({ gender: Gender.Male, age: 30, height: 1.75, weight: 75 }); // 1.46
  */
 export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
@@ -117,7 +191,7 @@ export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator 
    *
    * @example
    * const estimator = new cardiovascular.residualVolume.BerglundResidualVolumeEstimator();
-   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.68 (litres)
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // 1.68
    */
   estimate({ gender, age, height, weight }: ResidualVolumeParams): number {
     check.gender(gender);
@@ -133,15 +207,26 @@ export class BerglundResidualVolumeEstimator implements ResidualVolumeEstimator 
 }
 
 /**
- * Black regression
+ * Residual volume by Black, Offord and Hyatt, from age and height only.
  *
- * @remarks
- * Age in years, height in meters; result in litres. Standard error of estimate 0.46 L.
- * @see Black, Offord and Hyatt (1974), Am Rev Respir Dis 110:282-292.
+ * ## Equation
+ *
+ * `0.021·age + 0.023·H − 2.978` (standard error 0.46 L). Age in years, height H in cm (pass meters); result in liters.
+ *
+ * ## Study population
+ *
+ * Healthy adults; not documented further in this library.
+ *
+ * ## Limitations
+ *
+ * A population average; lung disease changes residual volume markedly, so measure it when that matters.
+ *
+ * ## Source
+ *
+ * Black, Offord and Hyatt (1974), *Am Rev Respir Dis* 110:282–292. **Unverified** against the original.
  *
  * @example
- * const estimator = new cardiovascular.residualVolume.BlackResidualVolumeEstimator();
- * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.887 (litres)
+ * new BlackResidualVolumeEstimator().estimate({ gender: Gender.Male, age: 30, height: 1.75, weight: 75 }); // ≈ 1.68
  */
 export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
@@ -152,7 +237,7 @@ export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
    *
    * @example
    * const estimator = new cardiovascular.residualVolume.BlackResidualVolumeEstimator();
-   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.887 (litres)
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.89
    */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
@@ -163,15 +248,26 @@ export class BlackResidualVolumeEstimator implements ResidualVolumeEstimator {
 }
 
 /**
- * Boren regression
+ * Residual volume by Boren, Kory and Syner, derived in male veterans.
  *
- * @remarks
- * Age in years, height in meters; result in litres. Standard error of estimate 0.53 L.
- * @see Boren, Kory and Syner (1966), Am J Med 41:96-114.
+ * ## Equation
+ *
+ * `0.0115·age + 0.019·H − 2.24` (standard error 0.53 L). Age in years, height H in cm (pass meters); result in liters.
+ *
+ * ## Study population
+ *
+ * Healthy men; do not assume it suits women.
+ *
+ * ## Limitations
+ *
+ * A population average; lung disease changes residual volume markedly, so measure it when that matters.
+ *
+ * ## Source
+ *
+ * Boren, Kory and Syner (1966), *Am J Med* 41:96–114. **Unverified** against the original.
  *
  * @example
- * const estimator = new cardiovascular.residualVolume.BorenResidualVolumeEstimator();
- * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.545 (litres)
+ * new BorenResidualVolumeEstimator().estimate({ gender: Gender.Male, age: 30, height: 1.75, weight: 75 }); // 1.43
  */
 export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
@@ -182,7 +278,7 @@ export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
    *
    * @example
    * const estimator = new cardiovascular.residualVolume.BorenResidualVolumeEstimator();
-   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.545 (litres)
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.54
    */
   estimate({ age, height }: ResidualVolumeParams): number {
     check.age(age);
@@ -193,15 +289,26 @@ export class BorenResidualVolumeEstimator implements ResidualVolumeEstimator {
 }
 
 /**
- * Goldman regression
+ * Residual volume by Goldman and Becklake, with sex-specific equations.
  *
- * @remarks
- * Age in years, height in meters; result in litres.
- * @see Goldman and Becklake (1959), Am Rev Tuberc 79:457-467.
+ * ## Equation
+ *
+ * Men `0.017·age + 0.027·H − 3.477`; women `0.009·age + 0.032·H − 3.9`. Age in years, height H in cm (pass meters); result in liters.
+ *
+ * ## Study population
+ *
+ * Healthy adults.
+ *
+ * ## Limitations
+ *
+ * A population average; lung disease changes residual volume markedly, so measure it when that matters.
+ *
+ * ## Source
+ *
+ * Goldman and Becklake (1959), *Am Rev Tuberc* 79:457–467. Some references print the men's constant as −3.447. **Unverified** against the original.
  *
  * @example
- * const estimator = new cardiovascular.residualVolume.GoldmanResidualVolumeEstimator();
- * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.928 (litres)
+ * new GoldmanResidualVolumeEstimator().estimate({ gender: Gender.Male, age: 30, height: 1.75, weight: 75 }); // ≈ 1.76
  */
 export class GoldmanResidualVolumeEstimator implements ResidualVolumeEstimator {
   /**
@@ -212,7 +319,7 @@ export class GoldmanResidualVolumeEstimator implements ResidualVolumeEstimator {
    *
    * @example
    * const estimator = new cardiovascular.residualVolume.GoldmanResidualVolumeEstimator();
-   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.928 (litres)
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75 }); // ≈ 1.93
    */
   estimate({ gender, age, height }: ResidualVolumeParams): number {
     check.gender(gender);
@@ -227,15 +334,26 @@ export class GoldmanResidualVolumeEstimator implements ResidualVolumeEstimator {
 }
 
 /**
- * O'Brien regression (requires body surface area)
+ * Residual volume by O'Brien and Drizd, which also uses body surface area.
  *
- * @remarks
- * Age in years, height in meters; result in litres. Body surface area in m^2. Standard error of estimate 0.49 L.
- * @see O'Brien and Drizd (1983), Am Rev Respir Dis 128:949-952.
+ * ## Equation
+ *
+ * `0.030·age + 0.0387·H − 0.73·BSA − 4.78` (standard error 0.49 L). Age in years, height H in cm (pass meters); result in liters.
+ *
+ * ## Study population
+ *
+ * US adults in a national survey.
+ *
+ * ## Limitations
+ *
+ * A population average; lung disease changes residual volume markedly, so measure it when that matters.
+ *
+ * ## Source
+ *
+ * O'Brien and Drizd (1983), *Am Rev Respir Dis* 128:949–952. **Unverified** against the original.
  *
  * @example
- * const estimator = new cardiovascular.residualVolume.OBrienResidualVolumeEstimator();
- * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75, bsa: 1.9 }); // ≈ 1.8055 (litres)
+ * new OBrienResidualVolumeEstimator().estimate({ gender: Gender.Male, age: 30, height: 1.75, weight: 75, bsa: 1.9 }); // ≈ 1.51
  */
 export class OBrienResidualVolumeEstimator
   implements ResidualVolumeEstimator<OBrienResidualVolumeParams>
@@ -248,7 +366,7 @@ export class OBrienResidualVolumeEstimator
    *
    * @example
    * const estimator = new cardiovascular.residualVolume.OBrienResidualVolumeEstimator();
-   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75, bsa: 1.9 }); // ≈ 1.8055 (litres)
+   * estimator.estimate({ gender: Gender.Male, age: 40, height: 1.75, weight: 75, bsa: 1.9 }); // ≈ 1.81
    */
   estimate({ age, height, bsa }: OBrienResidualVolumeParams): number {
     check.age(age);
@@ -260,14 +378,11 @@ export class OBrienResidualVolumeEstimator
 }
 
 /**
- * estimates residual lung volume using a pluggable regression strategy
+ * Holds one person's measurements and applies a residual volume equation, which can be swapped.
  *
  * @example
- * const rv = new cardiovascular.residualVolume.ResidualVolume(
- *   new cardiovascular.residualVolume.NormalResidualVolumeEstimator(),
- *   { gender: Gender.Male, age: 40, height: 1.75, weight: 75 },
- * );
- * rv.estimate(); // ≈ 1.7936 (litres)
+ * const person = new ResidualVolume(new BorenResidualVolumeEstimator(), { gender: Gender.Male, age: 30, height: 1.75, weight: 75 });
+ * person.estimate(); // 1.43
  */
 export class ResidualVolume<T extends ResidualVolumeParams = ResidualVolumeParams> {
   private strategy: ResidualVolumeEstimator<T>;
@@ -299,7 +414,7 @@ export class ResidualVolume<T extends ResidualVolumeParams = ResidualVolumeParam
    *   { gender: Gender.Male, age: 40, height: 1.75, weight: 75 },
    * );
    * rv.setStrategy(new cardiovascular.residualVolume.GoldmanResidualVolumeEstimator());
-   * rv.estimate(); // ≈ 1.928 (litres)
+   * rv.estimate(); // ≈ 1.93
    */
   setStrategy(strategy: ResidualVolumeEstimator<T>): void {
     this.strategy = strategy;
@@ -315,7 +430,7 @@ export class ResidualVolume<T extends ResidualVolumeParams = ResidualVolumeParam
    *   new cardiovascular.residualVolume.NormalResidualVolumeEstimator(),
    *   { gender: Gender.Male, age: 40, height: 1.75, weight: 75 },
    * );
-   * rv.estimate(); // ≈ 1.7936 (litres)
+   * rv.estimate(); // ≈ 1.79
    */
   estimate(): number {
     return this.strategy.estimate(this.params);

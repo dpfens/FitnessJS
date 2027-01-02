@@ -2,10 +2,24 @@
 
 ## Unreleased
 
-### Breaking changes
+### Website
 
-- `willoughbyWeight` returns kilograms instead of pounds, and
-  `willoughbyWaist` returns meters instead of inches.
+- Added one rep max, calorie needs and time prediction tools. Each answers with
+  what it has been told and says what further details would add.
+
+### Documentation
+
+- Every formula, function, type and module page now describes what it
+  calculates, its limitations and source, with checked example output. Claims
+  that have not been checked against the original source are marked
+  **Unverified**.
+- Fixed the Brzycki and Epley comparison: Brzycki is lower than Epley up to 9
+  repetitions and higher from 10.
+- The `description` of several 1RM formulas no longer says "no specific
+  limitations". These strings also appear in the errors thrown by `estimate1RM`.
+- The site moved to <https://dougfenstermacher.com/FitnessJS/>, with page
+  titles, descriptions, canonical and Open Graph tags, a sitemap and a medical
+  disclaimer.
 
 ## 4.0.0 (unreleased)
 

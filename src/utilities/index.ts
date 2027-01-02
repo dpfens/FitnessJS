@@ -1,24 +1,36 @@
 /**
- * General helpers.
+ * Date arithmetic for preparing formula inputs, mainly turning a birth date into the age that age-based formulas expect.
+ *
+ * | Item | Purpose |
+ * |---|---|
+ * | {@link dateDelta} | time between two dates in a chosen unit |
+ * | {@link UnitTime} | the units it accepts |
  *
  * @module
  */
 import * as check from '../validation.js';
-/** Unit of a time difference. */
+/**
+ * The unit {@link dateDelta} reports in, from `'milliseconds'` up to `'years'` (365 days).
+ *
+ * @example
+ * const unit: utilities.UnitTime = 'days';
+ * dateDelta(new Date('2026-01-01'), new Date('2026-03-01'), unit); // 59
+ */
 export type UnitTime = 'years' | 'days' | 'hours' | 'minutes' | 'seconds' | 'milliseconds'
 
 /**
- * Absolute difference between two dates. A year is counted as 365 days.
+ * The absolute time between two dates in the unit you choose; use it to turn a birth date into an age.
  *
- * @param a - first date
- * @param b - second date
- * @param unit - unit of the result
- * @returns the difference in `unit`, possibly fractional
+ * The order of the dates does not matter. A year counts as 365 days, so ages drift by about a day every four years: on a birthday the result is slightly above the whole number. `Math.floor` it for completed years.
+ *
+ * @param a - One date.
+ * @param b - The other date.
+ * @param unit - A {@link UnitTime}.
+ * @returns The difference, not rounded.
  *
  * @example
- * const start = new Date('2026-01-01T00:00:00Z');
- * const end = new Date('2026-03-01T12:00:00Z');
- * utilities.dateDelta(start, end, 'days'); // ≈ 59.5
+ * Math.floor(dateDelta(new Date('1990-06-15'), new Date('2026-06-20'), 'years')); // 36
+ * dateDelta(new Date('2026-01-01'), new Date('2026-01-02'), 'hours'); // 24
  */
 export function dateDelta(a: Date, b: Date, unit: UnitTime) {
   check.finite(a.getTime(), 'date a');

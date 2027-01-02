@@ -1,5 +1,11 @@
 import * as check from '../validation.js';
-/** Temperature scale: Celsius, Fahrenheit, Kelvin or Rankine. */
+/**
+ * A temperature scale code for {@link TemperatureConverter}: `'C'` Celsius, `'F'` Fahrenheit, `'K'` Kelvin, `'R'` Rankine.
+ *
+ * @example
+ * const scale: conversion.TemperatureUnit = 'F';
+ * new TemperatureConverter(212, scale).to('C').val(); // 100
+ */
 export type TemperatureUnit = 'C' | 'F' | 'K' | 'R';
 
 type ConversionFn = (value: number) => number;
@@ -40,12 +46,13 @@ const temperatureTable: Record<TemperatureUnit, Partial<Record<TemperatureUnit, 
 };
 
 /**
- * Converts temperatures between Celsius, Fahrenheit, Kelvin and Rankine.
+ * Converts temperatures between Celsius, Fahrenheit, Kelvin and Rankine, for example before a heat adjustment that expects °F.
+ *
+ * `new TemperatureConverter(value, from).to(target).val()`. Values below absolute zero are not rejected. See {@link sport.running.adjustment.temperature}.
  *
  * @example
- * ```ts
- * new TemperatureConverter(100, 'C').to('F').val(); // 212
- * ```
+ * new TemperatureConverter(30, 'C').to('F').val(); // 86
+ * new TemperatureConverter(0, 'C').to('K').val(); // ≈ 273.1
  */
 export class TemperatureConverter {
   private value: number;

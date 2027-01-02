@@ -1,5 +1,5 @@
 /**
- * Models that predict endurance performance.
+ * Models that predict endurance performance from past results; see {@link models.aerobic} to choose one.
  *
  * @module
  */

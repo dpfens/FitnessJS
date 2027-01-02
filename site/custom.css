@@ -91,3 +91,10 @@
 .tsd-page-toolbar .tsd-toolbar-contents > .title { margin-right: 0; }
 .tsd-toolbar-contents > .fjs-tools { margin-right: auto; }
 @media (max-width: 30rem) { .fjs-tools ul { left: auto; right: -6rem; width: min(16rem, 70vw); } }
+
+.fjs-disclaimer {
+  text-align: center;
+  font-size: 0.875rem;
+  opacity: 0.8;
+  padding: 0 1rem;
+}

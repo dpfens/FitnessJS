@@ -1,20 +1,23 @@
 /**
- * Adjusts running times for conditions.
+ * Adjusts a running time for a warm race day.
  *
  * @module
  */
 import * as check from '../../validation.js';
 /**
- * Adjusts a performance time for heat, adding 0.15% per degree above 60F.
+ * The time you could expect on a hot day: adds 0.15% for every °F above 60 °F.
  *
- * @param seconds - time of the performance in seconds
- * @param fahrenheit - air temperature in Fahrenheit, at most 100
- * @returns temperature-adjusted time in seconds
- * @throws {RangeError} if the temperature is above 100F
+ * `adjusted = seconds × (1 + 0.0015 × max(0, °F − 60))`. It converts a cool-weather time into a warm-weather prediction, not the reverse. Humidity, sun, wind, body size and heat acclimatization are ignored, and slower runners are usually affected more. Above 100 °F it throws; heat illness is a real risk well before that.
+ *
+ * **Unverified:** the code describes a published table adding 0.75% per 5 °F, but does not name it.
+ *
+ * @param seconds - Time expected at 60 °F or cooler.
+ * @param fahrenheit - Race temperature in °F, up to 100.
+ * @returns Adjusted time in seconds.
+ * @throws {RangeError} Above 100 °F.
  *
  * @example
- * // a 20-minute performance run at 85 degrees Fahrenheit
- * sport.running.adjustment.temperature(1200, 85); // 1245
+ * temperature(1500, 80); // 1545
  */
 export function temperature(seconds: number, fahrenheit: number): number {
   check.positive(seconds, 'seconds');

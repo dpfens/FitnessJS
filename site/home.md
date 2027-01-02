@@ -7,7 +7,12 @@
 rate, strength, body composition and race performance from basic health data,
 without tracking down the formulas yourself.
 
-<p class="fjs-cta"><a href="https://dpfens.github.io/FitnessJS/profile/index.html">Turn one race result into your running profile →</a></p>
+<p class="fjs-cta"><a href="https://dougfenstermacher.com/FitnessJS/profile/index.html">Turn one race result into your running profile →</a></p>
+
+**Tools for coaches and athletes, no code needed:**
+<a href="https://dougfenstermacher.com/FitnessJS/tools/strength/index.html">one rep max and training loads</a> ·
+<a href="https://dougfenstermacher.com/FitnessJS/tools/energy/index.html">calorie needs</a> ·
+<a href="https://dougfenstermacher.com/FitnessJS/tools/cardio-performance/index.html">race and swim time predictor</a>
 
 ## Try it
 
@@ -39,6 +44,16 @@ new strength.Epley().estimate1RM(100, 8); // ≈ 126.4
 - <img src="icons/convert.svg" alt="" width="40" height="40"> {@link conversion | Conversion} <span>Switch between units</span>
 
 </div>
+
+## Not medical advice
+
+FitnessJS implements published equations that describe **averages in particular
+groups of people**. A result for one person can be far off. It is not medical
+advice and is not for diagnosis, treatment or dosing. Talk to a qualified
+professional before maximal exercise testing, a new training program or a major
+diet change, especially if you are pregnant, injured or have a health condition.
+Formula pages say who was studied and mark anything not checked against its
+original source as **Unverified**.
 
 ## Install
 

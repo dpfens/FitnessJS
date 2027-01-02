@@ -1,11 +1,37 @@
 /**
- * Race time and distance prediction from previous performances.
+ * Predict race times and distances from past performances with the Riegel, Cameron and Vickers–Vertosick models.
+ *
+ * These assume you are trained for the target distance and racing in similar conditions. **Not medical advice.**
+ *
+ * ## Choosing a model
+ *
+ * | Situation | Model |
+ * |---|---|
+ * | Quick prediction, any units | {@link Riegel} |
+ * | Running, 400 m to 50 miles | {@link Cameron} |
+ * | Marathon for a recreational runner, weekly mileage known | {@link VV} |
+ *
+ * From a 25:00 5K:
+ *
+ * | Model | 10K | Marathon |
+ * |---|---|---|
+ * | Riegel (factor 1.06) | 52.12 min | 239.8 min |
+ * | Cameron | 52.08 min | 244 min |
+ * | Vickers–Vertosick, 30 miles/week | n/a | 256.8 min |
+ *
+ * Note the different units: Riegel takes any, Cameron takes **miles**, Vickers–Vertosick **meters** and weekly **miles**.
  *
  * @module
  */
 import * as check from '../validation.js';
 
-/** A model that predicts the distance covered in a given time. */
+/**
+ * A model that can answer "how far in this much time?". {@link Riegel} implements it.
+ *
+ * @example
+ * const model: models.DistanceEstimatable = new Riegel(5000, 1500);
+ * model.distance(3600); // ≈ 11419.8
+ */
 export interface DistanceEstimatable {
     /**
      * Estimates the distance covered in a given time.
@@ -15,12 +41,20 @@ export interface DistanceEstimatable {
      *
      * @example
      * const model = new models.aerobic.Riegel(5000, 1200);
-     * model.distance(3600); // ≈ 14095.6 (meters covered in an hour)
+     * model.distance(3600); // ≈ 14095.6
      */
     distance(t2: number): number;
 }
 
-/** A model that predicts the time needed to cover a given distance. */
+/**
+ * A model that can answer "how long for this distance?". Implemented by {@link Riegel}, {@link Cameron} and {@link VV}.
+ *
+ * The arguments are **not** interchangeable between them: check each model's units, and note that `VV.time` takes weekly mileage first.
+ *
+ * @example
+ * const model: models.TimeEstimatable = new Riegel(5000, 1500);
+ * model.time(10000); // ≈ 3127.4
+ */
 export interface TimeEstimatable {
     /**
      * Estimates the time needed to cover a given distance.
@@ -30,7 +64,7 @@ export interface TimeEstimatable {
      *
      * @example
      * const model = new models.aerobic.Riegel(5000, 1200);
-     * model.time(10000); // ≈ 2501.9 (seconds)
+     * model.time(10000); // ≈ 2501.9
      */
     time(d2: number): number;
 }
@@ -65,18 +99,38 @@ abstract class PerformanceModel {
 }
 
 /**
- * Riegel Running Model for estimating performance.
- * @class Riegel
- * @extends PerformanceModel
+ * Riegel's power law: predicted time grows as distance raised to a fatigue factor, 1.06 by default.
  *
- * @remarks
- * Any time and distance units, used consistently. Intended for efforts of about 3.5 to 230 minutes.
- * @see Riegel (1981), "Athletic records and human endurance", American Scientist 69:285-290.
+ * ## Equation
+ *
+ * `t₂ = t₁ × (d₂ / d₁)^k`, in any time and distance units used consistently.
+ *
+ * ## Study population
+ *
+ * World records and age-group bests in running, walking, swimming and other endurance sports, so it describes elite performers.
+ *
+ * ## Limitations
+ *
+ * - Intended for efforts of about 3.5 to 230 minutes.
+ * - With k = 1.06 it tends to be optimistic for recreational runners stepping up to the marathon (Vickers and Vertosick 2016).
+ *
+ * ## Fatigue factors
+ *
+ * The class carries sport- and age-specific values as static properties, such as `Riegel.RUNNINGWOMEN` (1.08283) and `Riegel.RUNNINGMEN40` (1.05352). Pass one as the third argument. Their values are **unverified** against Riegel's tables.
+ *
+ * ## Compared with alternatives
+ *
+ * {@link Cameron} has no adjustable factor; {@link VV} also uses training volume. See the {@link models.aerobic | comparison}.
+ *
+ * ## Source
+ *
+ * Riegel (1981), "Athletic records and human endurance", *American Scientist* 69:285–290. **Unverified** against the paper.
  *
  * @example
- * // 10 km (meters) in 40 minutes (seconds)
- * const riegel = new models.aerobic.Riegel(10000, 2400);
- * riegel.time(21097.5); // ≈ 5295.4 (seconds for a half marathon)
+ * const riegel = new Riegel(5000, 1500); // 5 km in 25:00
+ * riegel.time(10000); // ≈ 3127.4
+ * riegel.distance(3600); // ≈ 11419.8
+ * new Riegel(5000, 1500, Riegel.RUNNINGWOMEN).time(10000); // ≈ 3177.3
  */
 export class Riegel extends PerformanceModel implements DistanceEstimatable, TimeEstimatable {
   /*
@@ -167,18 +221,31 @@ export class Riegel extends PerformanceModel implements DistanceEstimatable, Tim
 }
 
 /**
- * Cameron Running Model for estimating performance.
- * @class Cameron
- * @extends PerformanceModel
+ * Cameron's running model, which adjusts for the way pace changes with distance instead of using one exponent.
  *
- * @remarks
- * Distances in miles, times in seconds. Intended for 400 m to 50 miles.
- * @see {@link http://www.cs.uml.edu/~phoffman/cammod.html | Cameron model}
+ * ## Equation
+ *
+ * `t₂ = (t₁ / d₁) × (a / b) × d₂`, where `a = f(d₁)`, `b = f(d₂)` and `f(d) = 13.49681 − 0.048865d + 2.438936 / d^0.7905`, d in **miles**.
+ *
+ * ## Study population
+ *
+ * Fitted to top track and road performances (world and US lists).
+ *
+ * ## Limitations
+ *
+ * Intended for 400 m to 50 miles; describes well-trained athletes, so long predictions from short races can be optimistic.
+ *
+ * ## Compared with alternatives
+ *
+ * Usually close to {@link Riegel} between neighboring distances; see the {@link models.aerobic | comparison}.
+ *
+ * ## Source
+ *
+ * David Cameron; described in the {@link http://www.cs.uml.edu/~phoffman/cammod.html | Cameron model notes}. **Unverified** here.
  *
  * @example
- * // 5 miles in 1800 seconds
- * const cameron = new models.aerobic.Cameron(5, 1800);
- * cameron.time(13.1); // ≈ 4988 (seconds for 13.1 miles)
+ * // miles and seconds
+ * new Cameron(3.10686, 1500).time(6.21371); // ≈ 3124.6
  */
 export class Cameron extends PerformanceModel implements TimeEstimatable {
 
@@ -190,7 +257,7 @@ export class Cameron extends PerformanceModel implements TimeEstimatable {
     * @param {number} d2 - Target distance in miles
     * @returns {number} Estimated time in seconds
     * @example
-    * const cameron = new models.aerobic.Cameron(5, 1200); // 5 miles in 1200 seconds
+    * const cameron = new models.aerobic.Cameron(5, 1200); // {"t1":1200,"d1":5}
     * const marathonTime = cameron.time(26.2); // Estimate marathon time
     */
   time(d2: number): number {
@@ -203,17 +270,36 @@ export class Cameron extends PerformanceModel implements TimeEstimatable {
 
 
 /**
- * Vickers-Vertosick running model, which predicts race time from previous
- * performances and weekly mileage.
+ * Vickers–Vertosick model for recreational runners, predicting race time from past results and weekly mileage.
  *
- * @remarks
- * Developed for recreational runners at the marathon distance. Distances in meters, times in seconds, weekly mileage in miles.
- * @see Vickers and Vertosick (2016), "An empirical study of race times in recreational endurance runners", BMC Sports Sci Med Rehabil 8(1). {@link https://pubmed.ncbi.nlm.nih.gov/27570626/ | PMID 27570626}
+ * ## Equation
+ *
+ * With one race, `time(mileage, d2)`: take the Riegel velocity (exponent 1.07) to `d2`, then `velocity = 0.16018617 + 0.83076202 × riegel + 0.06423826 × mileage/10` in m/s.
+ *
+ * With two races, `time2(mileage, d2, t2)`: let `k = ln(t2/t1) / ln(d2/d1)`, then `k_target = 1.4510756 − 0.23797948k − 0.01410023 × mileage/10` and `time = t2 × (distance/d2)^k_target`.
+ *
+ * ## Study population
+ *
+ * Recreational endurance runners surveyed online, reporting their own race times and training.
+ *
+ * ## Limitations
+ *
+ * - Built for the marathon (the default target distance).
+ * - Distances in **meters**, times in seconds, mileage in **miles per week**.
+ * - `time2` needs two different race distances.
+ *
+ * ## Compared with alternatives
+ *
+ * Gives slower, usually more realistic, marathon predictions than {@link Riegel} for lower-mileage runners.
+ *
+ * ## Source
+ *
+ * Vickers and Vertosick (2016), {@link https://pubmed.ncbi.nlm.nih.gov/27570626/ | BMC Sports Sci Med Rehabil 8:26}. Constants **unverified** against the paper.
  *
  * @example
- * // 10 km in 40 minutes
- * const vv = new models.aerobic.VV(10000, 2400);
- * vv.time(40); // ≈ 11896.6 (marathon seconds at 40 miles per week)
+ * const vv = new VV(5000, 1500);
+ * vv.time(30); // ≈ 15410.6
+ * vv.time2(30, 10000, 3120); // ≈ 16511.5
  */
 export class VV implements TimeEstimatable {
   /** Time of the reference race in seconds. */
@@ -248,7 +334,7 @@ export class VV implements TimeEstimatable {
    *     return this.riegel_velocity(meters);
    *   }
    * }
-   * new PacedVV(10000, 2400).velocityAt(21097.5); // ≈ 3.95 (m/s)
+   * new PacedVV(10000, 2400).velocityAt(21097.5); // ≈ 3.95
    */
   protected riegel_velocity(distance: number): number {
     return distance/(this.t1 * Math.pow(distance/this.d1,1.07) );
@@ -261,7 +347,7 @@ export class VV implements TimeEstimatable {
    * @param {number} [d2=42195.0] - Target distance (default is marathon distance in meters)
    * @returns {number} Estimated time in seconds
    * @example
-   * const vv = new models.aerobic.VV(10000, 2400); // 10K in 40 minutes
+   * const vv = new models.aerobic.VV(10000, 2400); // {"t1":2400,"d1":10000}
    * const marathonTime = vv.time(50); // Estimate marathon time for 50 miles per week
    */
   time(mileage: number, d2=42195.0): number {
@@ -282,7 +368,7 @@ export class VV implements TimeEstimatable {
    * @param {number} [distance=42195.0] - Target distance (default is marathon distance in meters)
    * @returns {number} Estimated time in seconds
    * @example
-   * const vv = new models.aerobic.VV(5000, 1200); // 5K in 20 minutes
+   * const vv = new models.aerobic.VV(5000, 1200); // {"t1":1200,"d1":5000}
    * const marathonTime = vv.time2(60, 10000, 2520, 42195); // Estimate marathon time based on 5K, 10K, and 60 miles per week
    */
   time2(mileage: number, d2: number, t2: number, distance=42195.0): number {

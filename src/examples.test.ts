@@ -56,12 +56,45 @@ const specifier = (file: string): string => file.replace(/\.ts$/, '.js');
 /** Wraps an example in the imports that readers are assumed to have. */
 function toModule({ file, code }: Example): string {
   const root = path.join(__dirname, 'index.ts');
+  const seen = new Set<string>();
   const imports = [...new Set([root, file])].map((from) => {
-    const names = Object.keys(require(from)).join(', ');
-    return names ? `import { ${names} } from '${specifier(from)}';` : '';
+    // A name the root already exports cannot be imported a second time.
+    const names = Object.keys(require(from)).filter((name) => !seen.has(name));
+    names.forEach((name) => seen.add(name));
+    return names.length ? `import { ${names.join(', ')} } from '${specifier(from)}';` : '';
   });
   // The block lets an example declare a name that is also imported.
   return [...imports, '{', code, '}'].join('\n');
+}
+
+/**
+ * Turns `expression; // 12` and `expression; // ≈ 12.3` into checks, so the
+ * results printed in the docs stay true. `≈` allows for the digits shown.
+ */
+function checkOutputs(code: string): string {
+  const source = ts.createSourceFile('example.ts', code, ts.ScriptTarget.Latest, true);
+  const edits: { start: number; end: number; text: string }[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isExpressionStatement(node)) {
+      const rest = code.slice(node.end).split('\n')[0]!;
+      const result = /^\s*\/\/ (≈ )?(-?\d+(?:\.(\d+))?)(?![\d.])/.exec(rest);
+      if (result) {
+        const [, approx, expected, decimals = ''] = result;
+        // A rounded result is allowed half a unit of its last digit.
+        const tolerance = approx ? 0.5001 * 10 ** -decimals.length : 1e-9;
+        edits.push({
+          start: node.getStart(),
+          end: node.end,
+          text:
+            `{ const actual = ${node.expression.getText()}; if (!(Math.abs(actual - ${expected}) <= ${tolerance})) ` +
+            `throw new Error('documented ${expected}, got ' + actual); }`,
+        });
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return edits.reduceRight((out, e) => out.slice(0, e.start) + e.text + out.slice(e.end), code);
 }
 
 const examples = [...sourceFiles(__dirname).flatMap(examplesIn), ...landingPageExamples()];
@@ -106,12 +139,13 @@ describe('@example blocks', () => {
         .map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n'));
       expect(errors).toEqual([]);
 
-      const { outputText } = ts.transpileModule(modules.get(module)!, {
+      const { outputText } = ts.transpileModule(checkOutputs(modules.get(module)!), {
         compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
       });
       const run = new Function('require', 'exports', 'console', outputText);
       // Jest only maps ".js" back to ".ts" for relative imports, so drop the extension.
       const load = (id: string) => require(id.replace(/\.js$/, ''));
+      // Throws if a documented result is not what the code returns.
       run(load, {}, { log: () => {} });
     },
   );

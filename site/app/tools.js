@@ -2,6 +2,9 @@
 // To add a tool, add a line here. Paths are relative to the site's root.
 (function () {
   const tools = [
+    { name: 'One rep max', path: 'tools/strength/index.html', about: 'Estimated maximum and training loads from one set' },
+    { name: 'Calorie needs', path: 'tools/energy/index.html', about: 'Resting and daily energy for an adult' },
+    { name: 'Time predictor', path: 'tools/cardio-performance/index.html', about: 'Running and swimming times from past results' },
     { name: 'Race profile', path: 'profile/index.html', about: 'Predictions, age grade and training paces from one result' },
   ];
 

@@ -1,0 +1,28 @@
+/* Layout for the tools, on top of the race profile's colors and controls. */
+.tool { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+.tool form { display: flex; flex-direction: column; gap: 1rem; margin: 0; }
+.tool fieldset, .tool details.card { border: 1px solid var(--border); border-radius: 0.75rem; background: var(--surface); padding: 1rem; margin: 0; }
+.tool legend, .tool details.card > summary { font-weight: 700; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0.5rem; }
+.fields label { grid-column: auto; }
+.fields label.wide { grid-column: 1 / -1; }
+#missing { color: var(--muted); }
+#missing:empty { display: none; }
+#headline { font-size: clamp(1.8rem, 6vw, 2.6rem); font-weight: 700; margin: 0.25rem 0; }
+#was { color: var(--muted); font-size: 0.875rem; margin: 0; }
+#next { list-style: none; padding: 0; }
+#next li { border-top: 1px solid var(--border); padding: 0.75rem 0 0; }
+#next button { font: inherit; font-weight: 700; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; }
+#next p { margin: 0.25rem 0 0.75rem; font-size: 0.875rem; }
+.badge { display: inline-block; margin-left: 0.5rem; font-size: 0.75rem; border: 1px solid var(--border); border-radius: 1rem; padding: 0 0.5rem; color: var(--muted); }
+.badge.measured { border-color: var(--accent); color: var(--text); }
+.output { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.about { margin-top: 2rem; }
+
+@media (max-width: 48rem) { .tool { grid-template-columns: 1fr; } }
+@media print {
+  header, form, #more, .about, button { display: none; }
+  .tool { display: block; }
+}
+
+#answer > * + * { margin-top: 1rem; }

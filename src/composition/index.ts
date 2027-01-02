@@ -1,5 +1,21 @@
 /**
- * Body composition: fat, fat-free mass, density, surface area, stature and weight indices.
+ * Body composition: choose how to estimate body fat, fat-free mass, surface area, stature or a weight-based index from the measurements you have.
+ *
+ * **Not medical advice.** Every method here is an estimate fitted to particular groups.
+ *
+ * | You have | You want | Module |
+ * |---|---|---|
+ * | Height and weight | A screening index | {@link composition.indices} |
+ * | Tape measurements | Fat around the middle | {@link composition.indices} |
+ * | Skinfold calipers or underwater weight | Body density | {@link composition.density} |
+ * | Body density, BMI or waist | Body fat | {@link composition.fat} |
+ * | An impedance analyzer | Fat-free mass | {@link composition.mass} |
+ * | Height | Ideal body weight | {@link composition.ideal} |
+ * | Height and weight | Body surface area | {@link composition.surfaceArea} |
+ * | A femur or skeleton | Stature | {@link composition.stature} |
+ * | Body weight | Daily water target | {@link composition.hydration} |
+ *
+ * For body fat, methods that measure tissue (skinfolds, impedance, density) generally tell a muscular person from a heavy one; BMI-based estimates cannot.
  *
  * @module
  */
